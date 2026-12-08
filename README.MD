@@ -75,13 +75,13 @@ itself is original.
 The night scene is busy (stars, ledges, the cat), so content sits on dark
 surfaces rather than directly on the sky:
 
-- Project, Currently Working On, Experience and Tech Stack all share one card
-  colour, `--card-bg` in `styles.css` (58% dark on desktop, 76% on phones so
-  the scene still shows through). Change those two values to tune it.
+- About, Education, Projects, Currently Working On, Experience and Tech Stack share
+  one card colour, `--card-bg` in `styles.css` (58% dark on desktop, 76% on phones so
+  the scene still shows through). About and Education use 94% opacity on narrow
+  screens to keep the ledges behind their text subdued.
 - Sections zoom/fade in and out as they scroll past (CSS
-  `animation-timeline: view()`, with a JS fallback in `script.js`). The fade
-  runs over a fixed 70vh at each end, not a share of the section's height —
-  otherwise tall sections like Projects sat half-faded while being read.
+  `animation-timeline: view()`, with a JS fallback in `script.js`). The zoom starts once 15% of the entry has passed and finishes at 95%.
+  Tall sections stay at full size and opacity while their content is being read.
 
 ## Cache-busting
 

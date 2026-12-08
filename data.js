@@ -156,6 +156,7 @@ const PORTFOLIO_DATA = {
         "AirDrop for every device, co-built with a team of three. One computer hosts a session in pure Java; phones join from the browser by scanning a QR code and send files, text and chat end-to-end encrypted (AES-256-GCM with ECDH P-256 key exchange) over local Wi-Fi, with SPAKE2 PIN pairing between computers, PIN rate-limiting, an Android host app, and Playwright browser tests.",
       tech: ["Java", "Networking", "Cryptography", "JavaScript", "Android", "Playwright"],
       github: "https://github.com/nishik2811-cell/ROOFTOP",
+      androidApk: "https://github.com/nishik2811-cell/ROOFTOP/releases/latest/download/Rooftop.apk",
       demo: null,
       image: "assets/rooftop-screenshot.jpg",
     },

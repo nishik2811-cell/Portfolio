@@ -60,6 +60,7 @@ function renderProjects() {
         <div class="project__head">
           <span class="project__index" aria-hidden="true">Project 0${i + 1}</span>
           ${live ? `<a class="project__live" href="${p.demo}" target="_blank" rel="noopener">Live site ↗</a>` : ""}
+          ${p.androidApk ? `<button type="button" class="project__live" data-android-apk="${p.androidApk}">Download for Android</button>` : ""}
         </div>
         <h3 class="project__name">${p.name}</h3>
         <p class="project__desc">${p.description}</p>
@@ -71,6 +72,9 @@ function renderProjects() {
       </article>`;
     })
     .join("");
+  root.querySelectorAll("[data-android-apk]").forEach((button) => {
+    button.addEventListener("click", () => window.location.assign(button.dataset.androidApk));
+  });
 }
 
 function renderCurrent() {
@@ -152,7 +156,7 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
 // ---------------------------------------------------------------------------
 
 (function initSectionDepthFallback() {
-  if (window.CSS && CSS.supports && CSS.supports("animation-timeline", "view()")) return;
+  if (window.CSS && CSS.supports && CSS.supports("(animation-timeline: view()) and (animation-range: entry 15% entry 95%)")) return;
   if (prefersReducedMotion) return;
 
   const targets = document.querySelectorAll(".section, .interlude");
@@ -167,19 +171,19 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
     targets.forEach((el) => {
       const strong = el.classList.contains("interlude");
       const isContact = el.classList.contains("contact");
-      const rect = el.getBoundingClientRect();
-      // Fade in over the first 70vh of scroll as the section enters, and
-      // out over the last 70vh as it leaves (same as the CSS ranges). A
-      // fixed distance, not a share of the section's height, so tall
-      // sections are fully clear the whole time they're being read.
-      // Contact is the last stop on the page, so it never fades out.
-      const ramp = vh * 0.7;
-      const enter = Math.min(1, Math.max(0, (vh - rect.top) / ramp));
-      const leave = isContact ? 1 : Math.min(1, Math.max(0, rect.bottom / ramp));
+      // These sections share the document's offset parent. Layout coordinates
+      // stay stable while the previous frame's transform changes visual bounds.
+      const top = el.offsetTop - window.scrollY;
+      const height = el.offsetHeight;
+      const crossing = Math.min(vh, height);
+      const inset = strong ? 0 : crossing * 0.15;
+      const ramp = strong ? (vh + height) * 0.4 : crossing * 0.8;
+      const enter = Math.min(1, Math.max(0, (vh - top - inset) / ramp));
+      const leave = isContact ? 1 : Math.min(1, Math.max(0, (top + height - inset) / ramp));
       const progress = Math.min(enter, leave);
       const sign = enter < leave ? 1 : -1; // still entering vs. leaving
 
-      const minScale = strong ? 0.65 : 0.76;
+      const minScale = strong ? 0.65 : 0.68;
       const minOpacity = strong ? 0.15 : 0.28;
       const maxShift = strong ? 8 : 6;
 
@@ -188,7 +192,8 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
       const shift = (1 - progress) * maxShift * sign;
 
       // Pivot on the edge that's on screen (see the keyframes in styles.css).
-      el.style.transformOrigin = sign > 0 ? "50% 0" : "50% 100%";
+      el.style.transformOrigin =
+        sign > 0 ? "50% min(50%, 50vh)" : "50% max(50%, calc(100% - 50vh))";
       el.style.transform = `scale(${scale.toFixed(3)}) translateY(${shift.toFixed(2)}vh)`;
       el.style.opacity = opacity.toFixed(3);
     });
