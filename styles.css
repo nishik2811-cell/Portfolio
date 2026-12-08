@@ -2244,6 +2244,16 @@ html.has-custom-cursor button {
   transform: translateY(0);
 }
 
+/* Let the section zoom handle touch scrolling so a fast swipe never has
+   to wait for a second, staggered reveal inside the section. */
+@media (hover: none) and (pointer: coarse) {
+  .section .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* The section-label accent line "draws" in (width, not fade) as its header
    enters the viewport — driven by the same IntersectionObserver as .reveal. */
 .reveal-line {
