@@ -116,30 +116,42 @@ locally, project settings on Vercel; Production and Preview):
   410, pick a current one from `https://integrate.api.nvidia.com/v1/models`
 - `NVIDIA_BASE_URL` — optional; default `https://integrate.api.nvidia.com/v1`
 
-- `GITHUB_TOKEN` — optional; the `get_github_repos` tool calls GitHub's API
-  (cached 10 min). Anonymous calls are limited to ~60/hour per IP, so add a
-  read-only token if it starts failing
+- `GITHUB_TOKEN` — strongly recommended; the GitHub tools call GitHub's API
+  (cached 10 min) and listing every repo costs ~2 calls per repo. Anonymous
+  calls are limited to ~60/hour per IP, so use a read-only token
 
 How it answers:
 
 - **Profile** — the system prompt carries `data.js` (education, projects,
   skills, experience, contact), so most questions need no tool call.
-- **GitHub tool** — `get_github_repos` returns the 6 most recently pushed
-  public repos, newest first, each with a description (the `data.js` text if
-  the repo is on the site, otherwise the GitHub description or README), its
-  languages, its total commit count, its latest commit message and date, and
-  its link. The count comes from one `commits?per_page=1` call per repo (the
-  `rel="last"` page number in the Link header is the total), and counts every
-  commit on the default branch, teammates' included. Repos outside the 6 most
-  recent aren't covered. Questions mentioning repos, GitHub, commits, recent,
-  latest, built, working on or projects force this call (`REPO_Q`), because
-  the model otherwise tends to skip it and invent an order.
+- **GitHub tools** — three, so the bot can explore Nishita's GitHub on its own:
+  - `get_github_repos` lists every public repo (up to 20), newest push first:
+    description (the `data.js` text if the repo is on the site, otherwise the
+    GitHub description or README), languages, total commit count, latest
+    commit message and date, stars and link. Forks are skipped unless the
+    portfolio links to them (team projects like AQI and Contagion live in a
+    teammate's repo), and so is the profile-README repo. The commit count
+    comes from one `commits?per_page=1` call per repo (the `rel="last"` page
+    number in the Link header is the total) and includes teammates' commits.
+  - `get_repo_details(repo)` opens one repo: README (first 2,500 chars),
+    top-level files and folders, last 8 commit messages, language percentages,
+    stars, created date and live site.
+  - `read_repo_file(repo, path)` reads a file (first 4,000 chars) or lists a
+    folder, e.g. `server/package.json`, so answers come from the real code.
+  - Guardrails: only Nishita's own listed repos (names are matched against
+    the real list), paths with `..` or odd characters are rejected, binary
+    and large files are refused, and README/file text is treated as data,
+    never as instructions.
+  - Questions mentioning repos, GitHub, commits, code, files, recent, latest,
+    built or projects (`REPO_Q`), or naming any project, force a tool call,
+    because the model otherwise tends to skip it and make things up.
 - **Wording** — replies refer to Nishita by name or "they". If a reply still
   slips into she/her, the model is asked once to rewrite it. Bold markers are
   stripped.
 - **Off-topic** requests are declined and steered back to Nishita's work.
 
-The model must support tool calling (max 2 tool rounds per question).
+The model must support tool calling (max 4 tool rounds per question: list,
+open a repo, read a file, answer).
 Thinking is switched off (`enable_thinking: false`); with it on, Nemotron
 spends the whole reply budget on hidden reasoning and answers with nothing.
 
