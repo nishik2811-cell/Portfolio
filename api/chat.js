@@ -9,6 +9,9 @@ const LIMIT_PER_MIN = 10;
 const MAX_TOOL_ROUNDS = 2;
 const CACHE_MS = 10 * 60 * 1000;
 const PRONOUN = /\b(she|her|hers|herself|he|him|his)\b/i;
+// Nemotron often skips the tool and invents an order from the profile, so
+// questions about repos or recent work force the GitHub tool call.
+const REPO_Q = /\b(repo|repos|repositor\w*|github|recent\w*|latest|newest|lately|built|build|working on|projects?)\b/i;
 const GH_USER = DATA.contact.github.split("/").pop();
 
 let repoCache = { at: 0, data: null };
@@ -113,7 +116,7 @@ Most important rule, check every sentence before you send it: refer to Nishita o
 Wrong: "She built SkillSwap. Her CGPA is 9.11."
 Right: "Nishita built SkillSwap. Nishita's CGPA is 9.11."`;
 
-let base, withTools;
+let base, withTools, forceTool;
 const hits = new Map();
 
 // ponytail: per-instance memory, resets on cold start. Use Upstash/KV if abused.
@@ -164,12 +167,15 @@ module.exports = async (req, res) => {
       maxRetries: 1,
     });
     withTools ||= base.bindTools([getGithubRepos]);
+    forceTool ||= base.bindTools([getGithubRepos], { tool_choice: getGithubRepos.name });
 
     const convo = [["system", SYSTEM], ...messages.map((m) => [m.role, m.content])];
+    const repoQuestion = REPO_Q.test(messages[messages.length - 1].content);
     let r;
     // The final round has no tools bound, so the model must answer in text.
     for (let i = 0; ; i++) {
-      r = await (i < MAX_TOOL_ROUNDS ? withTools : base).invoke(convo);
+      const model = i >= MAX_TOOL_ROUNDS ? base : i === 0 && repoQuestion ? forceTool : withTools;
+      r = await model.invoke(convo);
       if (i >= MAX_TOOL_ROUNDS || !r.tool_calls?.length) break;
       convo.push(r);
       for (const call of r.tool_calls) {
