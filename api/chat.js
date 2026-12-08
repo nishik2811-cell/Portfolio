@@ -8,6 +8,7 @@ const MAX_CHARS = 500;
 const LIMIT_PER_MIN = 10;
 const MAX_TOOL_ROUNDS = 2;
 const CACHE_MS = 10 * 60 * 1000;
+const PRONOUN = /\b(she|her|hers|herself|he|him|his)\b/i;
 const GH_USER = DATA.contact.github.split("/").pop();
 
 let repoCache = { at: 0, data: null };
@@ -106,7 +107,11 @@ Rules:
 
 About: Curious by nature; into music and a bit of clay modelling. Likes AI/ML, software development and algorithms, and building practical systems that work. Studying Mathematics & Computing.
 
-Profile (JSON): ${profile}`;
+Profile (JSON): ${profile}
+
+Most important rule, check every sentence before you send it: refer to Nishita only by name ("Nishita", "Nishita's") or as "they"/"their". Never use she, her, hers, he, him or his, not even once in a long answer.
+Wrong: "She built SkillSwap. Her CGPA is 9.11."
+Right: "Nishita built SkillSwap. Nishita's CGPA is 9.11."`;
 
 let base, withTools;
 const hits = new Map();
@@ -174,6 +179,15 @@ module.exports = async (req, res) => {
             : new ToolMessage({ content: "Unknown tool.", tool_call_id: call.id })
         );
       }
+    }
+    // The model still slips into she/her now and then (~1 in 12 long answers
+    // in testing). One rewrite pass fixes it; only costs a call when it happens.
+    if (PRONOUN.test(r.text)) {
+      r = await base.invoke([
+        ...convo,
+        r,
+        ["user", "Rewrite your last answer exactly, but replace every she/her/hers/he/him/his with \"Nishita\", \"Nishita's\" or \"they\". Output only the rewritten answer."],
+      ]);
     }
     return res.status(200).json({
       // Small models slip into bold despite the plain-text rule.
