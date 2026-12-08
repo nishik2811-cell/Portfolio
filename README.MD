@@ -13,7 +13,7 @@ Projects, Work, Stack, Contact) scrolls through the middle.
 - `script.js` — scroll/reveal behavior, nav, and rendering `data.js` into the page
 - `cat.js` — the cat mascot: movement, ledge-hopping, and its animations
 - `chat.js` — floating chatbot widget (button + panel), talks to `/api/chat`
-- `api/chat.js` — Vercel serverless function: LangChain.js + Ollama, answers from `data.js`
+- `api/chat.js` — Vercel serverless function: LangChain.js + NVIDIA NIM, answers from `data.js`
 - `assets/` — project screenshots referenced from `data.js` (`image` field on each project/currently-working entry)
 - `resume.pdf` — the file every "Resume" link/button on the site points to
 - `desksprite/` — local reference repo (ignored, not part of the site)
@@ -64,22 +64,25 @@ it shows a fallback message instead.
 
 ## Chatbot
 
-`api/chat.js` runs on Vercel and talks to an Ollama server through LangChain's
-`ChatOllama`. Configure it with environment variables (a gitignored `.env`
+`api/chat.js` runs on Vercel and calls NVIDIA NIM (build.nvidia.com, free
+developer tier, ~40 requests/min) through LangChain's OpenAI-compatible
+`ChatOpenAI`. Configure it with environment variables (a gitignored `.env`
 locally, project settings on Vercel; Production and Preview):
 
-- `OLLAMA_BASE_URL` — default `http://localhost:11434`; on Vercel it must be a
-  public HTTPS address of your hosted Ollama
-- `OLLAMA_MODEL` — default `llama3.2:3b`
-- `OLLAMA_API_KEY` — optional; sent as a Bearer token (needed if the host is
-  behind an auth proxy or Ollama's hosted cloud)
+- `NVIDIA_API_KEY` — required; an `nvapi-...` key from build.nvidia.com
+- `NVIDIA_MODEL` — default `nvidia/nemotron-3.5-lightning-30b-a3b`. NVIDIA
+  retires models (Llama 3.3 70B is gone), so if replies start failing with a
+  410, pick a current one from `https://integrate.api.nvidia.com/v1/models`
+- `NVIDIA_BASE_URL` — optional; default `https://integrate.api.nvidia.com/v1`
 
 - `GITHUB_TOKEN` — optional; the `get_github_repos` tool calls GitHub's API
   (cached 10 min). Anonymous calls are limited to ~60/hour per IP, so add a
   read-only token if it starts failing
 
-The model can call `get_github_repos` (max 2 rounds per question), so `OLLAMA_MODEL` must support tool calling.
+The model can call `get_github_repos` (max 2 rounds per question), so
+`NVIDIA_MODEL` must support tool calling. Thinking is switched off
+(`enable_thinking: false`); with it on, Nemotron spends the whole reply budget
+on hidden reasoning and answers with nothing.
 
-Try it locally with `ollama pull llama3.2:3b` then `npx vercel dev`. The
-function caps history (6 messages), reply length (300 tokens), and requests
-(10/min per IP, per instance).
+Try it locally with `npx vercel dev`. The function caps history (6 messages),
+reply length (1200 tokens), and requests (10/min per IP, per instance).
