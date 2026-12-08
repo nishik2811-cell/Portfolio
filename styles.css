@@ -2,6 +2,11 @@
 :root {
   --bg: #05070d;
   --bg-elevated: rgba(175, 199, 255, 0.06);
+  /* Card surfaces (projects, currently-working-on): dark enough that text
+     reads over the busy night scene, light enough that the scene shows
+     through. Darker again on phones, where cards fill the screen. */
+  --card-bg: rgba(5, 7, 13, 0.58);
+  --card-bg-hover: rgba(5, 7, 13, 0.7);
 
   /* Typographic color system — five tiers instead of one flat "dim" color,
      so hierarchy comes from color as well as size/weight. */
@@ -1715,7 +1720,7 @@ a {
   display: block;
   position: relative;
   padding: clamp(1.75rem, 3.5vw, 2.5rem);
-  background: rgba(175, 199, 255, 0.035);
+  background: var(--card-bg);
   border: 1px solid var(--line);
   border-radius: 20px;
   overflow: hidden;
@@ -1741,7 +1746,7 @@ a {
 .project:hover {
   transform: translateY(-4px);
   border-color: var(--line-strong);
-  background: rgba(175, 199, 255, 0.06);
+  background: var(--card-bg-hover);
 }
 
 .project:hover::before {
@@ -1875,14 +1880,14 @@ a {
   padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgba(5, 7, 13, 0.4);
+  background: var(--card-bg);
   transition: border-color 0.35s var(--ease), background-color 0.35s var(--ease),
     transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
 
 .current__item:hover {
   border-color: var(--line-strong);
-  background: rgba(5, 7, 13, 0.55);
+  background: var(--card-bg-hover);
   transform: translateY(-4px);
   box-shadow: 0 12px 36px -12px rgba(175, 199, 255, 0.3);
 }
@@ -1999,7 +2004,9 @@ a {
   content: "";
   position: absolute;
   left: 10rem;
-  top: 50%;
+  /* Level with the period/title row, so a tall entry (one with a photo)
+     doesn't leave the dot floating mid-image. */
+  top: calc(1.5rem + 0.75em);
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -2049,11 +2056,27 @@ a {
   max-width: 52ch;
 }
 
+/* With a photo: title across the top, description and photo side by side
+   below it, both starting on the same line. */
+.experience__body--media {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.75rem;
+  align-items: start;
+}
+
+.experience__body--media .experience__role {
+  grid-column: 1 / -1;
+}
+
+.experience__body--media .experience__desc {
+  max-width: none;
+}
+
 .experience__image {
   display: block;
-  width: min(100%, 30rem);
+  width: 100%;
   height: auto;
-  margin-top: 1rem;
   border-radius: 8px;
 }
 
@@ -2296,6 +2319,11 @@ button:focus-visible {
    ========================================================================== */
 
 @media (max-width: 860px) {
+  :root {
+    --card-bg: rgba(5, 7, 13, 0.76);
+    --card-bg-hover: rgba(5, 7, 13, 0.82);
+  }
+
   /* Tablet: simplify the environment rather than remove it — a smaller
      moon/hill band and slightly smaller platforms, so they read as detail
      rather than competing with the (now narrower) content column. */
@@ -2402,6 +2430,11 @@ button:focus-visible {
 
   .experience__org {
     text-align: left;
+  }
+
+  .experience__body--media {
+    grid-template-columns: 1fr;
+    row-gap: 1rem;
   }
 }
 

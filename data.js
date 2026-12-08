@@ -178,6 +178,15 @@ const PORTFOLIO_DATA = {
       image: "assets/git-workshop-screenshot.jpg",
     },
     {
+      name: "Knight on the Rise",
+      description:
+        "A pixel-art platformer made in Godot 4. Play as a knight and collect all 21 coins across bridges, hidden ledges and an elevator ride, while dodging patrolling slimes (stomp them from above) and pits that reset the level. Written in GDScript with a coin counter and win screen, looping music and sound effects, and a browser build playable on itch.io.",
+      tech: ["Godot 4", "GDScript", "Game Development", "Pixel Art"],
+      github: "https://github.com/nishik2811-cell/Knight-on-the-Rise",
+      demo: "https://nishik2811-cell.itch.io/knight-on-the-rise",
+      image: "assets/knight-screenshot.png",
+    },
+    {
       name: "ARGUS",
       description:
         "An OOP-driven crime analysis system in C++ that manages and analyzes crime records, calculates risk scores, and surfaces trends across a dataset of 500 records spanning 20 Indian cities and three crime categories (violent, property, cyber). Built using STL containers, templates, inheritance, polymorphism, and exception handling.",
@@ -192,7 +201,7 @@ const PORTFOLIO_DATA = {
     {
       number: "01",
       title: "FunDora",
-      category: "AI for Healthcare × IITK DHS Hackathon",
+      category: "AI for Healthcare × Computer Vision",
       description:
         "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi. Research prototype, not a medical device.",
       status: "Building",

@@ -108,7 +108,7 @@ function renderExperience() {
       return `
       <${tag} class="experience__item reveal" style="--stagger-index: ${i}"${linkAttrs}>
         <span class="experience__period">${e.period}</span>
-        <div>
+        <div class="experience__body${e.image ? " experience__body--media" : ""}">
           <h3 class="experience__role">${e.role}</h3>
           <p class="experience__desc">${e.description}</p>
           ${e.image ? `<img class="experience__image" src="${e.image}" alt="${e.imageAlt}" width="1080" height="720" loading="lazy" />` : ""}
