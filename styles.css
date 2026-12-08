@@ -2037,6 +2037,18 @@ a {
   max-width: none;
 }
 
+/* Wide screenshots (imageWide in data.js) go under the text, across the full
+   width; in the half-width column a 2.6:1 shot shrank too small to read. */
+.experience__body--wide .experience__desc {
+  grid-column: 1 / -1;
+  max-width: 60ch;
+}
+
+.experience__body--wide .experience__image {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+}
+
 .experience__image {
   display: block;
   width: 100%;

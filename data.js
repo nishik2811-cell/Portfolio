@@ -254,6 +254,9 @@ const PORTFOLIO_DATA = {
   experience: [
     {
       role: "Online Git & GitHub Workshop",
+      image: "assets/git-workshop-session.webp",
+      imageWide: true,
+      imageAlt: "Screen from the online workshop: VS Code with a merge conflict being resolved in the terminal, next to the call participants.",
       url: "https://gitgithubworkshop-ten.vercel.app/",
       org: "AIML Hub of JIIT",
       period: "Oct 2026",
@@ -265,7 +268,7 @@ const PORTFOLIO_DATA = {
       image: "assets/nlp-workshop.webp",
       imageAlt: "A presenter explains stop words using a Pokémon-themed slide at the NLP workshop.",
       url: "https://www.linkedin.com/feed/update/urn:li:activity:7535993651789778944/",
-      org: "DICE, JIIT",
+      org: "DICE Hub of JIIT",
       period: "Nov 2026",
       description:
         "Mentored participants through the fundamentals of Natural Language Processing, its real-world applications, and core concepts like text preprocessing and tokenization.",
