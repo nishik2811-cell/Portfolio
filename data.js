@@ -227,6 +227,8 @@ const PORTFOLIO_DATA = {
   experience: [
     {
       role: "NLP Mentor — POKEDEX: Data Analytics & NLP Workshop",
+      image: "assets/nlp-workshop.webp",
+      imageAlt: "A presenter explains stop words using a Pokémon-themed slide at the NLP workshop.",
       url: "https://www.linkedin.com/feed/update/urn:li:activity:7535993651789778944/",
       org: "DICE, JIIT",
       period: "Nov 2026",

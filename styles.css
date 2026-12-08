@@ -2049,6 +2049,14 @@ a {
   max-width: 52ch;
 }
 
+.experience__image {
+  display: block;
+  width: min(100%, 30rem);
+  height: auto;
+  margin-top: 1rem;
+  border-radius: 8px;
+}
+
 .experience__org {
   font-size: 0.9rem;
   color: var(--text-muted);

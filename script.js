@@ -111,6 +111,7 @@ function renderExperience() {
         <div>
           <h3 class="experience__role">${e.role}</h3>
           <p class="experience__desc">${e.description}</p>
+          ${e.image ? `<img class="experience__image" src="${e.image}" alt="${e.imageAlt}" width="1080" height="720" loading="lazy" />` : ""}
         </div>
         <span class="experience__org">${e.org}</span>
       </${tag}>`;
