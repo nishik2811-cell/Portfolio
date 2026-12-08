@@ -187,6 +187,8 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
       const opacity = minOpacity + progress * (1 - minOpacity);
       const shift = (1 - progress) * maxShift * sign;
 
+      // Pivot on the edge that's on screen (see the keyframes in styles.css).
+      el.style.transformOrigin = sign > 0 ? "50% 0" : "50% 100%";
       el.style.transform = `scale(${scale.toFixed(3)}) translateY(${shift.toFixed(2)}vh)`;
       el.style.opacity = opacity.toFixed(3);
     });

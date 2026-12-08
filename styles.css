@@ -844,12 +844,18 @@ a {
   }
 }
 
+/* Each zoom pivots on the edge that's on screen: the top while a section
+   enters, the bottom while it leaves. Pivoting on the centre made tall
+   sections (Projects is ~7,600px) pull their visible edge ~900px away from
+   the next section, leaving a screen of empty sky between them. */
 @keyframes section-zoom-in {
   from {
+    transform-origin: 50% 0;
     transform: scale(0.76) translateY(6vh);
     opacity: 0.28;
   }
   to {
+    transform-origin: 50% 0;
     transform: scale(1) translateY(0);
     opacity: 1;
   }
@@ -857,10 +863,12 @@ a {
 
 @keyframes section-zoom-out {
   from {
+    transform-origin: 50% 100%;
     transform: scale(1) translateY(0);
     opacity: 1;
   }
   to {
+    transform-origin: 50% 100%;
     transform: scale(0.76) translateY(-6vh);
     opacity: 0.28;
   }
