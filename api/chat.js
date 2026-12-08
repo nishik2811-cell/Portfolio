@@ -11,7 +11,7 @@ const CACHE_MS = 10 * 60 * 1000;
 const PRONOUN = /\b(she|her|hers|herself|he|him|his)\b/i;
 // Nemotron often skips the tool and invents an order from the profile, so
 // questions about repos or recent work force the GitHub tool call.
-const REPO_Q = /\b(repo|repos|repositor\w*|github|recent\w*|latest|newest|lately|built|build|working on|projects?)\b/i;
+const REPO_Q = /\b(repo|repos|repositor\w*|github|commit\w*|recent\w*|latest|newest|lately|built|build|working on|projects?)\b/i;
 const GH_USER = DATA.contact.github.split("/").pop();
 
 let repoCache = { at: 0, data: null };
@@ -37,6 +37,29 @@ async function gh(path, accept = "application/vnd.github+json") {
   return accept.includes("raw") ? res.text() : res.json();
 }
 
+// Latest commit plus total commit count in one call: with per_page=1 the
+// "last" page number in the Link header equals the number of commits.
+async function commitInfo(repo) {
+  const res = await fetch(`https://api.github.com/repos/${GH_USER}/${repo}/commits?per_page=1`, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "portfolio-chatbot",
+      ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
+    },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status} commits ${repo}`);
+  const [latest] = await res.json();
+  const last = (res.headers.get("link") || "").match(/[?&]page=(\d+)>; rel="last"/);
+  return {
+    total_commits: last ? +last[1] : latest ? 1 : 0,
+    latest_commit: latest && {
+      message: latest.commit.message.split("\n")[0].slice(0, 120),
+      date: latest.commit.author.date.slice(0, 10),
+    },
+  };
+}
+
 // First prose lines of a README, without headings, badges, images or HTML.
 const readmeSnippet = (md) =>
   md
@@ -57,8 +80,9 @@ const getGithubRepos = tool(
       const repos = await Promise.all(
         list.map(async (r, i) => {
           const about = known[norm(r.name)]?.slice(0, 350) || r.description;
-          const [langs, readme] = await Promise.all([
+          const [langs, commits, readme] = await Promise.all([
             gh(`/repos/${GH_USER}/${r.name}/languages`).catch(() => ({})),
+            commitInfo(r.name).catch(() => ({})),
             about
               ? null
               : gh(`/repos/${GH_USER}/${r.name}/readme`, "application/vnd.github.raw+json")
@@ -70,6 +94,7 @@ const getGithubRepos = tool(
             name: r.name,
             what_it_is: about || readme || "No description available.",
             languages: Object.keys(langs).slice(0, 5),
+            ...commits,
             topics: r.topics,
             url: r.html_url,
           };
@@ -85,7 +110,7 @@ const getGithubRepos = tool(
   {
     name: "get_github_repos",
     description:
-      "Fetch Nishita's 6 most recently updated public GitHub repositories, newest first. For each: what it is, all languages used, topics and url. Use for questions about repos, recent work, or what Nishita has built.",
+      "Fetch Nishita's 6 most recently updated public GitHub repositories, newest first. For each: what it is, all languages used, total commit count, the latest commit message and date, topics and url. Use for questions about repos, commits, recent work, or what Nishita has built.",
     schema: { type: "object", properties: {} },
   }
 );

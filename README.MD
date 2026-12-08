@@ -127,8 +127,11 @@ How it answers:
 - **GitHub tool** — `get_github_repos` returns the 6 most recently pushed
   public repos, newest first, each with a description (the `data.js` text if
   the repo is on the site, otherwise the GitHub description or README), its
-  languages and its link. It reports which repos changed recently, not what
-  changed (no commit messages). Questions mentioning repos, GitHub, recent,
+  languages, its total commit count, its latest commit message and date, and
+  its link. The count comes from one `commits?per_page=1` call per repo (the
+  `rel="last"` page number in the Link header is the total), and counts every
+  commit on the default branch, teammates' included. Repos outside the 6 most
+  recent aren't covered. Questions mentioning repos, GitHub, commits, recent,
   latest, built, working on or projects force this call (`REPO_Q`), because
   the model otherwise tends to skip it and invent an order.
 - **Wording** — replies refer to Nishita by name or "they". If a reply still
