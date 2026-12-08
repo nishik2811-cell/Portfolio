@@ -27,3 +27,20 @@ test("the chat receives the public profile and the age rolls over at midnight in
   await handle(req, res);
   assert.match(system, /Current age of Nishita: 19 years/);
 });
+
+test("hobby and abt her both name the instrument in the visitor's conversation", async () => {
+  const messages = [];
+  const req = { method: "POST", headers: {}, socket: { remoteAddress: "hobby-test" }, body: { messages } };
+  for (const question of ["hobby", "abt her"]) {
+    messages.push({ role: "user", content: question });
+    await handle(req, {
+      status(code) { assert.equal(code, 200); return this; },
+      json({ reply }) {
+        assert.match(reply, /plays the harmonium/i);
+        assert.match(reply, /clay modelling/i);
+        if (question === "abt her") assert.match(reply, /Mathematics & Computing/);
+        messages.push({ role: "assistant", content: reply });
+      },
+    });
+  }
+});
