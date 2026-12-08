@@ -209,6 +209,13 @@ const PORTFOLIO_DATA = {
 
   experience: [
     {
+      role: "NLP Mentor — POKEDEX: Data Analytics & NLP Workshop",
+      org: "DICE, JIIT",
+      period: "Nov 2026",
+      description:
+        "Mentored participants through the fundamentals of Natural Language Processing, its real-world applications, and core concepts like text preprocessing and tokenization.",
+    },
+    {
       role: "Active Technical and Management Volunteer",
       org: "AIML Hub of JIIT",
       period: "2026 — Present",
