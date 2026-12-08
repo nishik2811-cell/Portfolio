@@ -263,6 +263,14 @@ const PORTFOLIO_DATA = {
         "Mentored participants through the fundamentals of Natural Language Processing, its real-world applications, and core concepts like text preprocessing and tokenization.",
     },
     {
+      role: "Instructor — Online Git & GitHub Workshop",
+      url: "https://gitgithubworkshop-ten.vercel.app/",
+      org: "AIML Hub of JIIT",
+      period: "Oct 2026",
+      description:
+        "Conducted an online Git and GitHub workshop for the hub's first-year members, from the first commit to branches and pushing to GitHub, using the interactive Git & GitHub Workshop course.",
+    },
+    {
       role: "Active Technical and Management Volunteer",
       org: "AIML Hub of JIIT",
       period: "2026 — Present",
