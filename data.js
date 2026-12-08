@@ -124,7 +124,7 @@ const PORTFOLIO_DATA = {
       tech: ["React", "Node.js", "Express", "REST API", "PostgreSQL", "Socket.IO", "Docker", "LiveKit", "Razorpay"],
       github: "https://github.com/nishik2811-cell/SkillSwap",
       demo: "https://skillswap-eight-chi.vercel.app",
-      image: "assets/skillswap-screenshot.png",
+      image: "assets/skillswap-landing.jpg",
     },
     {
       name: "AQI Prediction",
