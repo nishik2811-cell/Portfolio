@@ -111,9 +111,12 @@ developer tier, ~40 requests/min) through LangChain's OpenAI-compatible
 locally, project settings on Vercel; Production and Preview):
 
 - `NVIDIA_API_KEY` — required; an `nvapi-...` key from build.nvidia.com
-- `NVIDIA_MODEL` — default `nvidia/nemotron-3.5-lightning-30b-a3b`. NVIDIA
-  retires models (Llama 3.3 70B is gone), so if replies start failing with a
-  410, pick a current one from `https://integrate.api.nvidia.com/v1/models`
+- `NVIDIA_MODEL` — default `nvidia/nemotron-3.5-super-vl-120b-a12b`. It
+  replaced Nemotron Lightning 30B, which was as fast but kept inventing
+  details (it said Rooftop uses WebRTC). NVIDIA retires models (Llama 3.3 70B
+  is gone), so if replies start failing with a 410, pick a current one from
+  `https://integrate.api.nvidia.com/v1/models`. Temperature is 0.1 to keep
+  answers to what the data says
 - `NVIDIA_BASE_URL` — optional; default `https://integrate.api.nvidia.com/v1`
 
 - `GITHUB_TOKEN` — strongly recommended; the GitHub tools call GitHub's API
@@ -126,28 +129,46 @@ How it answers:
   skills, experience, contact), so most questions need no tool call.
 - **GitHub tools** — three, so the bot can explore Nishita's GitHub on its own:
   - `get_github_repos` lists every public repo (up to 20), newest push first:
-    description (the `data.js` text if the repo is on the site, otherwise the
-    GitHub description or README), languages, total commit count, latest
+    a one- or two-sentence description (from the `data.js` text if the repo
+    is on the site, otherwise the GitHub description or README; short so
+    "what has Nishita built?" is quick to generate), languages, total commit count, latest
     commit message and date, stars and link. Forks are skipped unless the
     portfolio links to them (team projects like AQI and Contagion live in a
     teammate's repo), and so is the profile-README repo. The commit count
     comes from one `commits?per_page=1` call per repo (the `rel="last"` page
     number in the Link header is the total) and includes teammates' commits.
-  - `get_repo_details(repo)` opens one repo: README (first 2,500 chars),
-    top-level files and folders, last 8 commit messages, language percentages,
-    stars, created date and live site.
-  - `read_repo_file(repo, path)` reads a file (first 4,000 chars) or lists a
-    folder, e.g. `server/package.json`, so answers come from the real code.
+  - `get_repo_details(repo)` opens one repo: README (first 5,000 chars),
+    every source file path (one `git/trees?recursive=1` call; images, fonts,
+    `node_modules` etc. left out), last 8 commit messages, language
+    percentages, stars, created date and live site.
+  - `read_repo_file(repo, path, find?)` reads a file (first 4,000 chars) or
+    lists a folder, e.g. `server/package.json`, so answers come from the real
+    code. With `find` it returns the sections mentioning that word from
+    anywhere in the file (how it found ARGUS's risk formula in a 41 KB file).
   - Guardrails: only Nishita's own listed repos (names are matched against
     the real list), paths with `..` or odd characters are rejected, binary
     and large files are refused, and README/file text is treated as data,
     never as instructions.
-  - Questions mentioning repos, GitHub, commits, code, files, recent, latest,
-    built or projects (`REPO_Q`), or naming any project, force a tool call,
-    because the model otherwise tends to skip it and make things up.
-- **Wording** — replies refer to Nishita by name or "they". If a reply still
-  slips into she/her, the model is asked once to rewrite it. Bold markers are
-  stripped.
+  - When to look things up (the model otherwise tends to skip it and make
+    things up):
+    - A question naming a project opens that repo before the model's first
+      turn (saves a whole model round). "How / which libraries / calculate…"
+      questions (`CODE_Q`) must then read a file.
+    - Follow-ups that name no project ("can we actually push?") use the
+      project from the visitor's last two messages and must check the repo,
+      except questions about Nishita rather than a project (`PROFILE_Q`:
+      CGPA, contact…).
+    - Other questions mentioning repos, GitHub, commits, code, recent, latest,
+      built or projects (`REPO_Q`) must call a tool.
+    - Yes/no questions about a project are answered from `README.md` searched
+      with `find` for the key word.
+  - Speed: the repo list is loaded when the function starts, repo names are
+    checked with one light call, and everything is cached for 10 minutes.
+    Warm answers take about 1–6 s; the first after a cold start is slower.
+- **Wording** — replies refer to Nishita by name or "they". She/her slips are
+  fixed in code (`fixPronouns`, no extra model call). If a reply mentions its
+  tools or internals ("returned by the GitHub tool"), the model is asked once
+  to rewrite it (`LEAK`). Bold markers are stripped.
 - **Off-topic** requests are declined and steered back to Nishita's work.
 
 The model must support tool calling (max 4 tool rounds per question: list,
