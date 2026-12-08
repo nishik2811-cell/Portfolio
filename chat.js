@@ -41,16 +41,20 @@
 
   // Escape first, then turn links into anchors in ONE pass (so nothing is
   // linked twice): markdown links to http(s)/mailto/the resume, bare URLs,
-  // and bare email addresses. Trailing punctuation stays outside the link.
+  // bare email addresses, and phone numbers written with a country code
+  // (+91 …, tap-to-call). Trailing punctuation stays outside the link.
   const LINKS =
-    /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|resume\.pdf)\)|(https?:\/\/[^\s<]+?)(?=[.,;:!?)]*(?:\s|<|$|&quot;|&#39;))|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+    /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|resume\.pdf)\)|(https?:\/\/[^\s<]+?)(?=[.,;:!?)]*(?:\s|<|$|&quot;|&#39;))|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)|(\+\d{1,3}(?:[ -]?\d){8,12})/g;
   const a = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
   const renderBot = (s) =>
     esc(s.trim().replace(/\n{3,}/g, "\n\n"))
       .replace(/^[ \t]*[-*] /gm, "• ")
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(LINKS, (m, label, href, url, email) =>
-        href ? a(href, label) : url ? a(url, url) : a(`mailto:${email}`, email)
+      .replace(LINKS, (m, label, href, url, email, phone) =>
+        href ? a(href, label)
+        : url ? a(url, url)
+        : email ? a(`mailto:${email}`, email)
+        : `<a href="tel:${phone.replace(/[ -]/g, "")}">${phone}</a>`
       );
 
   function addMsg(role, text) {
