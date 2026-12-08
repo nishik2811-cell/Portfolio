@@ -34,6 +34,7 @@ const PORTFOLIO_DATA = {
         { name: "Java", note: "" },
         { name: "JavaScript", note: "" },
         { name: "TypeScript", note: "" },
+        { name: "GDScript", note: "" },
         { name: "SQL", note: "" },
       ],
     },
@@ -71,6 +72,8 @@ const PORTFOLIO_DATA = {
         { name: "Express", note: "" },
         { name: "REST APIs", note: "" },
         { name: "Socket.IO", note: "" },
+        { name: "LiveKit", note: "" },
+        { name: "Razorpay", note: "" },
       ],
     },
     {
@@ -88,6 +91,14 @@ const PORTFOLIO_DATA = {
         { name: "React", note: "" },
         { name: "Tailwind CSS", note: "" },
         { name: "Vite", note: "" },
+      ],
+    },
+    {
+      category: "Mobile & Game Development",
+      items: [
+        { name: "Android", note: "" },
+        { name: "Godot 4", note: "" },
+        { name: "SFML 3", note: "" },
       ],
     },
     {

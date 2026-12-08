@@ -25,7 +25,7 @@ function renderStack() {
     .map(
       (group, i) => `
       <div class="stack__group reveal" style="--stagger-index: ${i}">
-        <span class="stack__index" aria-hidden="true">0${i + 1}</span>
+          <span class="stack__index" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
         <span class="stack__category">${group.category}</span>
         <ul class="stack__items">
           ${group.items
