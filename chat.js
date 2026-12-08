@@ -11,14 +11,14 @@
   const root = document.createElement("div");
   root.className = "chat";
   root.innerHTML = `
-    <section class="chat-panel" id="chatPanel" role="dialog" aria-label="Chat about Nishita" hidden>
+    <section class="chat-panel" id="chatPanel" role="dialog" aria-label="Chat about Nishita" tabindex="-1" hidden>
       <header class="chat-panel__head">
         <span>Ask about Nishita</span>
         <button type="button" class="chat-panel__close" aria-label="Close chat">&times;</button>
       </header>
       <div class="chat-log" role="log" aria-live="polite"></div>
       <form class="chat-form">
-        <input type="text" maxlength="500" placeholder="Ask a question…" aria-label="Your message" autocomplete="off" />
+        <input type="text" enterkeyhint="send" maxlength="500" placeholder="Ask a question…" aria-label="Your message" autocomplete="off" />
         <button type="submit" aria-label="Send">&rarr;</button>
       </form>
     </section>
@@ -59,13 +59,34 @@
     return el;
   }
 
+  const phoneLayout = window.matchMedia("(max-width: 600px), (pointer: coarse) and (max-height: 520px)");
+  const viewport = window.visualViewport;
+
+  function atEnd() {
+    return log.scrollHeight - log.clientHeight - log.scrollTop < 12;
+  }
+
+  function fitKeyboard() {
+    if (panel.hidden || !phoneLayout.matches || !viewport) return;
+    const wasAtEnd = atEnd();
+    root.style.setProperty("--chat-visible-height", `${viewport.height}px`);
+    const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    root.style.setProperty("--chat-covered", `${covered}px`);
+    if (wasAtEnd) log.scrollTop = log.scrollHeight;
+  }
+
+  viewport?.addEventListener("resize", fitKeyboard);
+  viewport?.addEventListener("scroll", fitKeyboard);
+  phoneLayout.addEventListener("change", fitKeyboard);
+
   function setOpen(open) {
     panel.hidden = !open;
     fab.setAttribute("aria-expanded", String(open));
     fab.setAttribute("aria-label", open ? "Close chat" : "Open chat");
     root.classList.toggle("is-open", open);
-    if (open) input.focus();
-    else fab.focus();
+    if (open) fitKeyboard();
+    const target = open ? (phoneLayout.matches ? panel : input) : fab;
+    target.focus({ preventScroll: true });
   }
 
   fab.addEventListener("click", () => setOpen(panel.hidden));
@@ -81,6 +102,7 @@
     input.value = "";
     busy = true;
     sendBtn.disabled = true;
+    if (!phoneLayout.matches) input.focus({ preventScroll: true });
 
     addMsg("user", text);
     history.push({ role: "user", content: text });
@@ -107,11 +129,16 @@
       clearTimeout(timer);
     }
 
-    typing.remove();
-    addMsg("bot", reply);
+    const wasAtEnd = atEnd();
+    typing.classList.remove("chat-msg--typing");
+    typing.innerHTML = renderBot(reply);
+    if (wasAtEnd && !panel.hidden) {
+      // For long answers, keep the first line in view.
+      const offset = typing.getBoundingClientRect().top - log.getBoundingClientRect().top;
+      log.scrollTop += Math.max(0, offset - 8);
+    }
     busy = false;
     sendBtn.disabled = false;
-    input.focus();
   });
 
   addMsg("bot", GREETING);
