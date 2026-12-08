@@ -43,6 +43,9 @@ const PORTFOLIO_DATA = {
         { name: "Pandas", note: "" },
         { name: "NumPy", note: "" },
         { name: "scikit-learn", note: "" },
+        { name: "PyTorch", note: "" },
+        { name: "CNNs (timm)", note: "" },
+        { name: "OpenCV", note: "" },
         { name: "Matplotlib", note: "" },
         { name: "Data Cleaning", note: "" },
         { name: "Feature Engineering", note: "" },
@@ -52,6 +55,8 @@ const PORTFOLIO_DATA = {
       category: "LLMs & AI Tooling",
       items: [
         { name: "LangChain", note: "" },
+        { name: "LangGraph", note: "" },
+        { name: "Claude API", note: "" },
         { name: "Ollama", note: "" },
         { name: "LLM APIs & Tool Calling", note: "" },
         { name: "Prompt Engineering", note: "" },
@@ -60,6 +65,8 @@ const PORTFOLIO_DATA = {
     {
       category: "Backend & APIs",
       items: [
+        { name: "FastAPI", note: "" },
+        { name: "SQLAlchemy", note: "" },
         { name: "Node.js", note: "" },
         { name: "Express", note: "" },
         { name: "REST APIs", note: "" },
@@ -99,7 +106,6 @@ const PORTFOLIO_DATA = {
     {
       category: "Currently Learning",
       items: [
-        { name: "PyTorch", note: "" },
         { name: "TensorFlow", note: "" },
         { name: "Django", note: "" },
         { name: "MongoDB", note: "" },
@@ -185,6 +191,17 @@ const PORTFOLIO_DATA = {
   currentlyWorking: [
     {
       number: "01",
+      title: "FunDora",
+      category: "AI for Healthcare × IITK DHS Hackathon",
+      description:
+        "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi. Research prototype, not a medical device.",
+      status: "Building",
+      tech: ["PyTorch", "timm", "OpenCV", "FastAPI", "SQLAlchemy", "LangGraph", "React", "TypeScript", "Docker"],
+      github: "https://github.com/nishik2811-cell/FunDora",
+      image: "assets/fundora-screenshot.jpg",
+    },
+    {
+      number: "02",
       title: "Book Chapter — Reinforcement Learning for Traffic Control and Decision-Making",
       category: "Research × Academic Writing",
       description:
@@ -195,7 +212,7 @@ const PORTFOLIO_DATA = {
       image: null,
     },
     {
-      number: "02",
+      number: "03",
       title: "DSA / C++",
       category: "Algorithms × Problem Solving",
       description:
