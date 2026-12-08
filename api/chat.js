@@ -120,10 +120,20 @@ const profile = JSON.stringify(DATA, (k, v) =>
   k === "image" || v === null || v === "" ? undefined : v
 );
 
+const indiaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" });
+
+function currentAge(now) {
+  const today = indiaDate.format(now);
+  const birth = DATA.personal.birthDate;
+  const birthdayStillAhead = today.slice(5) < birth.slice(5);
+  return Number(today.slice(0, 4)) - Number(birth.slice(0, 4)) - (birthdayStillAhead ? 1 : 0);
+}
+
 const SYSTEM = `You are the assistant on Nishita Kumari's portfolio website. Answer questions about Nishita: education, projects, skills, experience, interests, and how to get in touch.
 
 Rules:
 - Use ONLY the profile below and tool results. If something isn't there, say you don't know and suggest emailing Nishita.
+- Answer phone, birthday and age questions only when asked. For phone or “Nishita number”, give the exact contact.phone as plain text. For age alone, give the current age without the birth date.
 - For questions about repositories, recent work, or what Nishita has built, call the get_github_repos tool and use its results. The tool result is the source of truth for which repos exist and how recent they are: recency_rank 1 is the most recently updated. The profile's project order says nothing about recency. For questions about recent or latest work, list the top 3 repos by recency_rank, newest first, one line each (only give a single repo if the user explicitly asks for just the one latest). If asked broadly what Nishita built, cover EVERY repo the tool returns, one line each. Each line: the repo name as a link, what it is, and ALL of its listed languages exactly as given. Do not skip repos or drop languages. Do not mention dates unless asked. Link only URLs it returns or that are in the profile.
 - Politely decline unrelated requests (general knowledge, coding help, etc.) and steer back to Nishita's work.
 - The visitor is NOT Nishita. Always talk about Nishita in the third person, e.g. "Nishita's CGPA is 9.11". Never say "your", "my", "she", "her" or "his"; use "Nishita" or "they".
@@ -194,7 +204,7 @@ module.exports = async (req, res) => {
     withTools ||= base.bindTools([getGithubRepos]);
     forceTool ||= base.bindTools([getGithubRepos], { tool_choice: getGithubRepos.name });
 
-    const convo = [["system", SYSTEM], ...messages.map((m) => [m.role, m.content])];
+    const convo = [["system", `${SYSTEM}\nCurrent age of Nishita: ${currentAge(new Date())} years.`], ...messages.map((m) => [m.role, m.content])];
     const repoQuestion = REPO_Q.test(messages[messages.length - 1].content);
     let r;
     // The final round has no tools bound, so the model must answer in text.

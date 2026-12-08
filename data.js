@@ -3,6 +3,12 @@
 // nothing else in the codebase needs to change.
 
 const PORTFOLIO_DATA = {
+  personal: {
+    birthDate: "2007-11-28",
+    favoriteColor: "purple",
+    instrument: "harmonium",
+  },
+
   education: [
     {
       institution: "Jaypee Institute of Information Technology, Noida",
@@ -271,6 +277,7 @@ const PORTFOLIO_DATA = {
   ],
 
   contact: {
+    phone: "+91 93553 03520",
     email: "nishik2811@gmail.com",
     github: "https://github.com/nishik2811-cell",
     linkedin: "https://linkedin.com/in/nishita-kumari-841227240",

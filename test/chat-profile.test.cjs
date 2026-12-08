@@ -1,0 +1,29 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { ChatOpenAI } = require("@langchain/openai");
+const handle = require("../api/chat.js");
+const profile = require("../data.js");
+
+test("the chat receives the public profile and the age rolls over at midnight in India", async (t) => {
+  process.env.NVIDIA_API_KEY = "test";
+  let system;
+  t.mock.method(ChatOpenAI.prototype, "bindTools", () => ({
+    async invoke(messages) {
+      system = messages[0][1];
+      return { text: "OK" };
+    },
+  }));
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-11-27T18:29:59Z") });
+  const req = { method: "POST", headers: {}, socket: { remoteAddress: "test" },
+    body: { messages: [{ role: "user", content: "How old is Nishita?" }] } };
+  const res = { status(code) { assert.equal(code, 200); return this; }, json() {} };
+
+  await handle(req, res);
+  for (const fact of [profile.contact.phone, "2007-11-28", "purple", "harmonium"]) {
+    assert.ok(system.includes(fact));
+  }
+  assert.match(system, /Current age of Nishita: 18 years/);
+  t.mock.timers.tick(1000);
+  await handle(req, res);
+  assert.match(system, /Current age of Nishita: 19 years/);
+});
