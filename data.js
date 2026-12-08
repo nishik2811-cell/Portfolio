@@ -28,10 +28,49 @@ const PORTFOLIO_DATA = {
     {
       category: "Programming Languages",
       items: [
-        { name: "C", note: "" },
-        { name: "C++", note: "" },
         { name: "Python", note: "" },
+        { name: "C++", note: "" },
+        { name: "C", note: "" },
         { name: "Java", note: "" },
+        { name: "JavaScript", note: "" },
+        { name: "TypeScript", note: "" },
+        { name: "SQL", note: "" },
+      ],
+    },
+    {
+      category: "Data & Machine Learning",
+      items: [
+        { name: "Pandas", note: "" },
+        { name: "NumPy", note: "" },
+        { name: "scikit-learn", note: "" },
+        { name: "Matplotlib", note: "" },
+        { name: "Data Cleaning", note: "" },
+        { name: "Feature Engineering", note: "" },
+      ],
+    },
+    {
+      category: "LLMs & AI Tooling",
+      items: [
+        { name: "LangChain", note: "" },
+        { name: "Ollama", note: "" },
+        { name: "LLM APIs & Tool Calling", note: "" },
+        { name: "Prompt Engineering", note: "" },
+      ],
+    },
+    {
+      category: "Backend & APIs",
+      items: [
+        { name: "Node.js", note: "" },
+        { name: "Express", note: "" },
+        { name: "REST APIs", note: "" },
+        { name: "Socket.IO", note: "" },
+      ],
+    },
+    {
+      category: "Databases",
+      items: [
+        { name: "PostgreSQL", note: "" },
+        { name: "MySQL", note: "" },
       ],
     },
     {
@@ -39,28 +78,32 @@ const PORTFOLIO_DATA = {
       items: [
         { name: "HTML", note: "" },
         { name: "CSS", note: "" },
-        { name: "JavaScript", note: "" },
+        { name: "React", note: "" },
+        { name: "Tailwind CSS", note: "" },
+        { name: "Vite", note: "" },
       ],
     },
     {
-      category: "Data & Machine Learning",
-      items: [
-        { name: "NumPy", note: "" },
-        { name: "Pandas", note: "" },
-        { name: "Matplotlib", note: "" },
-      ],
-    },
-    {
-      category: "Database",
-      items: [{ name: "MySQL", note: "" }],
-    },
-    {
-      category: "Development Tools",
+      category: "Dev Tools, Testing & Deployment",
       items: [
         { name: "Git", note: "" },
         { name: "GitHub", note: "" },
-        { name: "VS Code", note: "" },
+        { name: "Docker", note: "" },
         { name: "Vercel", note: "" },
+        { name: "Render", note: "" },
+        { name: "Vitest", note: "" },
+        { name: "Playwright", note: "" },
+        { name: "CMake", note: "" },
+      ],
+    },
+    {
+      category: "Currently Learning",
+      items: [
+        { name: "PyTorch", note: "" },
+        { name: "TensorFlow", note: "" },
+        { name: "Django", note: "" },
+        { name: "MongoDB", note: "" },
+        { name: "AWS", note: "" },
       ],
     },
     {
@@ -75,6 +118,60 @@ const PORTFOLIO_DATA = {
 
   projects: [
     {
+      name: "SkillSwap",
+      description:
+        "A live peer-to-peer skill exchange platform: list what you teach and what you want to learn, and SkillSwap ranks people by an explainable compatibility score (skill fit, level, budget, time-zone overlap, language). Full-stack rebuild of my earlier prototype, with a versioned Express REST API on PostgreSQL, real-time chat and presence over Socket.IO, LiveKit video rooms, Razorpay payments with transactional bookings and refunds, email/Google sign-in, an admin panel, a Dockerized backend, and 62 server tests against a real database.",
+      tech: ["React", "Node.js", "Express", "REST API", "PostgreSQL", "Socket.IO", "Docker", "LiveKit", "Razorpay"],
+      github: "https://github.com/nishik2811-cell/SkillSwap",
+      demo: "https://skillswap-eight-chi.vercel.app",
+      image: "assets/skillswap-screenshot.png",
+    },
+    {
+      name: "AQI Prediction",
+      description:
+        "A Random Forest pipeline that predicts Delhi's Air Quality Index from two years of hourly pollutant readings (CO, NO, NO2, SO2, O3, PM2.5, PM10, NH3). Cleans ~19k rows — time-gap filling and interpolation, IQR outlier capping, sensor-freeze and night-time O3 correction — then engineers lag and leak-free rolling features and trains on a chronological split (MAE 15.97, R² 0.983). Results are presented in a data-driven HTML dashboard.",
+      tech: ["Python", "Pandas", "NumPy", "scikit-learn", "Matplotlib", "HTML"],
+      github: "https://github.com/nishik2811-cell/AQI_Prediction",
+      demo: null,
+      image: "assets/aqi-screenshot.png",
+    },
+    {
+      name: "Contagion",
+      description:
+        "An interactive epidemic simulator built as a team project for Discrete Mathematical Structures. A stochastic SIR model runs on random, small-world and scale-free contact graphs, and vaccination, distancing, isolation and BFS-based contact tracing are tested as graph operations on the same network, with repeated runs, experiment summaries and CSV/PNG export. Engine covered by a Vitest suite.",
+      tech: ["React", "TypeScript", "Tailwind CSS", "Graph Theory", "Vitest"],
+      github: "https://github.com/nishik2811-cell/Contagion",
+      demo: null,
+      image: "assets/contagion-screenshot.webp",
+    },
+    {
+      name: "Rooftop",
+      description:
+        "AirDrop for every device, co-built with a team of three. One computer hosts a session in pure Java; phones join from the browser by scanning a QR code and send files, text and chat end-to-end encrypted (AES-256-GCM with ECDH P-256 key exchange) over local Wi-Fi, with SPAKE2 PIN pairing between computers, PIN rate-limiting, an Android host app, and Playwright browser tests.",
+      tech: ["Java", "Networking", "Cryptography", "JavaScript", "Android", "Playwright"],
+      github: "https://github.com/nishik2811-cell/ROOFTOP",
+      demo: null,
+      image: "assets/rooftop-screenshot.jpg",
+    },
+    {
+      name: "The Crimson Sleep",
+      description:
+        "A 2D pixel-art horror escape game in C++17 and SFML 3, made by a team of four. Every mechanic runs on a hand-written, unit-tested data structure (no STL): the house is a graph explored with BFS/DFS, enemies use an eight-state machine with A* pathfinding, and a live in-game console draws the stacks, queues, heaps and trees as they change. Save/load, a boss fight and four endings.",
+      tech: ["C++17", "SFML 3", "Data Structures", "A* / BFS / DFS", "CMake"],
+      github: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP",
+      demo: null,
+      image: "assets/crimson-sleep-screenshot.png",
+    },
+    {
+      name: "Git & GitHub Workshop",
+      description:
+        "A beginner Git and GitHub course that runs as a tiny pixel desktop in the browser: nine modules, a Practice Lab terminal that simulates real Git with a live view of working folder, staging area, commits and remote, guided stories (branches, merge conflicts, undo), quizzes and the workshop slide decks. Built for hands-on workshop sessions; page content is generated by Python build scripts.",
+      tech: ["JavaScript", "HTML", "CSS", "Python", "Git", "GitHub"],
+      github: "https://github.com/nishik2811-cell/Git-GitHub-Workshop",
+      demo: "https://gitgithubworkshop-ten.vercel.app/",
+      image: "assets/git-workshop-screenshot.jpg",
+    },
+    {
       name: "ARGUS",
       description:
         "An OOP-driven crime analysis system in C++ that manages and analyzes crime records, calculates risk scores, and surfaces trends across a dataset of 500 records spanning 20 Indian cities and three crime categories (violent, property, cyber). Built using STL containers, templates, inheritance, polymorphism, and exception handling.",
@@ -83,31 +180,11 @@ const PORTFOLIO_DATA = {
       demo: null,
       image: "assets/argus-screenshot.png",
     },
-    {
-      name: "AQI Prediction",
-      description:
-        "A Python-based model that forecasts Delhi's Air Quality Index using two years of hourly pollutant data (CO, NO, NO2, SO2, O3, PM2.5, PM10, NH3) from monitoring stations, paired with an HTML interface for visualizing predictions and trends.",
-      tech: ["Python", "Data Analysis", "HTML"],
-      github: "https://github.com/nishik2811-cell/AQI_Prediction",
-      demo: null,
-      image: "assets/aqi-screenshot.png",
-    },
   ],
 
   currentlyWorking: [
     {
       number: "01",
-      title: "SkillSwap",
-      category: "Peer-to-Peer Skill Exchange Platform",
-      description:
-        "A prototype platform where users trade skills instead of money — pick to teach for pay, pay to learn, or swap skills with no money involved. Includes a matching algorithm that scores compatibility (0–100%) using skill alignment, availability, budget fit, and shared interests, plus a dashboard, searchable directory, and match rankings. Currently a client-side prototype (HTML/CSS/JS) running on mock data — auth, persistence, and real messaging are next.",
-      status: "Building",
-      tech: ["HTML", "CSS", "JavaScript"],
-      github: "https://github.com/nishik2811-cell/SkillSwap",
-      image: "assets/skillswap-screenshot.png",
-    },
-    {
-      number: "02",
       title: "Book Chapter — Reinforcement Learning for Traffic Control and Decision-Making",
       category: "Research × Academic Writing",
       description:
@@ -118,7 +195,7 @@ const PORTFOLIO_DATA = {
       image: null,
     },
     {
-      number: "03",
+      number: "02",
       title: "DSA / C++",
       category: "Algorithms × Problem Solving",
       description:
