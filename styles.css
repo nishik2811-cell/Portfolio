@@ -1936,6 +1936,11 @@ a {
   font-size: 0.95rem;
 }
 
+.current__item > .project__tech {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
 .current__status {
   display: flex;
   align-items: center;
