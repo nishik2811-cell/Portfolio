@@ -85,7 +85,7 @@ const PORTFOLIO_DATA = {
     {
       category: "Databases",
       items: [
-        { name: "PostgreSQL", note: "" },
+        { name: "PostgreSQL (Neon)", note: "" },
         { name: "MySQL", note: "" },
       ],
     },
@@ -144,7 +144,7 @@ const PORTFOLIO_DATA = {
       name: "SkillSwap",
       description:
         "A live peer-to-peer skill exchange platform: list what you teach and what you want to learn, and SkillSwap ranks people by an explainable compatibility score (skill fit, level, budget, time-zone overlap, language). Full-stack rebuild of my earlier prototype, with a versioned Express REST API on PostgreSQL, real-time chat and presence over Socket.IO, LiveKit video rooms, Razorpay payments with transactional bookings and refunds, email/Google sign-in, an admin panel, a Dockerized backend, and 62 server tests against a real database.",
-      tech: ["React", "Node.js", "Express", "REST API", "PostgreSQL", "Socket.IO", "Docker", "LiveKit", "Razorpay"],
+      tech: ["React", "Node.js", "Express", "REST API", "PostgreSQL (Neon)", "Socket.IO", "Docker", "Render", "LiveKit", "Razorpay"],
       github: "https://github.com/nishik2811-cell/SkillSwap",
       demo: "https://skillswap-eight-chi.vercel.app",
       image: "assets/skillswap-landing.jpg",
