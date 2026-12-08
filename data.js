@@ -141,7 +141,7 @@ const PORTFOLIO_DATA = {
         "An interactive epidemic simulator built as a team project for Discrete Mathematical Structures. A stochastic SIR model runs on random, small-world and scale-free contact graphs, and vaccination, distancing, isolation and BFS-based contact tracing are tested as graph operations on the same network, with repeated runs, experiment summaries and CSV/PNG export. Engine covered by a Vitest suite.",
       tech: ["React", "TypeScript", "Tailwind CSS", "Graph Theory", "Vitest"],
       github: "https://github.com/nishik2811-cell/Contagion",
-      demo: null,
+      demo: "https://contagion-five.vercel.app",
       image: "assets/contagion-screenshot.webp",
     },
     {

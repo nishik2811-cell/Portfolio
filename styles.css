@@ -1712,10 +1712,6 @@ a {
    line. Kept dark and understated (a faint tint, not a bright card) so it
    sits inside the same navy/icy-blue world as the rest of the page. */
 .project {
-  /* Renders as an <a> when the project has a link (the whole card is now
-     the click target, no separate "Code" line) — anchors are inline by
-     default, so this needs an explicit block display to lay out the same
-     as the plain <article> it falls back to otherwise. */
   display: block;
   position: relative;
   padding: clamp(1.75rem, 3.5vw, 2.5rem);
@@ -1767,10 +1763,49 @@ a {
 
 .project__head {
   position: relative;
-  z-index: 1;
+  /* Above the cover link so the "Live site" button is clickable; clicks on
+     the rest of the row fall through to the cover. */
+  z-index: 3;
+  pointer-events: none;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.25rem;
+}
+
+/* Full-card click target (GitHub); sits above the card's content. */
+.project__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+
+.project__cover:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* "Live site" button — its row sits above the cover link. */
+.project__live {
+  pointer-events: auto;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  background: rgba(175, 199, 255, 0.08);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.4rem 0.95rem;
+  text-decoration: none;
+  transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.project__live:hover,
+.project__live:focus-visible {
+  background: rgba(175, 199, 255, 0.18);
+  border-color: var(--text);
 }
 
 .project__index {

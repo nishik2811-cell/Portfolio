@@ -48,17 +48,18 @@ function renderProjects() {
   const root = document.getElementById("projectsList");
   root.innerHTML = PORTFOLIO_DATA.projects
     .map((p, i) => {
-      // The whole card is the link when there's somewhere to send it (no
-      // separate "Code" line to click) — an <a> when p.github/p.demo is
-      // set, a plain <article> otherwise.
+      // The whole card is clickable via a full-size cover link (GitHub, or
+      // the demo when there's no repo). A deployed project also gets a
+      // "Live site" button layered above it — links can't nest, hence the cover.
       const href = p.github || p.demo;
-      const tag = href ? "a" : "article";
-      const linkAttrs = href ? ` href="${href}" target="_blank" rel="noopener"` : "";
+      const live = p.github && p.demo;
       return `
-      <${tag} class="project reveal" style="--stagger-index: ${i}"${linkAttrs}>
+      <article class="project reveal" style="--stagger-index: ${i}">
+        ${href ? `<a class="project__cover" href="${href}" target="_blank" rel="noopener" aria-label="${p.name} ${p.github ? "on GitHub" : "live site"}"></a>` : ""}
         ${p.image ? `<img class="project__image" src="${p.image}" alt="${p.name} screenshot" loading="lazy" />` : ""}
         <div class="project__head">
           <span class="project__index" aria-hidden="true">Project 0${i + 1}</span>
+          ${live ? `<a class="project__live" href="${p.demo}" target="_blank" rel="noopener">Live site ↗</a>` : ""}
         </div>
         <h3 class="project__name">${p.name}</h3>
         <p class="project__desc">${p.description}</p>
@@ -67,7 +68,7 @@ function renderProjects() {
             ? `<ul class="project__tech">${p.tech.map((t) => `<li>${t}</li>`).join("")}</ul>`
             : ""
         }
-      </${tag}>`;
+      </article>`;
     })
     .join("");
 }
@@ -422,7 +423,7 @@ if (window.matchMedia("(pointer: fine)").matches) {
   // previously left the "View" bubble stuck on from whatever was last
   // actually hovered.
   function syncHoverState(target) {
-    const isProject = !!(target && target.closest(".project"));
+    const isProject = !!(target && target.closest(".project") && !target.closest(".project__live"));
     const isInteractive =
       isProject || !!(target && target.closest("a, button, .stack__item, .about__tag"));
     aura.classList.toggle("is-project", isProject);
