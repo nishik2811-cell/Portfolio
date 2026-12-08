@@ -39,15 +39,19 @@
   const esc = (s) =>
     s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-  // Escape first, then allow only markdown links to http(s), mailto, or the resume.
+  // Escape first, then turn links into anchors in ONE pass (so nothing is
+  // linked twice): markdown links to http(s)/mailto/the resume, bare URLs,
+  // and bare email addresses. Trailing punctuation stays outside the link.
+  const LINKS =
+    /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|resume\.pdf)\)|(https?:\/\/[^\s<]+?)(?=[.,;:!?)]*(?:\s|<|$|&quot;|&#39;))|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+  const a = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
   const renderBot = (s) =>
     esc(s.trim().replace(/\n{3,}/g, "\n\n"))
       .replace(/^[ \t]*[-*] /gm, "• ")
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(
-      /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|resume\.pdf)\)/g,
-      '<a href="$2" target="_blank" rel="noopener">$1</a>'
-    );
+      .replace(LINKS, (m, label, href, url, email) =>
+        href ? a(href, label) : url ? a(url, url) : a(`mailto:${email}`, email)
+      );
 
   function addMsg(role, text) {
     const el = document.createElement("div");
