@@ -227,6 +227,7 @@ const PORTFOLIO_DATA = {
   experience: [
     {
       role: "NLP Mentor — POKEDEX: Data Analytics & NLP Workshop",
+      url: "https://www.linkedin.com/feed/update/urn:li:activity:7535993651789778944/",
       org: "DICE, JIIT",
       period: "Nov 2026",
       description:

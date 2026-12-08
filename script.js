@@ -102,17 +102,19 @@ function renderCurrent() {
 function renderExperience() {
   const root = document.getElementById("experienceList");
   root.innerHTML = PORTFOLIO_DATA.experience
-    .map(
-      (e, i) => `
-      <div class="experience__item reveal" style="--stagger-index: ${i}">
+    .map((e, i) => {
+      const tag = e.url ? "a" : "div";
+      const linkAttrs = e.url ? ` href="${e.url}" target="_blank" rel="noopener"` : "";
+      return `
+      <${tag} class="experience__item reveal" style="--stagger-index: ${i}"${linkAttrs}>
         <span class="experience__period">${e.period}</span>
         <div>
           <h3 class="experience__role">${e.role}</h3>
           <p class="experience__desc">${e.description}</p>
         </div>
         <span class="experience__org">${e.org}</span>
-      </div>`
-    )
+      </${tag}>`;
+    })
     .join("");
 }
 
