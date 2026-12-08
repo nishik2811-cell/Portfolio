@@ -138,7 +138,7 @@ const PORTFOLIO_DATA = {
         "A Random Forest pipeline that predicts Delhi's Air Quality Index from two years of hourly pollutant readings (CO, NO, NO2, SO2, O3, PM2.5, PM10, NH3). Cleans ~19k rows — time-gap filling and interpolation, IQR outlier capping, sensor-freeze and night-time O3 correction — then engineers lag and leak-free rolling features and trains on a chronological split (MAE 15.97, R² 0.983). Results are presented in a data-driven HTML dashboard.",
       tech: ["Python", "Pandas", "NumPy", "scikit-learn", "Matplotlib", "HTML"],
       github: "https://github.com/nishik2811-cell/AQI_Prediction",
-      demo: null,
+      demo: "https://aqiprediction-topaz.vercel.app/",
       image: "assets/aqi-screenshot.png",
     },
     {
