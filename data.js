@@ -253,6 +253,14 @@ const PORTFOLIO_DATA = {
 
   experience: [
     {
+      role: "Online Git & GitHub Workshop",
+      url: "https://gitgithubworkshop-ten.vercel.app/",
+      org: "AIML Hub of JIIT",
+      period: "Oct 2026",
+      description:
+        "Conducted an online Git and GitHub workshop for the hub's first-year members, from the first commit to branches and pushing to GitHub, using the interactive Git & GitHub Workshop course.",
+    },
+    {
       role: "NLP Mentor — POKEDEX: Data Analytics & NLP Workshop",
       image: "assets/nlp-workshop.webp",
       imageAlt: "A presenter explains stop words using a Pokémon-themed slide at the NLP workshop.",
@@ -261,14 +269,6 @@ const PORTFOLIO_DATA = {
       period: "Nov 2026",
       description:
         "Mentored participants through the fundamentals of Natural Language Processing, its real-world applications, and core concepts like text preprocessing and tokenization.",
-    },
-    {
-      role: "Instructor — Online Git & GitHub Workshop",
-      url: "https://gitgithubworkshop-ten.vercel.app/",
-      org: "AIML Hub of JIIT",
-      period: "Oct 2026",
-      description:
-        "Conducted an online Git and GitHub workshop for the hub's first-year members, from the first commit to branches and pushing to GitHub, using the interactive Git & GitHub Workshop course.",
     },
     {
       role: "Active Technical and Management Volunteer",
