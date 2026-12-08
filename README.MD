@@ -1,9 +1,35 @@
 # Nishita Kumari — Portfolio
 
+**Live: [nishitakr.com](https://www.nishitakr.com)**
+
 A personal portfolio site built as a static page — no build step, no framework.
 It's themed as a night sky with a small cat mascot that hops between grassy
 ledges fixed to the screen edges while the actual content (About, Education,
-Projects, Work, Stack, Contact) scrolls through the middle.
+Projects, Work, Experience, Stack, Contact) scrolls through the middle. An AI
+chatbot in the corner answers visitors' questions about Nishita's work.
+
+![Hero: the name over a night sky, with the cat asleep on a ledge](docs/screenshots/hero.jpg)
+
+## Screenshots
+
+| Projects | Experience & Activities |
+| --- | --- |
+| ![Project card with screenshot, live-site button and description](docs/screenshots/projects.jpg) | ![Experience timeline on a dark card, with the NLP workshop photo](docs/screenshots/experience.jpg) |
+
+| Tech Stack | Phone |
+| --- | --- |
+| ![Tech stack grouped into numbered dark cards](docs/screenshots/stack.jpg) | ![The experience section at phone width](docs/screenshots/mobile.jpg) |
+
+## What's on the page
+
+- **Projects** — each card links to GitHub, and deployed projects also get a
+  "Live site ↗" button (a separate link layered over the card's cover link).
+- **Currently Working On** — in-progress work (FunDora, a book chapter, DSA).
+- **Experience & Activities** — a timeline; entries can carry a photo and link
+  out (e.g. the LinkedIn post for the NLP workshop).
+- **Tech Stack** — grouped skills, generated from `data.js`.
+- **Chatbot** — answers from the portfolio data and live GitHub repos (see
+  [Chatbot](#chatbot) below).
 
 ## Structure
 
@@ -16,7 +42,9 @@ Projects, Work, Stack, Contact) scrolls through the middle.
 - `api/chat.js` — Vercel serverless function: LangChain.js + NVIDIA NIM, answers from `data.js`
 - `assets/` — project screenshots referenced from `data.js` (`image` field on each project/currently-working entry)
 - `resume.pdf` — the file every "Resume" link/button on the site points to
+- `docs/screenshots/` — the README screenshots
 - `desksprite/` — local reference repo (ignored, not part of the site)
+- `vercel.json` — gives `api/chat.js` up to 60 s to answer
 
 ## The cat
 
@@ -41,6 +69,19 @@ it stays crisp at any size. The behavior state machine (idle/walk/jump/land
 loop, resize handling) is adapted from the open-source
 [desksprite](https://github.com/welltilln/desksprite) (MIT); the renderer
 itself is original.
+
+## Readability over the scene
+
+The night scene is busy (stars, ledges, the cat), so content sits on dark
+surfaces rather than directly on the sky:
+
+- Project, Currently Working On, Experience and Tech Stack all share one card
+  colour, `--card-bg` in `styles.css` (58% dark on desktop, 76% on phones so
+  the scene still shows through). Change those two values to tune it.
+- Sections zoom/fade in and out as they scroll past (CSS
+  `animation-timeline: view()`, with a JS fallback in `script.js`). The fade
+  runs over a fixed 70vh at each end, not a share of the section's height —
+  otherwise tall sections like Projects sat half-faded while being read.
 
 ## Cache-busting
 
@@ -79,10 +120,25 @@ locally, project settings on Vercel; Production and Preview):
   (cached 10 min). Anonymous calls are limited to ~60/hour per IP, so add a
   read-only token if it starts failing
 
-The model can call `get_github_repos` (max 2 rounds per question), so
-`NVIDIA_MODEL` must support tool calling. Thinking is switched off
-(`enable_thinking: false`); with it on, Nemotron spends the whole reply budget
-on hidden reasoning and answers with nothing.
+How it answers:
+
+- **Profile** — the system prompt carries `data.js` (education, projects,
+  skills, experience, contact), so most questions need no tool call.
+- **GitHub tool** — `get_github_repos` returns the 6 most recently pushed
+  public repos, newest first, each with a description (the `data.js` text if
+  the repo is on the site, otherwise the GitHub description or README), its
+  languages and its link. It reports which repos changed recently, not what
+  changed (no commit messages). Questions mentioning repos, GitHub, recent,
+  latest, built, working on or projects force this call (`REPO_Q`), because
+  the model otherwise tends to skip it and invent an order.
+- **Wording** — replies refer to Nishita by name or "they". If a reply still
+  slips into she/her, the model is asked once to rewrite it. Bold markers are
+  stripped.
+- **Off-topic** requests are declined and steered back to Nishita's work.
+
+The model must support tool calling (max 2 tool rounds per question).
+Thinking is switched off (`enable_thinking: false`); with it on, Nemotron
+spends the whole reply budget on hidden reasoning and answers with nothing.
 
 Try it locally with `npx vercel dev`. The function caps history (6 messages),
 reply length (1200 tokens), and requests (10/min per IP, per instance).

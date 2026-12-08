@@ -168,17 +168,16 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
       const strong = el.classList.contains("interlude");
       const isContact = el.classList.contains("contact");
       const rect = el.getBoundingClientRect();
-      const mid = rect.top + rect.height / 2;
-      // Triangular falloff: 1 when the section's center sits at the
-      // viewport's center, fading to 0 as that center reaches either edge.
-      // Contact is the last stop on the page, so once it's reached it
-      // should just stay put rather than receding again — never taper
-      // past its own center.
-      const half = vh / 2 + rect.height / 2;
-      const pastCenter = mid <= vh / 2;
-      const progress =
-        isContact && pastCenter ? 1 : Math.max(0, 1 - Math.abs(mid - vh / 2) / half);
-      const sign = mid > vh / 2 ? 1 : -1; // not yet centered vs. past center
+      // Fade in over the first 70vh of scroll as the section enters, and
+      // out over the last 70vh as it leaves (same as the CSS ranges). A
+      // fixed distance, not a share of the section's height, so tall
+      // sections are fully clear the whole time they're being read.
+      // Contact is the last stop on the page, so it never fades out.
+      const ramp = vh * 0.7;
+      const enter = Math.min(1, Math.max(0, (vh - rect.top) / ramp));
+      const leave = isContact ? 1 : Math.min(1, Math.max(0, rect.bottom / ramp));
+      const progress = Math.min(enter, leave);
+      const sign = enter < leave ? 1 : -1; // still entering vs. leaving
 
       const minScale = strong ? 0.65 : 0.76;
       const minOpacity = strong ? 0.15 : 0.28;

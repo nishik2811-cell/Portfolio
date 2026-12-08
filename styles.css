@@ -814,11 +814,15 @@ a {
      that's what actually read as "blurry" on the Currently Working On
      cards). The middle 20% is a genuine plateau, pinned at exactly
      scale(1), so any ordinary scrolled-to-a-section position renders
-     crisp; only the outer 40% on each side is actually mid-transition. */
+     crisp; only the outer 40% on each side is actually mid-transition.
+     Update: a percentage of "cover" scales with section height, so tall
+     sections (Projects, Work, Experience, Stack) sat half-faded for
+     thousands of pixels while being read. The fade now runs over a fixed
+     70vh of scroll at each end, whatever the section's height. */
   .section {
     animation: section-zoom-in linear forwards, section-zoom-out linear forwards;
     animation-timeline: view(), view();
-    animation-range: cover 0% cover 40%, cover 60% cover 100%;
+    animation-range: cover 0% cover 70vh, cover calc(100% - 70vh) cover 100%;
   }
 
   /* The interlude is the one deliberately full-screen, breath-taking beat
@@ -836,7 +840,7 @@ a {
   .contact {
     animation: section-zoom-in linear forwards;
     animation-timeline: view();
-    animation-range: cover 0% cover 40%;
+    animation-range: cover 0% cover 70vh;
   }
 }
 
@@ -1581,6 +1585,7 @@ a {
 .stack__list {
   display: flex;
   flex-direction: column;
+  gap: 1rem;
 }
 
 /* An outlined "ghost" index number sits beside each category instead of a
@@ -1596,12 +1601,12 @@ a {
   grid-template-columns: 2.5rem 1fr;
   align-items: center;
   column-gap: 1rem;
-  padding: 2rem 0;
-  border-top: 1px solid var(--line);
-}
-
-.stack__group:last-child {
-  border-bottom: 1px solid var(--line);
+  /* Dark card per category (same surface as the project cards) so the
+     skills read over the night scene instead of floating on it. */
+  padding: 1.75rem 2rem;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 
 .stack__index {
@@ -1970,15 +1975,22 @@ a {
    ========================================================================== */
 
 .experience__list {
+  --surface-pad: 1.5rem;
   position: relative;
   display: flex;
   flex-direction: column;
+  /* Same dark surface as the project cards, so dates, orgs and
+     descriptions read over the night scene and the ledges. */
+  padding: 0.5rem var(--surface-pad);
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 
 .experience__list::before {
   content: "";
   position: absolute;
-  left: 10rem;
+  left: calc(10rem + var(--surface-pad));
   top: 0;
   bottom: 0;
   width: 1px;
@@ -2029,7 +2041,7 @@ a {
 }
 
 .experience__period {
-  color: var(--text-muted);
+  color: var(--text-label);
   font-size: 0.9rem;
   transition: color 0.3s var(--ease);
 }
@@ -2082,7 +2094,7 @@ a {
 
 .experience__org {
   font-size: 0.9rem;
-  color: var(--text-muted);
+  color: var(--text-label);
   text-align: right;
 }
 
@@ -2401,6 +2413,11 @@ button:focus-visible {
      shrink it a touch on a phone. */
   .stack__group {
     grid-template-columns: 2rem 1fr;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .experience__list {
+    --surface-pad: 1.25rem;
   }
 
   .stack__index {
