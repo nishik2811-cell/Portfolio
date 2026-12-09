@@ -2,6 +2,10 @@
   "name": "portfolio-formal",
   "private": true,
   "description": "Static portfolio; deps are only for the /api/chat serverless function.",
+  "scripts": {
+    "check:syntax": "git ls-files -z '*.js' '*.cjs' | xargs -0 -n1 node --check",
+    "test": "node --test test/*.test.cjs"
+  },
   "dependencies": {
     "@langchain/core": "^1.0.0",
     "@langchain/openai": "^1.8.6"

@@ -1,5 +1,7 @@
 # Nishita Kumari — Portfolio
 
+[![CI](https://github.com/nishik2811-cell/Portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nishik2811-cell/Portfolio/actions/workflows/ci.yml)
+
 **Live: [nishitakr.com](https://www.nishitakr.com)**
 
 A personal portfolio site built as a static page — no build step, no framework.
@@ -45,6 +47,8 @@ chatbot in the corner answers visitors' questions about Nishita's work.
 - `docs/screenshots/` — the README screenshots
 - `desksprite/` — local reference repo (ignored, not part of the site)
 - `vercel.json` — gives `api/chat.js` up to 60 s to answer
+- `test/` — Node tests: local links and anchors, and `/api/chat` against a fake model and fake GitHub API
+- `.github/workflows/ci.yml` — runs the syntax check and tests on every push to `main` and every pull request
 
 ## The cat
 
@@ -102,6 +106,20 @@ python -m http.server 8000
 
 then open `http://localhost:8000`. The chatbot won't answer there (no `/api`);
 it shows a fallback message instead.
+
+## Tests and CI
+
+```
+npm ci
+npm run check:syntax   # node --check on every tracked .js/.cjs file
+npm test               # node:test, no API keys or network needed
+```
+
+`test/fake-github.cjs` swaps `fetch` for canned GitHub responses and the tests
+script the model's replies, so the chatbot's real logic (tool forcing, repo
+prefetch, path checks, pronoun and leak fixes, rate limit, error handling) runs
+without calling NVIDIA or GitHub. GitHub Actions runs the same commands; the
+badge at the top shows the latest result on `main`.
 
 ## Chatbot
 

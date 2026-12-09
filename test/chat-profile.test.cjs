@@ -1,3 +1,4 @@
+require("./fake-github.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { ChatOpenAI } = require("@langchain/openai");
