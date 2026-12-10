@@ -56,6 +56,8 @@ const PORTFOLIO_DATA = {
         { name: "Matplotlib", note: "" },
         { name: "Data Cleaning", note: "" },
         { name: "Feature Engineering", note: "" },
+        { name: "Time-Series Forecasting", note: "" },
+        { name: "Gradient Boosting", note: "" },
       ],
     },
     {
@@ -112,6 +114,7 @@ const PORTFOLIO_DATA = {
       items: [
         { name: "Git", note: "" },
         { name: "GitHub", note: "" },
+        { name: "GitHub Actions (CI/CD)", note: "" },
         { name: "Docker", note: "" },
         { name: "Vercel", note: "" },
         { name: "Render", note: "" },
@@ -143,7 +146,7 @@ const PORTFOLIO_DATA = {
     {
       name: "SkillSwap",
       description:
-        "A live peer-to-peer skill exchange platform: list what you teach and what you want to learn, and SkillSwap ranks people by an explainable compatibility score (skill fit, level, budget, time-zone overlap, language). Full-stack rebuild of my earlier prototype, with a versioned Express REST API on PostgreSQL, real-time chat and presence over Socket.IO, LiveKit video rooms, Razorpay payments with transactional bookings and refunds, email/Google sign-in, an admin panel, a Dockerized backend, and 62 server tests against a real database.",
+        "A live peer-to-peer skill exchange platform: list what you teach and what you want to learn, and SkillSwap ranks people by an explainable compatibility score (skill fit, level, budget, time-zone overlap, language). Full-stack rebuild of my earlier prototype, with a versioned Express REST API on PostgreSQL, real-time chat and presence over Socket.IO, LiveKit video rooms, Razorpay payments with transactional bookings and refunds, email/Google sign-in, an admin panel, a Dockerized backend, and 62 server tests against a real database, run with linting, migrations and the web build in GitHub Actions CI.",
       tech: ["React", "Node.js", "Express", "REST API", "PostgreSQL (Neon)", "Socket.IO", "Docker", "Render", "LiveKit", "Razorpay"],
       github: "https://github.com/nishik2811-cell/SkillSwap",
       demo: "https://skillswap-eight-chi.vercel.app",
@@ -152,16 +155,16 @@ const PORTFOLIO_DATA = {
     {
       name: "AQI Prediction",
       description:
-        "A Random Forest pipeline that predicts Delhi's Air Quality Index from two years of hourly pollutant readings (CO, NO, NO2, SO2, O3, PM2.5, PM10, NH3). Cleans ~19k rows — time-gap filling and interpolation, IQR outlier capping, sensor-freeze and night-time O3 correction — then engineers lag and leak-free rolling features and trains on a chronological split (MAE 15.97, R² 0.983). Results are presented in a data-driven HTML dashboard.",
-      tech: ["Python", "Pandas", "NumPy", "scikit-learn", "Matplotlib", "HTML"],
+        "Forecasts Delhi's official Air Quality Index 1, 2 and 3 days ahead from ten years (2016–2026) of hourly PM2.5 and PM10 readings from 37 government monitoring stations, combined with the weather forecast, the CAMS pollution forecast and NASA satellite crop-fire data. The pipeline removes impossible readings, stuck sensors and one-hour spikes, builds a citywide median series and computes the AQI the official CPCB way. An average of three gradient-boosted models forecasts the next day's AQI with MAE 20.0 and R² 0.92, 32% more accurate than assuming tomorrow will be like today, with every change chosen by time-series cross-validation. A scheduled GitHub Action refreshes the live forecasts on the dashboard every 3 hours.",
+      tech: ["Python", "Pandas", "NumPy", "scikit-learn", "Gradient Boosting", "Time Series", "GitHub Actions", "HTML"],
       github: "https://github.com/nishik2811-cell/AQI_Prediction",
       demo: "https://aqiprediction-topaz.vercel.app/",
-      image: "assets/aqi-screenshot.png",
+      image: "assets/aqi-forecast.png",
     },
     {
       name: "Contagion",
       description:
-        "An interactive epidemic simulator built as a team project for Discrete Mathematical Structures. A stochastic SIR model runs on random, small-world and scale-free contact graphs, and vaccination, distancing, isolation and BFS-based contact tracing are tested as graph operations on the same network, with repeated runs, experiment summaries and CSV/PNG export. Engine covered by a Vitest suite.",
+        "An interactive epidemic simulator built as a team project for Discrete Mathematical Structures. A stochastic SIR model runs on random, small-world and scale-free contact graphs, and vaccination, distancing, isolation and BFS-based contact tracing are tested as graph operations on the same network, with repeated runs, experiment summaries and CSV/PNG export. The engine's Vitest suite, type check and build run in GitHub Actions CI on Node 22, 24 and 26.",
       tech: ["React", "TypeScript", "Tailwind CSS", "Graph Theory", "Vitest"],
       github: "https://github.com/nishik2811-cell/Contagion",
       demo: "https://contagion-five.vercel.app",
@@ -170,8 +173,8 @@ const PORTFOLIO_DATA = {
     {
       name: "Rooftop",
       description:
-        "AirDrop for every device, co-built with a team of three. One computer hosts a session in pure Java; phones join from the browser by scanning a QR code and send files, text and chat end-to-end encrypted (AES-256-GCM with ECDH P-256 key exchange) over local Wi-Fi, with SPAKE2 PIN pairing between computers, PIN rate-limiting, an Android host app, and Playwright browser tests.",
-      tech: ["Java", "Networking", "Cryptography", "JavaScript", "Android", "Playwright"],
+        "AirDrop for every device (Mac to Android, iPhone to Windows), co-built with a team of three. A computer or the Android app hosts a session in pure Java; phones and laptops join from the browser by scanning a QR code and send files, text and chat end-to-end encrypted (AES-256-GCM with ECDH P-256 key exchange) over local Wi-Fi. Rooftop Direct lets the host start its own Wi-Fi hotspot, so no router or internet is needed. SPAKE2 PIN pairing between computers and PIN rate-limiting; GitHub Actions CI runs a Java self-test, Playwright browser tests and an Android build check.",
+      tech: ["Java", "Networking", "Cryptography", "JavaScript", "Android", "Playwright", "GitHub Actions"],
       github: "https://github.com/nishik2811-cell/ROOFTOP",
       androidApk: "https://github.com/nishik2811-cell/ROOFTOP/releases/latest/download/Rooftop.apk",
       demo: null,
@@ -180,17 +183,18 @@ const PORTFOLIO_DATA = {
     {
       name: "The Crimson Sleep",
       description:
-        "A 2D pixel-art horror escape game in C++17 and SFML 3, made by a team of four. Every mechanic runs on a hand-written, unit-tested data structure (no STL): the house is a graph explored with BFS/DFS, enemies use an eight-state machine with A* pathfinding, and a live in-game console draws the stacks, queues, heaps and trees as they change. Save/load, a boss fight and four endings.",
-      tech: ["C++17", "SFML 3", "Data Structures", "A* / BFS / DFS", "CMake"],
+        "A 2D pixel-art horror escape game in C++17 and SFML 3, made by a team of four. Every mechanic runs on a hand-written, unit-tested data structure (no STL): the house is a graph explored with BFS/DFS, enemies use an eight-state machine with A* pathfinding, and a live in-game console draws the stacks, queues, heaps and trees as they change. Save/load, a boss fight and four endings. GitHub Actions builds ready-to-play downloads for Windows, macOS and Linux and runs the unit tests on all three.",
+      tech: ["C++17", "SFML 3", "Data Structures", "A* / BFS / DFS", "CMake", "GitHub Actions"],
       github: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP",
       demo: null,
+      download: { label: "Download the game", url: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest" },
       image: "assets/crimson-sleep-screenshot.png",
     },
     {
       name: "Git & GitHub Workshop",
       description:
-        "A beginner Git and GitHub course that runs as a tiny pixel desktop in the browser: nine modules, a Practice Lab terminal that simulates real Git with a live view of working folder, staging area, commits and remote, guided stories (branches, merge conflicts, undo), quizzes and the workshop slide decks. Built for hands-on workshop sessions; page content is generated by Python build scripts.",
-      tech: ["JavaScript", "HTML", "CSS", "Python", "Git", "GitHub"],
+        "A beginner Git and GitHub course on a tiny pixel \"Mini laptop\" in the browser: nine modules with quizzes, a Practice Lab whose Git engine shows the working folder, staging area, commits and GitHub change as you type, five guided stories, a Git Bash terminal that can push to your real GitHub account with a token, a VS Code look-alike with merge-conflict buttons, and a cheat sheet of 105 commands. Used to teach the AIML Hub's online workshop; it works offline as a single HTML file, and CI runs automated tests on the Git simulator.",
+      tech: ["JavaScript", "HTML", "CSS", "Python", "Git", "GitHub API", "GitHub Actions"],
       github: "https://github.com/nishik2811-cell/Git-GitHub-Workshop",
       demo: "https://gitgithubworkshop-ten.vercel.app/",
       image: "assets/git-workshop-screenshot.jpg",
@@ -207,7 +211,7 @@ const PORTFOLIO_DATA = {
     {
       name: "ARGUS",
       description:
-        "An OOP-driven crime analysis system in C++ that manages and analyzes crime records, calculates risk scores, and surfaces trends across a dataset of 500 records spanning 20 Indian cities and three crime categories (violent, property, cyber). Built using STL containers, templates, inheritance, polymorphism, and exception handling.",
+        "An OOP-driven crime analysis system in C++, built by a team of four, that manages and analyzes crime records, calculates risk scores, and surfaces trends across a dataset of 500 records spanning 20 Indian cities and three crime categories (violent, property, cyber). Built using STL containers, templates, inheritance, polymorphism, and exception handling.",
       tech: ["C++", "OOP", "STL", "File I/O"],
       github: "https://github.com/nishik2811-cell/ARGUS",
       demo: null,
@@ -221,7 +225,7 @@ const PORTFOLIO_DATA = {
       title: "FunDora",
       category: "AI for Healthcare × Computer Vision",
       description:
-        "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi. Research prototype, not a medical device.",
+        "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi; CI checks the backend, API, inference contract and frontend. Research prototype, not a medical device.",
       status: "Building",
       tech: ["PyTorch", "timm", "OpenCV", "FastAPI", "SQLAlchemy", "LangGraph", "React", "TypeScript", "Docker"],
       github: "https://github.com/nishik2811-cell/FunDora",

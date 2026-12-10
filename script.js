@@ -60,6 +60,7 @@ function renderProjects() {
         <div class="project__head">
           <span class="project__index" aria-hidden="true">Project 0${i + 1}</span>
           ${live ? `<a class="project__live" href="${p.demo}" target="_blank" rel="noopener">Live site ↗</a>` : ""}
+          ${p.download ? `<a class="project__live" href="${p.download.url}" target="_blank" rel="noopener">${p.download.label} ↗</a>` : ""}
           ${p.androidApk ? `<button type="button" class="project__live" data-android-apk="${p.androidApk}">Download for Android</button>` : ""}
         </div>
         <h3 class="project__name">${p.name}</h3>
