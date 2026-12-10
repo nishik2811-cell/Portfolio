@@ -793,6 +793,11 @@ button.btn--ghost {
    animation fills backwards so the exit cannot mask the incoming zoom. */
 @supports (animation-timeline: view()) and (animation-range: entry 15% entry 95%) {
   .section {
+    /* Fixed origin: the pivot lives in the keyframes' translate instead (see
+       below), so the animation is pure transform/opacity and can run on the
+       compositor. Animating transform-origin kept it on the main thread,
+       which made the zoom lag and jump on phones. */
+    transform-origin: 50% 0;
     animation: section-zoom-in linear both, section-zoom-out linear forwards;
     animation-timeline: view(), view();
     animation-range: entry 15% entry 95%, exit 5% exit 85%;
@@ -820,31 +825,32 @@ button.btn--ghost {
 /* Each zoom pivots on the middle of the screenful that's actually visible:
    the section's first viewport-height while it enters, its last while it
    leaves (short sections just use their centre). Pivoting on the whole
-   section's centre made tall sections (Projects is ~7,600px) pull their
-   visible edge ~900px away from the next section, leaving a screen of
-   empty sky; pivoting on the edge itself killed the visible zoom. */
+   section's centre made tall sections pull their visible edge far from the
+   next section, leaving a screen of empty sky; pivoting on the edge itself
+   killed the visible zoom.
+   With the origin fixed at the top, "scale(s) about point P, then move t" is
+   translateY(s*t + P*(1-s)) scale(s): here s = 0.68, t = ±6vh (0.68 × 6vh =
+   4.08vh) and P = min(50%, 50vh) entering or max(50%, 100% - 50vh) leaving.
+   Percentages in translate are of the section's own height, as in the old
+   transform-origin. */
 @keyframes section-zoom-in {
   from {
-    transform-origin: 50% min(50%, 50vh);
-    transform: scale(0.68) translateY(6vh);
+    transform: translateY(calc(4.08vh + min(50%, 50vh) * 0.32)) scale(0.68);
     opacity: 0.28;
   }
   to {
-    transform-origin: 50% min(50%, 50vh);
-    transform: scale(1) translateY(0);
+    transform: translateY(0) scale(1);
     opacity: 1;
   }
 }
 
 @keyframes section-zoom-out {
   from {
-    transform-origin: 50% max(50%, calc(100% - 50vh));
-    transform: scale(1) translateY(0);
+    transform: translateY(0) scale(1);
     opacity: 1;
   }
   to {
-    transform-origin: 50% max(50%, calc(100% - 50vh));
-    transform: scale(0.68) translateY(-6vh);
+    transform: translateY(calc(-4.08vh + max(50%, 100% - 50vh) * 0.32)) scale(0.68);
     opacity: 0.28;
   }
 }

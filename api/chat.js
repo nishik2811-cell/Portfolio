@@ -32,7 +32,9 @@ const CODE_Q = /\b(how|librar\w*|dependenc\w*|packages?|implement\w*|code|algori
 const LEAK = /\b(?:the|a|my|github|repo(?:sitory)?|lookup) tools?\b|\btool (?:results?|output|calls?|data)\b|\breturned by\b|\bget_github_repos|\bget_repo_details|\bread_repo_file|\brecency_rank|\bprofile (?:json|data)\b|\bsystem prompt\b|\baccording to (?:the |my )?(?:data|profile|tool|github data)\b/i;
 // Nemotron often skips the tool and invents an order from the profile, so
 // questions about repos or recent work force the GitHub tool call.
-const REPO_Q = /\b(repo|repos|repositor\w*|github|commit\w*|recent\w*|latest|newest|lately|built|build|working on|projects?|code|files?|readme|stars?|how does|tech stack)\b/i;
+// Loose on purpose: visitors type "latesly", "recbtly", "worked on", and a
+// miss means the model makes up the order. A needless lookup only costs time.
+const REPO_Q = /\b(repo|repos|repositor\w*|github|commit\w*|rec\w*nt\w*|rec\w{0,4}ly|lat\w*|newest|new|updat\w*|built|build|work(?:s|ed|ing)? on|doing|projects?|code|files?|readme|stars?|how does|tech stack)\b/i;
 const GH_USER = DATA.contact.github.split("/").pop();
 
 let repoCache = { at: 0, data: null, names: [] };
@@ -446,7 +448,12 @@ module.exports = async (req, res) => {
       const call = { id: "prefetch", name: getRepoDetails.name, args: { repo }, type: "tool_call" };
       convo.push(new AIMessage({ content: "", tool_calls: [call] }), await getRepoDetails.invoke(call));
     }
-    const repoQuestion = followUp ? true : named ? CODE_Q.test(question) : REPO_Q.test(question);
+    // A follow-up to a repo question ("are these really the latest?") checks
+    // GitHub again instead of defending the earlier answer from memory.
+    const afterRepoQuestion =
+      !PROFILE_Q.test(question) &&
+      messages.filter((m) => m.role === "user").slice(-2, -1).some((m) => REPO_Q.test(m.content));
+    const repoQuestion = followUp || afterRepoQuestion ? true : named ? CODE_Q.test(question) : REPO_Q.test(question);
     let r;
     // The final round has no tools bound, so the model must answer in text.
     for (let i = 0; ; i++) {

@@ -126,6 +126,20 @@ test("a follow-up without a project name still checks that project", async () =>
   assert.equal((await ask(null, { messages })).body.reply, "Yes, you can push.");
 });
 
+test("typo'd recent-work questions and their follow-ups still check GitHub", async () => {
+  const forcedFor = async (question, messages) => {
+    script = ({ forced }) => say(forced ? "checked" : "guessed");
+    return (await ask(question, { messages })).body.reply;
+  };
+  assert.equal(await forcedFor("On what nishita latesly worked on"), "checked");
+  assert.equal(await forcedFor(null, [
+    { role: "user", content: "On what nishita latesly worked on" },
+    { role: "assistant", content: "FunDora, SkillSwap and ARGUS." },
+    { role: "user", content: "Are you sure?" },
+  ]), "checked");
+  assert.equal(await forcedFor("What is Nishita's CGPA?"), "guessed", "profile questions skip the lookup");
+});
+
 test("answers that mention internals are rewritten once", async () => {
   script = ({ round }) =>
     round === 0 ? say("According to the GitHub tool, Nishita has 3 repos.") : say("Nishita has 3 repos.");

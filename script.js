@@ -129,16 +129,33 @@ function renderProjects() {
   }
   measure();
   new ResizeObserver(measure).observe(root);
+  // Phones: jumping the scroll position mid-swipe kills the fling and
+  // stutters, so on touch screens the loop only wraps once the swipe has
+  // settled (or right at the very ends), and the speed tilt is off, since a
+  // fling made the cards wobble.
+  const touchScreen = window.matchMedia("(pointer: coarse)");
+  let wrapLater;
+  function wrap() {
+    const x = root.scrollLeft;
+    if (x >= band / 2 && x <= band * 1.5) return x;
+    const wrapped = x + (x < band ? band : -band);
+    root.scrollTo({ left: wrapped, behavior: "instant" });
+    return wrapped;
+  }
   root.addEventListener("scroll", () => {
     if (!band) return;
     let x = root.scrollLeft;
     const now = performance.now();
     const speed = (x - lastX) / Math.max(16, now - lastTime);
-    if (x < band / 2 || x > band * 1.5) {
-      x += x < band ? band : -band;
-      root.scrollTo({ left: x, behavior: "instant" });
+    if (touchScreen.matches) {
+      clearTimeout(wrapLater);
+      const atEnd = x < 40 || x > root.scrollWidth - root.clientWidth - 40;
+      if (atEnd) x = wrap();
+      else wrapLater = setTimeout(() => { lastX = wrap(); syncPosition(lastX); }, 160);
+    } else {
+      x = wrap();
     }
-    if (!reducedMotion.matches) {
+    if (!reducedMotion.matches && !touchScreen.matches) {
       root.style.setProperty("--lean", Math.max(-7, Math.min(7, -speed * 5)) + "deg");
       clearTimeout(settle);
       settle = setTimeout(() => root.style.removeProperty("--lean"), 90);
