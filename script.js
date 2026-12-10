@@ -61,22 +61,57 @@ function renderProjects() {
   const next = document.getElementById("projectsNext");
   const projects = PORTFOLIO_DATA.projects;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const projectNumber = i => String(i + 1).padStart(2, "0");
   function cardMarkup(p, i, copy) {
     const tag = copy ? "div" : "button";
-    const attributes = copy ? 'aria-hidden="true"' : `type="button" aria-haspopup="dialog" aria-label="View ${p.name}"`;
+    const attributes = copy ? 'aria-hidden="true"' : `type="button" aria-haspopup="dialog" aria-label="View project ${projectNumber(i)}, ${p.name}"`;
     return `<${tag} class="project" data-project="${i}" ${attributes}>
-      <span class="project__art">
-        ${p.image ? `<img src="${p.image}" draggable="false" alt="" loading="lazy" />` : ""}
-        <span class="project__open" aria-hidden="true">↗</span>
+      <span class="project__card">
+        <span class="project__art">
+          ${p.image ? `<img src="${p.image}" draggable="false" alt="" loading="lazy" />` : ""}
+          ${p.gallery?.[0]?.image ? `<img class="project__preview" src="${p.gallery[0].image}" draggable="false" alt="" loading="lazy" />` : ""}
+          <span class="project__open" aria-hidden="true">↗</span>
+        </span>
+        <span class="project__number" aria-hidden="true">${projectNumber(i)}</span>
+        <span class="project__name">${p.name}</span>
+        <span class="project__stack">${p.tech.slice(0, 2).join(" · ")}</span>
       </span>
-      <span class="project__name">${p.name}</span>
-      <span class="project__stack">${p.tech.slice(0, 2).join(" · ")}</span>
     </${tag}>`;
   }
   // Only the middle set participates in keyboard and screen-reader navigation.
   root.innerHTML = [true, false, true].map(copy => projects.map((p, i) => cardMarkup(p, i, copy)).join("")).join("");
   const cards = root.querySelectorAll("button.project");
   if (!cards.length) return;
+  const slider = document.getElementById("projectPosition");
+  const ticks = document.getElementById("projectTicks");
+  slider.max = cards.length - 1;
+  slider.disabled = cards.length < 2;
+  ticks.innerHTML = projects.map((_, i) => `<span>${projectNumber(i)}</span>`).join("");
+
+  let activeTick;
+  function syncPosition(x) {
+    const position = Math.round(x / band * cards.length * 100) / 100;
+    const offset = (position % cards.length + cards.length) % cards.length;
+    slider.value = Math.min(offset, cards.length - 1);
+    const index = Math.round(slider.valueAsNumber);
+    if (activeTick === ticks.children[index]) return;
+    activeTick?.removeAttribute("data-current");
+    activeTick = ticks.children[index];
+    activeTick.setAttribute("data-current", "");
+    slider.setAttribute("aria-valuetext", `${index + 1} of ${cards.length}, ${projects[index].name}`);
+  }
+  function seek(value) {
+    if (!band) return;
+    root.scrollTo({ left: band + value * band / cards.length, behavior: "instant" });
+    syncPosition(root.scrollLeft);
+  }
+  slider.addEventListener("input", () => seek(slider.valueAsNumber));
+  slider.addEventListener("keydown", event => {
+    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    seek(Math.max(0, Math.min(cards.length - 1, Math.round(slider.valueAsNumber) + step)));
+  });
   let band = 0;
   let lastX = 0;
   let lastTime = 0;
@@ -88,6 +123,7 @@ function renderProjects() {
     band = newBand;
     lastX = band * (1 + index);
     root.scrollTo({ left: lastX, behavior: "instant" });
+    syncPosition(root.scrollLeft);
   }
   measure();
   new ResizeObserver(measure).observe(root);
@@ -105,6 +141,7 @@ function renderProjects() {
       clearTimeout(settle);
       settle = setTimeout(() => root.style.removeProperty("--lean"), 90);
     }
+    syncPosition(x);
     lastX = x;
     lastTime = now;
   }, { passive: true });
@@ -118,20 +155,38 @@ function renderProjects() {
   let dragged = false;
   root.addEventListener("pointerdown", event => {
     dragged = false;
+    if (event.pointerType !== "mouse") root.classList.remove("has-mouse-hover");
     if (event.pointerType === "mouse" && event.button === 0) drag = { x: event.clientX };
   });
   root.addEventListener("pointermove", event => {
-    if (!drag) return;
+    if (!drag) {
+      const card = event.target.closest("[data-project]");
+      if (event.pointerType === "mouse" && card && !reducedMotion.matches) {
+        root.classList.add("has-mouse-hover");
+        const rect = card.getBoundingClientRect();
+        const fraction = (event.clientX - rect.left) / rect.width;
+        card.style.setProperty("--hover-tilt", (fraction - .5) * 8 + "deg");
+      }
+      return;
+    }
     const distance = drag.x - event.clientX;
     if (!dragged && Math.abs(distance) < 5) return;
     dragged = true;
+    root.classList.add("is-dragging");
     root.setPointerCapture(event.pointerId);
     root.scrollBy({ left: distance, behavior: "instant" });
     drag.x = event.clientX;
   });
-  root.addEventListener("pointerleave", () => { if (!dragged) drag = null; });
-  root.addEventListener("pointerup", () => { drag = null; });
-  root.addEventListener("pointercancel", () => { drag = null; });
+  root.addEventListener("pointerleave", () => {
+    root.classList.remove("has-mouse-hover");
+    if (!dragged) drag = null;
+  });
+  function endDrag() {
+    drag = null;
+    root.classList.remove("is-dragging");
+  }
+  root.addEventListener("pointerup", endDrag);
+  root.addEventListener("pointercancel", endDrag);
 
   let opener;
   let motion = [];
