@@ -182,7 +182,7 @@ const PORTFOLIO_DATA = {
     {
       name: "Rooftop",
       description:
-        "Encrypted file, clipboard and chat sharing between phones and computers over local Wi-Fi, with no cloud or accounts. Devices join from the browser by scanning a QR code, or through Rooftop Direct when there is no router. In one session you can send privately to one person, to several or to everyone, and recipients preview and save files one by one or as a batch.",
+        "File, clipboard and chat sharing between phones and computers on the same local network, with no internet server or accounts; files and chat between browsers are end-to-end encrypted. Devices join from the browser by scanning a QR code, or through Rooftop Direct when there is no router. In one session you can send privately to one person, to several or to everyone, and recipients preview and save files one by one or as a batch.",
       security:
         "For private browser transfers, the sender encrypts each file with a fresh AES-256-GCM key and wraps that key separately for each selected device. The host relays the encrypted file. Devices can compare a six-digit safety code to verify each other. Computer-to-computer pairing uses the receiver’s PIN with SPAKE2, and the receiver checks the finished file with SHA-256. Repeated wrong PINs are rate-limited while valid QR joins still work. Encrypted relay copies expire after an hour or when the session ends.",
       tech: ["Java", "Networking", "Cryptography", "JavaScript", "Android", "Playwright", "GitHub Actions"],
@@ -209,7 +209,7 @@ const PORTFOLIO_DATA = {
       myPart:
         "Aryan built the original simulator. I added contact tracing as a breadth-first search over the contact graph, to test how far to trace from each detected case, and CSV and PNG export to compare runs outside the app.",
       aiDirection:
-        "I made the controls and charts accessible, with screen-reader labels separated from the help buttons and no overlapping chart labels, added per-page code-splitting so pages and charts load on demand, and set up CI for the simulation tests, type checks and build.",
+        "I added screen-reader labels to the controls, separate from their help buttons, fixed overlapping chart labels, added per-page code-splitting so pages and charts load on demand, and set up CI for the simulation tests, type checks and build.",
       github: "https://github.com/nishik2811-cell/Contagion",
       demo: "https://contagion-five.vercel.app",
       image: "assets/contagion-screenshot.webp",
@@ -221,7 +221,7 @@ const PORTFOLIO_DATA = {
     {
       name: "The Crimson Sleep",
       description:
-        "A 2D horror game in C++17 and SFML 3, built by a team of four on hand-written, unit-tested data structures (no STL): the house is a graph searched with BFS and DFS, enemies path with A*, game state updates in real time with save and load, and a live console visualises the stacks, queues, heaps and trees as they change. Four endings and a two-phase boss fight.",
+        "A 2D horror game in C++17 and SFML 3, built by a team of four, whose game logic uses hand-written, unit-tested data structures instead of STL containers: the house is a graph searched with BFS and DFS, enemies path with A*, game state updates in real time with save and load, and a live console visualises the stacks, queues, heaps and trees as they change. Four endings and a two-phase boss fight.",
       tech: ["C++17", "SFML 3", "Data Structures", "A* / BFS / DFS", "CMake", "GitHub Actions"],
       stats: [["0", "STL containers"], ["8", "spider AI states"], ["4", "endings"]],
       myPart:
