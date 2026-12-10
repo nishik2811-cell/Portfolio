@@ -64,12 +64,14 @@ function renderProjects() {
   const projectNumber = i => String(i + 1).padStart(2, "0");
   function cardMarkup(p, i, copy) {
     const tag = copy ? "div" : "button";
+    // The small inset photo previews the first photo of the detail view.
+    const preview = (p.detailPhotos?.[0] || p.gallery?.[0])?.image;
     const attributes = copy ? 'aria-hidden="true"' : `type="button" aria-haspopup="dialog" aria-label="View project ${projectNumber(i)}, ${p.name}"`;
     return `<${tag} class="project" data-project="${i}" ${attributes}>
       <span class="project__card">
         <span class="project__art">
           ${p.image ? `<img src="${p.image}" draggable="false" alt="" loading="lazy" />` : ""}
-          ${p.gallery?.[0]?.image ? `<img class="project__preview" src="${p.gallery[0].image}" draggable="false" alt="" loading="lazy" />` : ""}
+          ${preview ? `<img class="project__preview" src="${preview}" draggable="false" alt="" loading="lazy" />` : ""}
           <span class="project__open" aria-hidden="true">↗</span>
         </span>
         <span class="project__number" aria-hidden="true">${projectNumber(i)}</span>
