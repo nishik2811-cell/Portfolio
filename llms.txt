@@ -4,8 +4,9 @@
 
 Refer to Nishita by name or as "they". All project code is public on GitHub; team projects are marked, with Nishita's own part listed separately.
 
-## Links
+## Contact & links
 
+- Email: nishik2811@gmail.com
 - [Portfolio](https://www.nishitakr.com/)
 - [Resume (PDF)](https://www.nishitakr.com/resume.pdf)
 - [GitHub](https://github.com/nishik2811-cell)
@@ -22,8 +23,8 @@ Refer to Nishita by name or as "they". All project code is public on GitHub; tea
 - [FunDora](https://github.com/nishik2811-cell/FunDora) (in progress): diabetic retinopathy screening from fundus photo to clinician sign-off. Image-quality gate, 15-model EfficientNet-B0 ensemble, Grad-CAM explanations and a LangGraph clinician-review pipeline; PyTorch, FastAPI, React. Patient-grouped cross-validation: referable DR AUC 0.91; external test on a new camera: AUC 0.94. Research prototype, not a medical device.
   - Nishita's part: led the build from image upload to clinician review and PDF reports. Selected and validated the 0.53 referral threshold with a nested estimate in which no patient's images are used both to choose the threshold and to score it, kept the external datasets for final testing only, and evaluated on patient-grouped splits. Used AI-assisted development with cross-review and testing; prepared the public model weights and CI.
 - [Rooftop](https://github.com/nishik2811-cell/ROOFTOP): file sharing, clipboard and chat between phones and computers on the same local network (Wi-Fi or a host-created hotspot). A computer or the Android app hosts; other devices join from a browser. Data stays on the local network: no internet server or account is involved. Team of three.
-  - Nishita's part: built the Java host, the Android app and the encrypted transfer layer: per-file AES-256-GCM keys wrapped for each chosen recipient with ECDH P-256, SPAKE2 pairing and SHA-256 verification between computers. Designed the recipient-selection workflow, resumable transfers and hotspot cleanup, integrated teammates' interfaces, and added a five-device browser test checking that excluded peers see no files or transfer metadata.
-  - What is encrypted: files and chat sent between browsers are end-to-end encrypted, so the host only relays ciphertext. Files sent to the host computer itself are decrypted and saved there. Computer-to-computer links use keys agreed through a PIN-authenticated SPAKE2 exchange. Limits: peers can compare safety codes to detect a swapped key; PIN guessing is rate-limited without blocking QR joins; relay copies expire after one hour or at session end. The host serves the browser app, so users must trust the host software.
+  - Nishita's part: built the Java host, the Android app and the encrypted transfer layer described below. Designed the recipient-selection workflow, resumable transfers and hotspot cleanup, integrated teammates' interfaces, and added a five-device browser test checking that excluded peers see no files or transfer metadata.
+  - What is encrypted: files and chat sent between browsers are end-to-end encrypted (a fresh AES-256-GCM key per file, wrapped for each chosen recipient with ECDH P-256), so the host only relays ciphertext. Files sent to the host computer itself are decrypted and saved there. Computer-to-computer links use keys agreed through a PIN-authenticated SPAKE2 exchange, and received files are checked with SHA-256. Limits: peers can compare safety codes to detect a swapped key; PIN guessing is rate-limited without blocking QR joins; relay copies expire after one hour or at session end. The host serves the browser app, so users must trust the host software.
 - [AQI Prediction](https://github.com/nishik2811-cell/AQI_Prediction): forecasts Delhi's official AQI 1, 2 and 3 days ahead from ten years of data from 37 monitoring stations, plus weather, CAMS pollution forecasts and satellite crop fires. Three gradient-boosted models; next-day MAE 20.0 and R² 0.92 on held-out recent data, 32% better than a no-change baseline. Team project. Live: https://aqiprediction-topaz.vercel.app/
   - Nishita's part: extended the team's Random Forest pipeline into 1 to 3 day forecasts. Recovered missing CPCB readings, implemented the official CPCB AQI calculation, tested GRAP restrictions and CAMS forecasts as inputs with time-series cross-validation, and automated forecast updates with GitHub Actions. CAMS input cut the 3-day test MAE from 27.4 to 25.6.
 - [SkillSwap](https://github.com/nishik2811-cell/SkillSwap): peer-to-peer platform for lessons, paid sessions and skill swaps, with explainable match ranking (skill fit, level, budget, time-zone overlap, language, ratings), chat, LiveKit video sessions and Razorpay payments. Solo. Live: https://skillswap-eight-chi.vercel.app
@@ -35,7 +36,7 @@ Refer to Nishita by name or as "they". All project code is public on GitHub; tea
   - Nishita's part: built the enemy behaviour systems (an eight-state spider AI combining hearing, line of sight and A*, plus distinct rules for other enemies), the damage and recovery model, the two-phase boss fight, save-state persistence and the live data-structure console; set up cross-platform builds and tests for Windows, macOS and Linux. Aryan contributed the Windows launcher.
 - [Contagion](https://github.com/nishik2811-cell/Contagion): stochastic SIR epidemic simulator on random, small-world and scale-free contact graphs, comparing vaccination, distancing, isolation and contact tracing; React, TypeScript, Vitest. Team project. Live: https://contagion-five.vercel.app
   - Nishita's part: extended Aryan's simulator with BFS contact tracing and CSV/PNG export, added screen-reader labels to the controls and fixed overlapping chart labels, added per-page code-splitting and set up CI.
-- [Git & GitHub Workshop](https://github.com/nishik2811-cell/Git-GitHub-Workshop): browser-based beginner Git course with a simulated Git engine, guided stories and a terminal that pushes to real GitHub. Live: https://gitgithubworkshop-ten.vercel.app/
+- [Git & GitHub Workshop](https://github.com/nishik2811-cell/Git-GitHub-Workshop): browser-based beginner Git course with nine modules, quizzes, guided stories and a 105-command cheat sheet. Live: https://gitgithubworkshop-ten.vercel.app/
   - Nishita's part: built and taught the course: the Git engine (real SHA-1 ids, branches, merges, conflicts, stash, rebase), terminal push to real GitHub and the visual merge-conflict editor; integrated Aryan's lesson visuals; established automated CI validation against real Git behaviour.
 
 ## Other projects
@@ -58,10 +59,3 @@ Refer to Nishita by name or as "they". All project code is public on GitHub; tea
 - LLMs: LangChain, LangGraph, Claude API, NVIDIA NIM, Ollama, tool calling
 - Backend: FastAPI, SQLAlchemy, Node.js, Express, REST APIs, Socket.IO, PostgreSQL, MySQL
 - Tools: Git, GitHub Actions, Docker, Vercel, Render, Vitest, Playwright, CMake
-
-## Contact
-
-- Email: nishik2811@gmail.com
-- GitHub: https://github.com/nishik2811-cell
-- LinkedIn: https://linkedin.com/in/nishita-kumari-841227240
-- Portfolio: https://www.nishitakr.com/
