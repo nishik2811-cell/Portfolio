@@ -55,36 +55,67 @@ function notes(p) {
 
 function renderProjects() {
   const root = document.getElementById("projectsList");
-  root.innerHTML = PORTFOLIO_DATA.projects
-    .map((p, i) => {
-      // The whole card is clickable via a full-size cover link (GitHub, or
-      // the demo when there's no repo). A deployed project also gets a
-      // "Live site" button layered above it, links can't nest, hence the cover.
-      const href = p.github || p.demo;
-      const live = p.github && p.demo;
-      return `
-      <article class="project reveal" style="--stagger-index: ${i}">
-        ${href ? `<a class="project__cover" href="${href}" target="_blank" rel="noopener" aria-label="${p.name} ${p.github ? "on GitHub" : "live site"}"></a>` : ""}
-        ${p.image ? `<img class="project__image" src="${p.image}" alt="${p.name} screenshot" loading="lazy" />` : ""}
-        <div class="project__head">
-          <span class="project__index"><span aria-hidden="true">Project 0${i + 1}</span>${p.status ? ` · ${p.status}` : ""}</span>
-          ${live ? `<a class="project__live" href="${p.demo}" target="_blank" rel="noopener">Live site ↗</a>` : ""}
-          ${p.download ? `<a class="project__live" href="${p.download.url}" target="_blank" rel="noopener">${p.download.label} ↗</a>` : ""}
-          ${p.androidApk ? `<button type="button" class="project__live" data-android-apk="${p.androidApk}">Download for Android</button>` : ""}
-        </div>
-        <h3 class="project__name">${p.name}</h3>
-        <p class="project__desc">${p.description}</p>
+  const dialog = document.getElementById("projectDialog");
+  const detail = document.getElementById("projectDetail");
+  const prev = document.getElementById("projectsPrev");
+  const next = document.getElementById("projectsNext");
+  const projects = PORTFOLIO_DATA.projects;
+  root.innerHTML = projects.map((p, i) => `
+    <button type="button" class="project" data-project="${i}" aria-haspopup="dialog" aria-label="View ${p.name}">
+      <span class="project__art">
+        ${p.image ? `<img src="${p.image}" alt="" loading="lazy" />` : ""}
+        <span class="project__open" aria-hidden="true">↗</span>
+      </span>
+      <span class="project__name">${p.name}</span>
+      <span class="project__stack">${p.tech.slice(0, 2).join(" · ")}</span>
+    </button>`).join("");
+
+  function updateArrows() {
+    prev.disabled = root.scrollLeft <= 2;
+    next.disabled = root.scrollLeft + root.clientWidth >= root.scrollWidth - 2;
+  }
+  function advance(direction) {
+    const width = root.firstElementChild.offsetWidth + parseFloat(getComputedStyle(root).columnGap);
+    root.scrollBy({ left: direction * width });
+  }
+  prev.onclick = () => advance(-1);
+  next.onclick = () => advance(1);
+  root.addEventListener("scroll", updateArrows, { passive: true });
+  new ResizeObserver(updateArrows).observe(root);
+  updateArrows();
+
+  root.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-project]");
+    if (!card) return;
+    const p = projects[Number(card.dataset.project)];
+    const links = [[p.github, "GitHub"], [p.demo, "Live site"], [p.download?.url, p.download?.label], [p.androidApk, "Download for Android"]];
+    detail.innerHTML = `
+      ${p.image ? `<img class="project-dialog__image" src="${p.image}" alt="${p.name} screenshot" />` : ""}
+      <div class="project-dialog__copy">
+        <h3 id="projectTitle">${p.name}</h3>
+        <p>${p.description}</p>
+        <div class="project-dialog__links">${links.filter(([url]) => url).map(([url, label]) =>
+          `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join("")}</div>
         ${notes(p)}
-        ${
-          p.tech.length
-            ? `<ul class="project__tech">${p.tech.map((t) => `<li>${t}</li>`).join("")}</ul>`
-            : ""
-        }
-      </article>`;
-    })
-    .join("");
-  root.querySelectorAll("[data-android-apk]").forEach((button) => {
-    button.addEventListener("click", () => window.location.assign(button.dataset.androidApk));
+        <ul class="project__tech">${p.tech.map((t) => `<li>${t}</li>`).join("")}</ul>
+      </div>`;
+    dialog.style.setProperty("--project-color", getComputedStyle(card).getPropertyValue("--project-color"));
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    const from = card.getBoundingClientRect();
+    const to = dialog.getBoundingClientRect();
+    const origin = `${from.left + from.width / 2 - to.left}px ${from.top + from.height / 2 - to.top}px`;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      dialog.animate([
+        { clipPath: `circle(0 at ${origin})` },
+        { clipPath: `circle(200vmax at ${origin})` }
+      ], { duration: 540, easing: "cubic-bezier(.2,.7,.2,1)" });
+    }
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
   });
 }
 
@@ -463,7 +494,7 @@ if (window.matchMedia("(pointer: fine)").matches) {
   // previously left the "View" bubble stuck on from whatever was last
   // actually hovered.
   function syncHoverState(target) {
-    const isProject = !!(target && target.closest(".project") && !target.closest(".project__live"));
+    const isProject = !!(target && target.closest(".project"));
     const isInteractive =
       isProject || !!(target && target.closest("a, button, .stack__item, .about__tag"));
     aura.classList.toggle("is-project", isProject);
@@ -516,19 +547,5 @@ if (window.matchMedia("(pointer: fine)").matches) {
     });
   });
 
-  // Per-card mouse-follow light on project cards. Rect is cached on enter
-  // rather than re-measured every mousemove.
-  document.querySelectorAll(".project").forEach((card) => {
-    let rect = null;
-    card.addEventListener("pointerenter", () => {
-      rect = card.getBoundingClientRect();
-    });
-    card.addEventListener("pointermove", (e) => {
-      if (!rect) return;
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      card.style.setProperty("--mx", `${x}%`);
-      card.style.setProperty("--my", `${y}%`);
-    });
-  });
+
 }

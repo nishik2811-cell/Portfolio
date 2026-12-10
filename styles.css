@@ -1700,144 +1700,96 @@ button.btn--ghost {
    Projects
    ========================================================================== */
 
+.projects .section__head:hover .section__label-line.reveal-line { width: 2.5rem; }
+.projects__nav { display: flex; justify-content: flex-end; gap: .5rem; }
+.projects__nav button, .project-dialog__bar button {
+  font: inherit; color: inherit; background: transparent; border: 1px solid currentColor;
+  border-radius: 100px; cursor: pointer; min-height: 44px;
+}
+.projects__nav button { width: 44px; font-size: 1.2rem; }
+.projects__nav button:disabled { opacity: .28; cursor: default; }
+
 .projects__list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(230px, 30%, 345px);
+  gap: clamp(.9rem, 2vw, 1.5rem); overflow-x: auto; align-items: start;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  padding: 8px 4px 1rem; scroll-padding-inline: 4px;
 }
-
-/* Self-contained panels rather than a hairline-divided list, each project
-   gets its own quiet glass surface, an index pill standing in for a
-   "featured" tag, and tech shown as pills rather than a plain caption
-   line. Kept dark and understated (a faint tint, not a bright card) so it
-   sits inside the same navy/icy-blue world as the rest of the page. */
 .project {
-  display: block;
-  position: relative;
-  padding: clamp(1.75rem, 3.5vw, 2.5rem);
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-  transition: transform 0.4s var(--ease), border-color 0.4s var(--ease),
-    background-color 0.4s var(--ease);
+  --project-color: #b4d4e7;
+  display: grid; gap: .55rem; padding: 0; border: 0; background: transparent;
+  text-align: left; color: inherit; font: inherit; cursor: pointer; min-width: 0;
+  scroll-snap-align: start;
 }
+.project:nth-child(4n + 2) { --project-color: #f4aa8b; }
+.project:nth-child(4n + 3) { --project-color: #acceb1; }
+.project:nth-child(4n) { --project-color: #c6b4e1; }
+.project__art {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 5 / 5.5;
+  padding: 8%; border-radius: 8px; background: var(--project-color);
+  transition: transform .35s var(--ease);
+}
+.project__art img, .project-dialog__image {
+  display: block; width: 100%; height: auto; border-radius: 5px;
+  box-shadow: 0 10px 28px #16162740;
+}
+.project__open {
+  position: absolute; bottom: .75rem; right: .75rem; border: 1px solid #19203466;
+  border-radius: 50%; width: 1.85rem; height: 1.85rem; display: grid; place-items: center;
+  color: #192034;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project:hover .project__art { transform: perspective(900px) rotateY(-5deg) rotateZ(-1deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view(inline)) {
+    .project {
+      animation: gallery-tilt linear both;
+      animation-timeline: view(inline);
+    }
+    @keyframes gallery-tilt {
+      0% { transform: perspective(900px) rotateY(-9deg) rotateZ(2deg); }
+      28%, 72% { transform: none; }
+      100% { transform: perspective(900px) rotateY(9deg) rotateZ(-2deg); }
+    }
+  }
+}
+.project__name { font: 500 clamp(1.3rem, 2.3vw, 1.8rem)/1.15 var(--font-display); margin-top: .4rem; }
+.project__stack { font-size: .8rem; color: var(--text-secondary); }
+.project:focus-visible, .projects__nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.project::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(175, 199, 255, 0.14),
-    transparent 65%
-  );
-  opacity: 0;
-  transition: opacity 0.4s var(--ease);
-  pointer-events: none;
-  z-index: 0;
+.project-dialog {
+  margin: auto; width: min(1060px, calc(100% - 2rem)); max-width: none;
+  max-height: 90vh; max-height: 90dvh; padding: 0; border: none; border-radius: 12px;
+  background: var(--project-color); color: #192034; overscroll-behavior: contain;
 }
-
-.project:hover {
-  transform: translateY(-4px);
-  border-color: var(--line-strong);
-  background: var(--card-bg-hover);
+.project-dialog::backdrop { background: rgb(5 7 13 / .85); }
+html:has(.project-dialog[open]) { overflow: hidden; }
+.project-dialog__bar {
+  position: sticky; top: 0; z-index: 2; background: var(--project-color);
+  margin: 0; padding: 1rem clamp(1rem, 4vw, 3rem);
 }
-
-.project:hover::before {
-  opacity: 1;
+.project-dialog__bar button { padding-inline: 1rem; font-size: .85rem; }
+.project-dialog__content {
+  display: grid; gap: clamp(1.25rem, 4vw, 3rem); align-items: start;
+  padding: .7rem clamp(1rem, 4vw, 3rem) 2rem;
 }
-
-.project__image {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  /* contain, not cover, the whole screenshot shows uncropped; any
-     letterboxing is filled by this background rather than left blank. */
-  object-fit: contain;
-  background: rgba(5, 7, 13, 0.4);
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  margin-bottom: 1.25rem;
+@media (min-width: 780px) {
+  .project-dialog__content { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .project-dialog__image { position: sticky; top: 6rem; }
 }
-
-.project__head {
-  position: relative;
-  /* Above the cover link so the "Live site" button is clickable; clicks on
-     the rest of the row fall through to the cover. */
-  z-index: 3;
-  pointer-events: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-/* Full-card click target (GitHub); sits above the card's content. */
-.project__cover {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-}
-
-.project__cover:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: -2px;
-}
-
-/* "Live site" button, its row sits above the cover link. */
-.project__live {
-  pointer-events: auto;
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: var(--text);
-  background: rgba(175, 199, 255, 0.08);
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  padding: 0.4rem 0.95rem;
-  text-decoration: none;
-  transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease);
-}
-
-.project__live:hover,
-.project__live:focus-visible {
-  background: rgba(175, 199, 255, 0.18);
-  border-color: var(--text);
-}
-
-.project__index {
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: var(--text-label);
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  padding: 0.3rem 0.85rem;
-  transition: color 0.6s linear;
-}
-
-.project__name {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.6rem, 2.8vw, 2.1rem);
-  margin: 0 0 0.75rem;
-  text-shadow: 0 2px 18px rgba(5, 7, 13, 0.85);
-}
-
-.project__desc {
-  position: relative;
-  z-index: 1;
-  color: var(--text-secondary);
-  max-width: 52ch;
-  margin: 0 0 1.25rem;
-  text-shadow: 0 2px 14px rgba(5, 7, 13, 0.8);
-}
+.project-dialog__copy h3 { font: 500 clamp(2rem, 5vw, 3.5rem)/1.05 var(--font-display); margin: 0 0 .85rem; }
+.project-dialog__copy > p { margin: 0 0 1rem; }
+.project-dialog__links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: 1.4rem; }
+.project-dialog__links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+.project-dialog .project__notes { max-width: none; text-shadow: none; border-color: #19203455; }
+.project-dialog .project__notes :is(dt, dd), .project-dialog .project__tech li { color: inherit; }
+.project-dialog .project__tech li { border-color: #19203455; }
+.project-dialog :focus-visible { outline: 2px solid #192034; outline-offset: 3px; }
+html.has-custom-cursor .project-dialog, html.has-custom-cursor .project-dialog * { cursor: auto; }
+html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .projects__list { scroll-behavior: auto; } }
 
 /* Keep the contribution in the same text column as the description. */
 .project__notes {
@@ -2492,10 +2444,7 @@ button:focus-visible {
     font-size: 1.5rem;
   }
 
-  .project {
-    padding: 1.5rem;
-    border-radius: 16px;
-  }
+  .projects__list { grid-auto-columns: min(82%, 300px); }
 
   .education__list::before,
   .education__item::before,

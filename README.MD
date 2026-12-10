@@ -24,8 +24,7 @@ chatbot in the corner answers visitors' questions about Nishita's work.
 
 ## What's on the page
 
-- **Projects**: each card links to GitHub, and deployed projects also get a
-  "Live site ↗" button (a separate link layered over the card's cover link).
+- **Projects** appear in a horizontally scrollable gallery. Open a card to view its overview, screenshots, contribution notes, technology list and links.
 - **Currently Working On**: FunDora, a book chapter and ongoing DSA practice. FunDora also leads the project list in the “Copy profile for AI” text.
 - **Experience & Activities**: a timeline; entries can carry a photo and link
   out (e.g. the LinkedIn post for the NLP workshop).

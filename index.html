@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=20261210l" />
+  <link rel="stylesheet" href="styles.css?v=20261210q" />
 </head>
 <body>
 
@@ -188,9 +188,12 @@
           <span class="section__label-line reveal-line" aria-hidden="true"></span>
           <span class="section__label-text">Projects</span>
         </div>
-        <p class="section__intro reveal">A few things I've built and shipped.</p>
+        <div class="projects__nav" role="group" aria-label="Browse projects">
+          <button type="button" aria-label="Previous projects" aria-controls="projectsList" id="projectsPrev">←</button>
+          <button type="button" aria-label="Next projects" aria-controls="projectsList" id="projectsNext">→</button>
+        </div>
       </div>
-      <div class="projects__list" id="projectsList"></div>
+      <div class="projects__list" id="projectsList" aria-label="Project gallery"></div>
     </section>
 
     <!-- 6. Currently Working On -->
@@ -259,8 +262,12 @@
     <p>Nishita Kumari. Built with curiosity, a lot of trial and error, and too much coffee.</p>
   </footer>
 
+  <dialog id="projectDialog" class="project-dialog" aria-labelledby="projectTitle">
+    <form method="dialog" class="project-dialog__bar"><button autofocus aria-label="Close project and return to gallery">← Back to projects</button></form>
+    <div class="project-dialog__content" id="projectDetail"></div>
+  </dialog>
   <script src="data.js?v=20261210p"></script>
-  <script src="script.js?v=20261210l"></script>
+  <script src="script.js?v=20261210q"></script>
   <script src="cat.js?v=20261210d"></script>
   <script src="chat.js?v=20261209b"></script>
 </body>
