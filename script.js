@@ -236,8 +236,9 @@ function renderProjects() {
   viewer.addEventListener("close", () => photoButton?.focus({ preventScroll: true }));
 
   // A short write-up next to three tall screenshots leaves a gap, so drop
-  // photos that would start below the end of the text (always keeping the
-  // first). Only when they sit side by side.
+  // photos that would start below the end of the text, from the end but
+  // skipping any marked keep (and always the first). Only when they sit
+  // side by side.
   const sideBySide = window.matchMedia("(min-width: 780px)");
   async function fitPhotos() {
     const media = detail.querySelector(".project-dialog__media");
@@ -246,7 +247,9 @@ function renderProjects() {
     await Promise.all([...media.querySelectorAll("img")].map(img => img.decode().catch(() => {})));
     const textEnd = copy.getBoundingClientRect().bottom;
     while (media.children.length > 1 && media.lastElementChild.getBoundingClientRect().top >= textEnd) {
-      media.lastElementChild.remove();
+      const removable = [...media.children].slice(1).filter(figure => !figure.hasAttribute("data-keep")).pop();
+      if (!removable) break;
+      removable.remove();
     }
   }
 
@@ -259,7 +262,7 @@ function renderProjects() {
     detail.innerHTML = `
       <div class="project-dialog__media" aria-label="Project screenshots">
         ${(p.detailPhotos || [{ image: p.image, caption: p.name + " overview" }, ...(p.gallery || [])]).filter(photo => photo.image).map(photo =>
-          `<figure>
+          `<figure${photo.keep ? " data-keep" : ""}>
             <button type="button" class="project-dialog__photo${photo.sprite ? " is-sprite" : ""}" aria-haspopup="dialog" aria-label="Enlarge ${photo.caption}">
               <img src="${photo.image}" alt="${photo.caption}" /><span aria-hidden="true">⛶</span>
             </button>

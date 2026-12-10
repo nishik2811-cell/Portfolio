@@ -232,9 +232,12 @@ const PORTFOLIO_DATA = {
       demo: null,
       download: { label: "Download the game", url: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest" },
       image: "assets/crimson-sleep-bedroom.png",
-      // The detail view shows the spider's walk cycle instead of screenshots.
+      // Detail-view photos; the spider's walk cycle closes the set and is never dropped.
       detailPhotos: [
-        { image: "assets/project-gallery/crimson-spider.gif", caption: "Spider walk cycle, the game's eight-state hunter", sprite: true },
+        { image: "assets/project-gallery/crimson-title.webp", caption: "Title screen" },
+        { image: "assets/project-gallery/crimson-devil.webp", caption: "The Devil's defeat in the two-phase boss fight" },
+        { image: "assets/project-gallery/crimson-alfred.webp", caption: "Alfred's jumpscare" },
+        { image: "assets/project-gallery/crimson-spider.gif", caption: "Spider walk cycle, the game's eight-state hunter", sprite: true, keep: true },
       ],
       gallery: [
         { image: "assets/project-gallery/crimson-console.webp", caption: "Live enemy AI and data-structure console" },
