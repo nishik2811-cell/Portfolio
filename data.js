@@ -284,7 +284,7 @@ const PORTFOLIO_DATA = {
     {
       name: "ARGUS",
       description:
-        "A C++ terminal application built by a team of four to manage crime records and rank locations by incident count and severity. The sample CSV contains 500 records across 20 Indian cities. Its dates use YYYY-MM-DD, so the monthly trend view currently groups them incorrectly.",
+        "A C++ terminal application built by a team of four to manage crime records and rank locations by incident count and severity. The sample CSV contains 500 records across 20 Indian cities, and a monthly trend view reports rising and falling months and the peak month, reading dates typed into the app or loaded from CSV.",
       myPart:
         "I designed the crime record classes so a property case could store the loss in rupees, a violent case the weapon used, and a cyber case the attack type. I built the CSV import and export, added the sample dataset, and wrote the scoring logic that ranks locations using both the number and severity of recorded incidents.",
       tech: ["C++", "OOP", "STL", "File I/O"],
