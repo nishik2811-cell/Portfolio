@@ -144,19 +144,6 @@ const PORTFOLIO_DATA = {
 
   projects: [
     {
-      name: "FunDora",
-      description:
-        "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi; CI checks the backend, API, inference contract and frontend. Research prototype, not a medical device.",
-      status: "Building",
-      tech: ["PyTorch", "timm", "OpenCV", "FastAPI", "SQLAlchemy", "LangGraph", "React", "TypeScript", "Docker"],
-      myPart:
-        "I led FunDora from the retinal photo upload through clinician review and the final PDF report. I coordinated Claude Code and Codex through a shared project log, set the scope for the model and the app, and had the agents review each other’s work. I reserved two external datasets for testing and kept patient images out of the public release.",
-      aiDirection:
-        "One review changed how we measured the referral cutoff. The original estimate reused patient data to choose and score it. I approved an evaluation that kept those groups separate and signed off on 0.53 for the prototype. I also prepared the public release with the model weights and automated checks so others could run it.",
-      github: "https://github.com/nishik2811-cell/FunDora",
-      image: "assets/fundora-screenshot.jpg",
-    },
-    {
       name: "AQI Prediction",
       description:
         "Forecasts Delhi's official Air Quality Index 1, 2 and 3 days ahead from ten years (2016 to 2026) of hourly PM2.5 and PM10 readings from 37 government monitoring stations, combined with the weather forecast, the CAMS pollution forecast and NASA satellite crop-fire data. The pipeline removes impossible readings, stuck sensors and one-hour spikes, builds a citywide median series and computes the AQI the official CPCB way. An average of three gradient-boosted models forecasts the next day's AQI with MAE 20.0 and R² 0.92, 32% more accurate than assuming tomorrow will be like today (3 days ahead: MAE 25.6, 38% more accurate), with every change chosen by time-series cross-validation. A scheduled GitHub Action refreshes the live forecasts on the dashboard every 3 hours.",
@@ -267,6 +254,21 @@ const PORTFOLIO_DATA = {
   currentlyWorking: [
     {
       number: "01",
+      title: "FunDora",
+      category: "AI for Healthcare × Computer Vision",
+      description:
+        "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi; CI checks the backend, API, inference contract and frontend. Research prototype, not a medical device.",
+      status: "Building",
+      tech: ["PyTorch", "timm", "OpenCV", "FastAPI", "SQLAlchemy", "LangGraph", "React", "TypeScript", "Docker"],
+      myPart:
+        "I led FunDora from the retinal photo upload through clinician review and the final PDF report. I coordinated Claude Code and Codex through a shared project log, set the scope for the model and the app, and had the agents review each other’s work. I reserved two external datasets for testing and kept patient images out of the public release.",
+      aiDirection:
+        "One review changed how we measured the referral cutoff. The original estimate reused patient data to choose and score it. I approved an evaluation that kept those groups separate and signed off on 0.53 for the prototype. I also prepared the public release with the model weights and automated checks so others could run it.",
+      github: "https://github.com/nishik2811-cell/FunDora",
+      image: "assets/fundora-screenshot.jpg",
+    },
+    {
+      number: "02",
       title: "Book Chapter: Reinforcement Learning for Traffic Control and Decision-Making",
       category: "Research × Academic Writing",
       description:
@@ -277,7 +279,7 @@ const PORTFOLIO_DATA = {
       image: null,
     },
     {
-      number: "02",
+      number: "03",
       title: "DSA / C++",
       category: "Algorithms × Problem Solving",
       description:
