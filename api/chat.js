@@ -323,7 +323,7 @@ const TOOLS = [getGithubRepos, getRepoDetails, readRepoFile];
 
 // Drop images and empty fields so the prompt stays small.
 const profile = JSON.stringify(DATA, (k, v) =>
-  k === "image" || v === null || v === "" ? undefined : v
+  k === "image" || k === "gallery" || v === null || v === "" ? undefined : v
 );
 
 const indiaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" });

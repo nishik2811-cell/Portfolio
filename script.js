@@ -60,37 +60,111 @@ function renderProjects() {
   const prev = document.getElementById("projectsPrev");
   const next = document.getElementById("projectsNext");
   const projects = PORTFOLIO_DATA.projects;
-  root.innerHTML = projects.map((p, i) => `
-    <button type="button" class="project" data-project="${i}" aria-haspopup="dialog" aria-label="View ${p.name}">
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function cardMarkup(p, i, copy) {
+    const tag = copy ? "div" : "button";
+    const attributes = copy ? 'aria-hidden="true"' : `type="button" aria-haspopup="dialog" aria-label="View ${p.name}"`;
+    return `<${tag} class="project" data-project="${i}" ${attributes}>
       <span class="project__art">
-        ${p.image ? `<img src="${p.image}" alt="" loading="lazy" />` : ""}
+        ${p.image ? `<img src="${p.image}" draggable="false" alt="" loading="lazy" />` : ""}
         <span class="project__open" aria-hidden="true">↗</span>
       </span>
       <span class="project__name">${p.name}</span>
       <span class="project__stack">${p.tech.slice(0, 2).join(" · ")}</span>
-    </button>`).join("");
-
-  function updateArrows() {
-    prev.disabled = root.scrollLeft <= 2;
-    next.disabled = root.scrollLeft + root.clientWidth >= root.scrollWidth - 2;
+    </${tag}>`;
   }
+  // Only the middle set participates in keyboard and screen-reader navigation.
+  root.innerHTML = [true, false, true].map(copy => projects.map((p, i) => cardMarkup(p, i, copy)).join("")).join("");
+  const cards = root.querySelectorAll("button.project");
+  if (!cards.length) return;
+  let band = 0;
+  let lastX = 0;
+  let lastTime = 0;
+  let settle;
+  function measure() {
+    const newBand = cards[0].offsetLeft - root.firstElementChild.offsetLeft;
+    if (!newBand || newBand === band) return;
+    const index = band ? root.scrollLeft / band - 1 : 0;
+    band = newBand;
+    lastX = band * (1 + index);
+    root.scrollTo({ left: lastX, behavior: "instant" });
+  }
+  measure();
+  new ResizeObserver(measure).observe(root);
+  root.addEventListener("scroll", () => {
+    if (!band) return;
+    let x = root.scrollLeft;
+    const now = performance.now();
+    const speed = (x - lastX) / Math.max(16, now - lastTime);
+    if (x < band / 2 || x > band * 1.5) {
+      x += x < band ? band : -band;
+      root.scrollTo({ left: x, behavior: "instant" });
+    }
+    if (!reducedMotion.matches) {
+      root.style.setProperty("--lean", Math.max(-7, Math.min(7, -speed * 5)) + "deg");
+      clearTimeout(settle);
+      settle = setTimeout(() => root.style.removeProperty("--lean"), 90);
+    }
+    lastX = x;
+    lastTime = now;
+  }, { passive: true });
   function advance(direction) {
-    const width = root.firstElementChild.offsetWidth + parseFloat(getComputedStyle(root).columnGap);
-    root.scrollBy({ left: direction * width });
+    root.scrollBy({ left: direction * band / projects.length, behavior: reducedMotion.matches ? "instant" : "smooth" });
   }
   prev.onclick = () => advance(-1);
   next.onclick = () => advance(1);
-  root.addEventListener("scroll", updateArrows, { passive: true });
-  new ResizeObserver(updateArrows).observe(root);
-  updateArrows();
+
+  let drag = null;
+  let dragged = false;
+  root.addEventListener("pointerdown", event => {
+    dragged = false;
+    if (event.pointerType === "mouse" && event.button === 0) drag = { x: event.clientX };
+  });
+  root.addEventListener("pointermove", event => {
+    if (!drag) return;
+    const distance = drag.x - event.clientX;
+    if (!dragged && Math.abs(distance) < 5) return;
+    dragged = true;
+    root.setPointerCapture(event.pointerId);
+    root.scrollBy({ left: distance, behavior: "instant" });
+    drag.x = event.clientX;
+  });
+  root.addEventListener("pointerleave", () => { if (!dragged) drag = null; });
+  root.addEventListener("pointerup", () => { drag = null; });
+  root.addEventListener("pointercancel", () => { drag = null; });
+
+  let opener;
+  let motion = [];
+  let closing = false;
+  function finishClose() {
+    dialog.close();
+    for (const animation of motion) animation.cancel();
+    motion = [];
+    closing = false;
+    opener?.focus({ preventScroll: true });
+  }
+  function dismiss(event) {
+    event.preventDefault();
+    if (closing) return;
+    if (reducedMotion.matches || !motion.length) { finishClose(); return; }
+    closing = true;
+    for (const animation of motion) animation.reverse();
+    motion[0].finished.then(finishClose, () => {});
+  }
+  dialog.querySelector("form").addEventListener("submit", dismiss);
+  dialog.addEventListener("cancel", dismiss);
 
   root.addEventListener("click", (event) => {
     const card = event.target.closest("[data-project]");
-    if (!card) return;
+    if (!card || (dragged && event.detail)) return;
+    opener = cards[Number(card.dataset.project)];
     const p = projects[Number(card.dataset.project)];
     const links = [[p.github, "GitHub"], [p.demo, "Live site"], [p.download?.url, p.download?.label], [p.androidApk, "Download for Android"]];
     detail.innerHTML = `
-      ${p.image ? `<img class="project-dialog__image" src="${p.image}" alt="${p.name} screenshot" />` : ""}
+      <div class="project-dialog__media" aria-label="Project screenshots">
+        ${[{ image: p.image, caption: p.name + " overview" }, ...(p.gallery || [])].filter(photo => photo.image).map(photo =>
+          `<figure><img src="${photo.image}" alt="${photo.caption}" /><figcaption>${photo.caption}</figcaption></figure>`).join("")}
+      </div>
       <div class="project-dialog__copy">
         <h3 id="projectTitle">${p.name}</h3>
         <p>${p.description}</p>
@@ -102,21 +176,21 @@ function renderProjects() {
     dialog.style.setProperty("--project-color", getComputedStyle(card).getPropertyValue("--project-color"));
     dialog.showModal();
     dialog.scrollTop = 0;
-    const from = card.getBoundingClientRect();
-    const to = dialog.getBoundingClientRect();
-    const origin = `${from.left + from.width / 2 - to.left}px ${from.top + from.height / 2 - to.top}px`;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      dialog.animate([
-        { clipPath: `circle(0 at ${origin})` },
-        { clipPath: `circle(200vmax at ${origin})` }
-      ], { duration: 540, easing: "cubic-bezier(.2,.7,.2,1)" });
+    if (!reducedMotion.matches) {
+      const timing = { duration: 620, easing: "cubic-bezier(.55,.05,.25,1)", fill: "both" };
+      const wipe = dialog.animate([
+        { clipPath: "circle(0 at 6% 7%)" },
+        { clipPath: "circle(150vmax at 6% 7%)" }
+      ], timing);
+      const panels = [...detail.children].map((element, i) => element.animate([
+        { opacity: 0, transform: "translateY(18px)" },
+        { opacity: 0, transform: "translateY(18px)", offset: i === 0 ? .26 : .47 },
+        { opacity: 1, transform: "translateY(0)" }
+      ], timing));
+      motion = [wipe, ...panels];
     }
   });
-  dialog.addEventListener("click", (event) => {
-    if (event.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
-  });
+
 }
 
 function renderCurrent() {

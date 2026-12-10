@@ -155,6 +155,10 @@ const PORTFOLIO_DATA = {
       github: "https://github.com/nishik2811-cell/AQI_Prediction",
       demo: "https://aqiprediction-topaz.vercel.app/",
       image: "assets/aqi-forecast.png",
+      gallery: [
+        { image: "assets/project-gallery/aqi-model.webp", caption: "Forecast model evaluation" },
+        { image: "assets/project-gallery/aqi-patterns.webp", caption: "Seasonal and hourly pollution patterns" },
+      ],
     },
     {
       name: "SkillSwap",
@@ -168,6 +172,10 @@ const PORTFOLIO_DATA = {
       github: "https://github.com/nishik2811-cell/SkillSwap",
       demo: "https://skillswap-eight-chi.vercel.app",
       image: "assets/skillswap-landing.jpg",
+      gallery: [
+        { image: "assets/project-gallery/skillswap-discover.webp", caption: "Best Match recommendations" },
+        { image: "assets/project-gallery/skillswap-sessions.webp", caption: "Upcoming mentoring sessions" },
+      ],
     },
     {
       name: "Rooftop",
@@ -184,6 +192,10 @@ const PORTFOLIO_DATA = {
       androidApk: "https://github.com/nishik2811-cell/ROOFTOP/releases/latest/download/Rooftop.apk",
       demo: null,
       image: "assets/rooftop-screenshot.jpg",
+      gallery: [
+        { image: "assets/project-gallery/rooftop-phones.webp", caption: "Private transfers, recipient selection and chat on phones" },
+        { image: "assets/project-gallery/rooftop-direct.webp", caption: "Joining a Rooftop Direct hotspot" },
+      ],
     },
     {
       name: "Contagion",
@@ -197,6 +209,10 @@ const PORTFOLIO_DATA = {
       github: "https://github.com/nishik2811-cell/Contagion",
       demo: "https://contagion-five.vercel.app",
       image: "assets/contagion-screenshot.webp",
+      gallery: [
+        { image: "assets/project-gallery/contagion-network.webp", caption: "Exploring the contact network" },
+        { image: "assets/project-gallery/contagion-comparison.webp", caption: "Comparing simulation outcomes" },
+      ],
     },
     {
       name: "The Crimson Sleep",
@@ -211,6 +227,10 @@ const PORTFOLIO_DATA = {
       demo: null,
       download: { label: "Download the game", url: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest" },
       image: "assets/crimson-sleep-bedroom.png",
+      gallery: [
+        { image: "assets/project-gallery/crimson-console.webp", caption: "Live enemy AI and data-structure console" },
+        { image: "assets/project-gallery/crimson-hide.webp", caption: "Hiding in a wardrobe" },
+      ],
     },
     {
       name: "Git & GitHub Workshop",
@@ -224,6 +244,10 @@ const PORTFOLIO_DATA = {
       github: "https://github.com/nishik2811-cell/Git-GitHub-Workshop",
       demo: "https://gitgithubworkshop-ten.vercel.app/",
       image: "assets/git-workshop-screenshot.jpg",
+      gallery: [
+        { image: "assets/project-gallery/workshop-start.webp", caption: "Starting the workshop’s Mini laptop" },
+        { image: "assets/git-workshop-session.webp", caption: "Teaching the Git and GitHub workshop" },
+      ],
     },
     {
       name: "Knight on the Rise",
@@ -237,6 +261,10 @@ const PORTFOLIO_DATA = {
       github: "https://github.com/nishik2811-cell/Knight-on-the-Rise",
       demo: "https://nishik2811-cell.itch.io/knight-on-the-rise",
       image: "assets/knight-screenshot.png",
+      gallery: [
+        { image: "assets/project-gallery/knight-slime.webp", caption: "Slime patrol in the platforming level" },
+        { image: "assets/project-gallery/knight-elevator.webp", caption: "The elevator section" },
+      ],
     },
     {
       name: "ARGUS",
@@ -248,6 +276,10 @@ const PORTFOLIO_DATA = {
       github: "https://github.com/nishik2811-cell/ARGUS",
       demo: null,
       image: "assets/argus-screenshot.png",
+      gallery: [
+        { image: "assets/project-gallery/argus-statistics.webp", caption: "Crime statistics from the sample dataset" },
+        { image: "assets/project-gallery/argus-zones.webp", caption: "Zone rankings from the sample dataset" },
+      ],
     },
   ],
 

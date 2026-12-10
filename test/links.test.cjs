@@ -49,6 +49,16 @@ test("llms.txt lists every project from data.js", () => {
   assert.deepEqual(names.filter((n) => !txt.includes(`[${n}]`)), []);
 });
 
+test("project galleries have distinct images and captions for every detail view", () => {
+  for (const project of require("../data.js").projects) {
+    const photos = project.gallery;
+    assert.ok(photos.length >= 2, project.name);
+    const images = [project.image, ...photos.map(photo => photo.image)];
+    assert.equal(new Set(images).size, images.length, project.name);
+    assert.ok(photos.every(photo => photo.caption.trim()), project.name);
+  }
+});
+
 test("styles.css: url() files exist", () => {
   const refs = [...read("styles.css").matchAll(/url\(\s*["']?([^"')]+)/g)].map((m) => m[1]);
   assert.deepEqual(missing(refs.filter((u) => !u.startsWith("data:"))), []);
