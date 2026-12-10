@@ -188,7 +188,7 @@ const PORTFOLIO_DATA = {
       github: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP",
       demo: null,
       download: { label: "Download the game", url: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest" },
-      image: "assets/crimson-sleep-screenshot.png",
+      image: "assets/crimson-sleep-bedroom.png",
     },
     {
       name: "Git & GitHub Workshop",
