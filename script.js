@@ -391,7 +391,9 @@ document.querySelectorAll("[data-copy-profile]").forEach((btn) => {
   btn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(profileCache ?? (await profileText));
-      btn.textContent = "Copied ✓ Paste it into your AI";
+      // Hold the button's width so the buttons beside it don't shift.
+      btn.style.minWidth = `${btn.offsetWidth}px`;
+      btn.textContent = "Copied ✓";
       setTimeout(() => (btn.textContent = label), 2500);
     } catch {
       window.open("llms.txt", "_blank", "noopener");

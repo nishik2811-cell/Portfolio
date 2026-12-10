@@ -705,6 +705,7 @@ button.btn {
   font-size: 0.95rem;
   color: inherit;
   cursor: pointer;
+  justify-content: center;
 }
 
 button.btn--ghost {
