@@ -1,5 +1,5 @@
 // All editable portfolio content lives here, separate from markup/behavior.
-// Replace placeholder strings with real content whenever you're ready —
+// Replace placeholder strings with real content whenever you're ready,
 // nothing else in the codebase needs to change.
 
 const PORTFOLIO_DATA = {
@@ -12,21 +12,21 @@ const PORTFOLIO_DATA = {
   education: [
     {
       institution: "Jaypee Institute of Information Technology, Noida",
-      degree: "B.Tech — Mathematics & Computing",
+      degree: "B.Tech, Mathematics & Computing",
       score: "CGPA: 9.11",
-      period: "2025 — 2029",
+      period: "2025 - 2029",
     },
     {
       institution: "Rahul International School, Mira Road",
       degree: "Senior Secondary (Class XII)",
       score: "84.2%",
-      period: "2024 — 2025",
+      period: "2024 - 2025",
     },
     {
       institution: "Delhi Public School, Indirapuram",
       degree: "Secondary (Class X)",
       score: "96.2%",
-      period: "2022 — 2023",
+      period: "2022 - 2023",
     },
   ],
 
@@ -155,7 +155,7 @@ const PORTFOLIO_DATA = {
     {
       name: "AQI Prediction",
       description:
-        "Forecasts Delhi's official Air Quality Index 1, 2 and 3 days ahead from ten years (2016–2026) of hourly PM2.5 and PM10 readings from 37 government monitoring stations, combined with the weather forecast, the CAMS pollution forecast and NASA satellite crop-fire data. The pipeline removes impossible readings, stuck sensors and one-hour spikes, builds a citywide median series and computes the AQI the official CPCB way. An average of three gradient-boosted models forecasts the next day's AQI with MAE 20.0 and R² 0.92, 32% more accurate than assuming tomorrow will be like today (3 days ahead: MAE 25.6, 38% more accurate), with every change chosen by time-series cross-validation. A scheduled GitHub Action refreshes the live forecasts on the dashboard every 3 hours.",
+        "Forecasts Delhi's official Air Quality Index 1, 2 and 3 days ahead from ten years (2016 to 2026) of hourly PM2.5 and PM10 readings from 37 government monitoring stations, combined with the weather forecast, the CAMS pollution forecast and NASA satellite crop-fire data. The pipeline removes impossible readings, stuck sensors and one-hour spikes, builds a citywide median series and computes the AQI the official CPCB way. An average of three gradient-boosted models forecasts the next day's AQI with MAE 20.0 and R² 0.92, 32% more accurate than assuming tomorrow will be like today (3 days ahead: MAE 25.6, 38% more accurate), with every change chosen by time-series cross-validation. A scheduled GitHub Action refreshes the live forecasts on the dashboard every 3 hours.",
       tech: ["Python", "Pandas", "NumPy", "scikit-learn", "Gradient Boosting", "Time Series", "GitHub Actions", "HTML"],
       github: "https://github.com/nishik2811-cell/AQI_Prediction",
       demo: "https://aqiprediction-topaz.vercel.app/",
@@ -233,7 +233,7 @@ const PORTFOLIO_DATA = {
     },
     {
       number: "02",
-      title: "Book Chapter — Reinforcement Learning for Traffic Control and Decision-Making",
+      title: "Book Chapter: Reinforcement Learning for Traffic Control and Decision-Making",
       category: "Research × Academic Writing",
       description:
         "Co-authoring a chapter (with Dr. Aarti Goel and Yashieta Chauhan, JIIT) for the edited volume Artificial Intelligence and Machine Learning for Intelligent Transportation Systems, to be published by Scrivener Publishing / Wiley (Scopus-indexed). The chapter covers how reinforcement learning is applied to traffic flow prediction, adaptive signal control, and pattern recognition in intelligent transportation systems.",
@@ -247,7 +247,7 @@ const PORTFOLIO_DATA = {
       title: "DSA / C++",
       category: "Algorithms × Problem Solving",
       description:
-        "Sharpening data structures & algorithms in C++ — daily problem-solving to stay competition- and interview-ready.",
+        "Sharpening data structures & algorithms in C++ with daily problem-solving to stay competition- and interview-ready.",
       status: "Learning",
       tech: [],
       github: null,
@@ -268,7 +268,7 @@ const PORTFOLIO_DATA = {
         "Conducted an online Git and GitHub workshop for the hub's first-year members, from the first commit to branches and pushing to GitHub, using the interactive Git & GitHub Workshop course.",
     },
     {
-      role: "NLP Mentor — POKEDEX: Data Analytics & NLP Workshop",
+      role: "NLP Mentor, POKEDEX: Data Analytics & NLP Workshop",
       image: "assets/nlp-workshop.webp",
       imageAlt: "A presenter explains stop words using a Pokémon-themed slide at the NLP workshop.",
       url: "https://www.linkedin.com/feed/update/urn:li:activity:7535993651789778944/",
@@ -280,13 +280,13 @@ const PORTFOLIO_DATA = {
     {
       role: "Active Technical and Management Volunteer",
       org: "AIML Hub of JIIT",
-      period: "2026 — Present",
+      period: "2026 - Present",
       description: "",
     },
     {
       role: "Active Technical and Management Volunteer",
       org: "DICE Hub of JIIT",
-      period: "2026 — Present",
+      period: "2026 - Present",
       description: "",
     },
   ],
@@ -298,7 +298,7 @@ const PORTFOLIO_DATA = {
     linkedin: "https://linkedin.com/in/nishita-kumari-841227240",
   },
 
-  // Drop your real PDF in the project root at this path — nothing else
+  // Drop your real PDF in the project root at this path, nothing else
   // needs to change. Every "Resume" link/button on the site points here.
   resumeUrl: "resume.pdf",
 };

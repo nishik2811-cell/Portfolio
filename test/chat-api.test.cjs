@@ -76,11 +76,11 @@ test("repo questions force a GitHub tool call and use its real-looking data", as
     assert.ok(repos.every((r) => r.name !== fakeGithub.USER && r.name !== "someone-elses-fork"));
     assert.equal(repos[0].total_commits, 42);
     assert.equal(repos[0].recency_rank, 1);
-    return say(`She built ${repos[0].name}. Her **latest** commit: ${repos[0].latest_commit.message}.`);
+    return say(`She built ${repos[0].name} — fast. Her **latest** commit: ${repos[0].latest_commit.message}.`);
   };
   const { status, body } = await ask("What has Nishita built recently?");
   assert.equal(status, 200);
-  assert.match(body.reply, /^Nishita built \S+\. Nishita's latest commit: Fake commit\.$/);
+  assert.match(body.reply, /^Nishita built \S+, fast\. Nishita's latest commit: Fake commit\.$/);
 });
 
 test("a named project is opened up front and files are read safely", async () => {

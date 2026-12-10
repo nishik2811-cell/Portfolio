@@ -1,10 +1,10 @@
-# Nishita Kumari — Portfolio
+# Nishita Kumari: Portfolio
 
 [![CI](https://github.com/nishik2811-cell/Portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nishik2811-cell/Portfolio/actions/workflows/ci.yml)
 
 **Live: [nishitakr.com](https://www.nishitakr.com)**
 
-A personal portfolio site built as a static page — no build step, no framework.
+A personal portfolio site built as a static page, no build step, no framework.
 It's themed as a night sky with a small cat mascot that hops between grassy
 ledges fixed to the screen edges while the actual content (About, Education,
 Projects, Work, Experience, Stack, Contact) scrolls through the middle. An AI
@@ -24,48 +24,48 @@ chatbot in the corner answers visitors' questions about Nishita's work.
 
 ## What's on the page
 
-- **Projects** — each card links to GitHub, and deployed projects also get a
+- **Projects**: each card links to GitHub, and deployed projects also get a
   "Live site ↗" button (a separate link layered over the card's cover link).
-- **Currently Working On** — in-progress work (FunDora, a book chapter, DSA).
-- **Experience & Activities** — a timeline; entries can carry a photo and link
+- **Currently Working On**: in-progress work (FunDora, a book chapter, DSA).
+- **Experience & Activities**: a timeline; entries can carry a photo and link
   out (e.g. the LinkedIn post for the NLP workshop).
-- **Tech Stack** — grouped skills, generated from `data.js`.
-- **Chatbot** — answers from the portfolio data and live GitHub repos (see
+- **Tech Stack**: grouped skills, generated from `data.js`.
+- **Chatbot**: answers from the portfolio data and live GitHub repos (see
   [Chatbot](#chatbot) below).
 
 ## Structure
 
-- `index.html` — page markup and section layout
-- `styles.css` — all styling: the night-sky background, ledges, shooting stars, and animations
-- `data.js` — portfolio content (education, tech stack, projects, experience, contact links) as one editable data object
-- `script.js` — scroll/reveal behavior, nav, and rendering `data.js` into the page
-- `cat.js` — the cat mascot: movement, ledge-hopping, and its animations
-- `chat.js` — floating chatbot widget (button + panel), talks to `/api/chat`
-- `api/chat.js` — Vercel serverless function: LangChain.js + NVIDIA NIM, answers from `data.js`
-- `assets/` — project screenshots referenced from `data.js` (`image` field on each project/currently-working entry)
-- `resume.pdf` — the file every "Resume" link/button on the site points to
-- `docs/screenshots/` — the README screenshots
-- `desksprite/` — local reference repo (ignored, not part of the site)
-- `vercel.json` — gives `api/chat.js` up to 60 s to answer
-- `test/` — Node tests: local links and anchors, and `/api/chat` against a fake model and fake GitHub API
-- `.github/workflows/ci.yml` — runs the syntax check and tests on every push to `main` and every pull request
+- `index.html`: page markup and section layout
+- `styles.css`: all styling: the night-sky background, ledges, shooting stars, and animations
+- `data.js`: portfolio content (education, tech stack, projects, experience, contact links) as one editable data object
+- `script.js`: scroll/reveal behavior, nav, and rendering `data.js` into the page
+- `cat.js`: the cat mascot: movement, ledge-hopping, and its animations
+- `chat.js`: floating chatbot widget (button + panel), talks to `/api/chat`
+- `api/chat.js`: Vercel serverless function: LangChain.js + NVIDIA NIM, answers from `data.js`
+- `assets/`: project screenshots referenced from `data.js` (`image` field on each project/currently-working entry)
+- `resume.pdf`: the file every "Resume" link/button on the site points to
+- `docs/screenshots/`: the README screenshots
+- `desksprite/`: local reference repo (ignored, not part of the site)
+- `vercel.json`: gives `api/chat.js` up to 60 s to answer
+- `test/`: Node tests: local links and anchors, and `/api/chat` against a fake model and fake GitHub API
+- `.github/workflows/ci.yml`: runs the syntax check and tests on every push to `main` and every pull request
 
 ## The cat
 
 `cat.js` draws and animates the mascot living on the ledges. A few things
 it actually does:
 
-- **Wanders on its own** — idles, sits, sleeps, stretches, and grooms on a
+- **Wanders on its own**: idles, sits, sleeps, stretches, and grooms on a
   randomized timer, then walks to a ledge edge and jumps to another one,
   entirely decoupled from scrolling.
-- **Watches your cursor** — its eyes and head track the pointer continuously
+- **Watches your cursor**: its eyes and head track the pointer continuously
   on devices with a real mouse; occasionally, while idle or sitting, it'll
   walk toward it.
-- **Click to pet** — click the cat and it closes its eyes and gives a happy
+- **Click to pet**: click the cat and it closes its eyes and gives a happy
   little tail curl and wag.
-- **Reacts to landing** — the ledge it lands on gives a small settle bounce
+- **Reacts to landing**: the ledge it lands on gives a small settle bounce
   and its hanging vines sway.
-- **Respects `prefers-reduced-motion`** — the idle loop and cursor-tracking
+- **Respects `prefers-reduced-motion`**: the idle loop and cursor-tracking
   both turn off for anyone who's asked for reduced motion.
 
 It's drawn as scalable canvas vector shapes rather than pixel-art frames, so
@@ -91,7 +91,7 @@ surfaces rather than directly on the sky:
 
 `index.html` loads `styles.css`, `data.js`, `script.js`, `cat.js`, and every
 `resume.pdf` link with a manual `?v=YYYYMMDDx` query string. Bump the version
-on whichever file you change — otherwise browsers (including your own local
+on whichever file you change, otherwise browsers (including your own local
 preview) will keep serving the previously cached copy instead of your edit.
 This bit us for real once already with a stale `data.js`, so it's worth
 remembering whenever you swap in a new resume, not just for code changes.
@@ -128,24 +128,24 @@ developer tier, ~40 requests/min) through LangChain's OpenAI-compatible
 `ChatOpenAI`. Configure it with environment variables (a gitignored `.env`
 locally, project settings on Vercel; Production and Preview):
 
-- `NVIDIA_API_KEY` — required; an `nvapi-...` key from build.nvidia.com
-- `NVIDIA_MODEL` — default `nvidia/nemotron-3.5-super-vl-120b-a12b`. It
+- `NVIDIA_API_KEY`: required; an `nvapi-...` key from build.nvidia.com
+- `NVIDIA_MODEL`: default `nvidia/nemotron-3.5-super-vl-120b-a12b`. It
   replaced Nemotron Lightning 30B, which was as fast but kept inventing
   details (it said Rooftop uses WebRTC). NVIDIA retires models (Llama 3.3 70B
   is gone), so if replies start failing with a 410, pick a current one from
   `https://integrate.api.nvidia.com/v1/models`. Temperature is 0.1 to keep
   answers to what the data says
-- `NVIDIA_BASE_URL` — optional; default `https://integrate.api.nvidia.com/v1`
+- `NVIDIA_BASE_URL`: optional; default `https://integrate.api.nvidia.com/v1`
 
-- `GITHUB_TOKEN` — strongly recommended; the GitHub tools call GitHub's API
+- `GITHUB_TOKEN`: strongly recommended; the GitHub tools call GitHub's API
   (cached 10 min) and listing every repo costs ~2 calls per repo. Anonymous
   calls are limited to ~60/hour per IP, so use a read-only token
 
 How it answers:
 
-- **Profile** — the system prompt carries `data.js` (education, projects,
+- **Profile**: the system prompt carries `data.js` (education, projects,
   skills, experience, contact), so most questions need no tool call.
-- **GitHub tools** — three, so the bot can explore Nishita's GitHub on its own:
+- **GitHub tools**: three, so the bot can explore Nishita's GitHub on its own:
   - `get_github_repos` lists every public repo (up to 20), newest push first:
     a one- or two-sentence description (from the `data.js` text if the repo
     is on the site, otherwise the GitHub description or README; short so
@@ -183,7 +183,7 @@ How it answers:
   - Speed: the repo list is loaded when the function starts, repo names are
     checked with one light call, and everything is cached for 10 minutes.
     Warm answers take about 1–6 s; the first after a cold start is slower.
-- **Wording** — replies refer to Nishita by name or "they". She/her slips are
+- **Wording**: replies refer to Nishita by name or "they". She/her slips are
   fixed in code (`fixPronouns`, no extra model call). If a reply mentions its
   tools or internals ("returned by the GitHub tool"), the model is asked once
   to rewrite it (`LEAK`). Bold markers are stripped.

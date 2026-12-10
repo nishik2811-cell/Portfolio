@@ -42,6 +42,13 @@ test("data.js and the chat widget: images and files exist", () => {
   assert.deepEqual(missing(refs), []);
 });
 
+test("llms.txt lists every project from data.js", () => {
+  const txt = read("llms.txt");
+  const data = require("../data.js");
+  const names = [...data.projects.map((p) => p.name), ...data.currentlyWorking.filter((c) => c.github).map((c) => c.title)];
+  assert.deepEqual(names.filter((n) => !txt.includes(`[${n}]`)), []);
+});
+
 test("styles.css: url() files exist", () => {
   const refs = [...read("styles.css").matchAll(/url\(\s*["']?([^"')]+)/g)].map((m) => m[1]);
   assert.deepEqual(missing(refs.filter((u) => !u.startsWith("data:"))), []);

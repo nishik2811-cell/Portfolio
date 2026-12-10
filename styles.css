@@ -8,12 +8,12 @@
   --card-bg: rgba(5, 7, 13, 0.58);
   --card-bg-hover: rgba(5, 7, 13, 0.7);
 
-  /* Typographic color system — five tiers instead of one flat "dim" color,
+  /* Typographic color system, five tiers instead of one flat "dim" color,
      so hierarchy comes from color as well as size/weight. */
   --text: #f3f5f7; /* primary headings */
   --text-secondary: #b8c7d9; /* body copy, descriptions */
-  --accent: #afc7ff; /* accent text, icons, active states — icy blue */
-  --accent-2: #b8a6f2; /* lavender — paired with --accent for gradients/glows */
+  --accent: #afc7ff; /* accent text, icons, active states, icy blue */
+  --accent-2: #b8a6f2; /* lavender, paired with --accent for gradients/glows */
   --text-label: #7f9bc0; /* small labels, eyebrows, nav */
   --text-muted: #71809a; /* metadata: dates, categories, footer */
 
@@ -27,10 +27,10 @@
   --section-space: clamp(5rem, 12vw, 9rem);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Per-scene atmosphere — overridden by body[data-scene="..."] below.
+  /* Per-scene atmosphere, overridden by body[data-scene="..."] below.
      --overlay-opacity dims the fixed sky/hills/moon (it sits below them in
      z-index). --world-brightness is read by .world itself (see below),
-     which is the actual containing layer for every platform AND the cat —
+     which is the actual containing layer for every platform AND the cat,
      applying it there, once, dims/relights the whole side-world together
      instead of leaving the platforms undimmed while only the cat reacted. */
   --overlay-opacity: 0.74;
@@ -39,9 +39,9 @@
 }
 
 /* A real brightness arc, not a flat vignette: bright at the hero, a peak
-   at the interlude ("Still curious."), then ONE consistent dull plateau —
+   at the interlude ("Still curious."), then ONE consistent dull plateau,
    same darkness the whole way from education through experience, no
-   wavering in between — before recovering to a second peak at contact. */
+   wavering in between, before recovering to a second peak at contact. */
 body[data-scene="hero"] { --overlay-opacity: 0.7; --world-brightness: 1; }
 body[data-scene="about"] { --overlay-opacity: 0.72; --world-brightness: 0.92; }
 body[data-scene="education"] { --overlay-opacity: 0.9; --bg-shift: -4px; --world-brightness: 0.62; }
@@ -87,14 +87,14 @@ a {
 }
 
 /* ==========================================================================
-   Night world — fixed, viewport-anchored layers behind the entire page:
+   Night world, fixed, viewport-anchored layers behind the entire page:
    a plain sky gradient, a moon, two distant hill silhouettes, twinkling
    stars, a vignette, and a pointer-following glow. All negative z-index so
    normal in-flow content (header/main/footer) always paints above them.
-   Quiet by design — no particle systems, nothing above ~2px per element.
+   Quiet by design, no particle systems, nothing above ~2px per element.
    ========================================================================== */
 
-/* Shifted off a flat cold navy toward a warmer indigo-plum — echoes the
+/* Shifted off a flat cold navy toward a warmer indigo-plum, echoes the
    lavender/rose flowers and cream cat instead of sitting apart from them,
    with a faint warm blush low on the horizon (where hills meet sky) tying
    the whole palette together without turning the sky itself warm. */
@@ -130,7 +130,7 @@ a {
     radial-gradient(circle at 68% 68%, rgba(170, 150, 195, 0.25) 0 9%, transparent 10%);
 }
 
-/* A couple of soft, wide cloud smudges drifting very slowly left to right —
+/* A couple of soft, wide cloud smudges drifting very slowly left to right,
    pure CSS (two pseudo-elements on one wrapper), no extra markup, no JS. */
 .clouds {
   position: fixed;
@@ -184,7 +184,7 @@ a {
   height: 2px;
   pointer-events: none;
   /* Bright head at the END of the gradient (the leading edge for --a/--c,
-     which travel toward positive x/y) — the tail (fading toward
+     which travel toward positive x/y), the tail (fading toward
      transparent) trails behind at the start. --b travels the opposite
      way and gets its own reversed gradient below, not this one. */
   background: linear-gradient(90deg, transparent, rgba(200, 220, 255, 0.5) 65%, #eef4ff);
@@ -200,7 +200,7 @@ a {
   left: auto;
   transform: rotate(-18deg);
   /* Travels toward negative x/y, so its leading edge is the opposite end
-     — bright head at the START of the gradient instead. */
+    bright head at the START of the gradient instead. */
   background: linear-gradient(90deg, #eef4ff, rgba(200, 220, 255, 0.5) 35%, transparent);
   animation: shootingStarB 19s linear infinite;
   animation-delay: -6s;
@@ -223,13 +223,13 @@ a {
 
 /* translate() runs in the coordinate system rotate() just established, so
    translating along X ONLY (Y always 0) is what keeps the star travelling
-   exactly along its own tilted length — rotate() alone then supplies the
+   exactly along its own tilted length, rotate() alone then supplies the
    real on-screen diagonal. The earlier version translated along both X and
    Y post-rotation, which pushed the star off its own axis and read as an
    unnatural sideways drift rather than a straight streak.
    The 87%→98%→100% distances (9.6 → 72 → 84 vmax) are spaced to keep
    roughly the same vmax-per-1% pace throughout, instead of a fast streak
-   suddenly stalling right as it fades — vmax (not vw/vh) so the travel
+   suddenly stalling right as it fades, vmax (not vw/vh) so the travel
    distance clears the screen the same way regardless of aspect ratio. */
 @keyframes shootingStarA {
   0%, 85% { opacity: 0; transform: rotate(24deg) translate(0, 0); }
@@ -257,7 +257,7 @@ a {
   100% { opacity: 0; transform: rotate(30deg) translate(84vmax, 0); }
 }
 
-/* Distant hill silhouettes — two layers, nudged a few px per scene (see
+/* Distant hill silhouettes, two layers, nudged a few px per scene (see
    --bg-shift, body[data-scene] above) for a faint sense of depth without
    ever amounting to real parallax. The near layer's jagged top edge reads
    as a faint treeline rather than smooth dunes. */
@@ -312,7 +312,7 @@ a {
 }
 
 /* A handful of fixed, CSS-only twinkling points, plus a few larger slow
-   "motes" of light — no particle library, no per-frame JS. script.js sets
+   "motes" of light, no particle library, no per-frame JS. script.js sets
    each one's position/timing once at load via inline style, then the
    browser handles the rest. */
 .stars {
@@ -332,7 +332,7 @@ a {
   animation: twinkle 6s ease-in-out infinite;
 }
 
-/* Fireflies rather than plain stars — a warmer lavender-white glow with a
+/* Fireflies rather than plain stars, a warmer lavender-white glow with a
    little horizontal drift alongside the vertical rise. */
 .star--mote {
   width: 3px;
@@ -352,7 +352,7 @@ a {
   50% { opacity: 0.6; transform: translate(6px, -12px); }
 }
 
-/* Soft radial light that follows the pointer (fine-pointer devices only —
+/* Soft radial light that follows the pointer (fine-pointer devices only,
    see script.js). Sits just under the content, above the rest of the sky. */
 .bg-light {
   position: fixed;
@@ -413,7 +413,7 @@ a {
 
 /* While the nav is still transparent (top of the hero, before scrolling
    triggers .is-solid), its links sit directly over the night sky with
-   nothing behind them — so they use the brighter --accent tone instead of
+   nothing behind them, so they use the brighter --accent tone instead of
    the dimmer --text-label. Once .is-solid lands, the opaque backdrop makes
    this moot and the plain --text-label above takes back over. */
 .nav:not(.is-solid) .nav__links a {
@@ -441,7 +441,7 @@ a {
 }
 
 /* Matches the `.nav:not(.is-solid) …` selector's specificity above (both
-   are three classes deep) so hover/active still wins by source order —
+   are three classes deep) so hover/active still wins by source order,
    without this, the adaptive rule would keep a hovered nav link dim while
    the nav is still transparent. */
 .nav .nav__links a:hover,
@@ -471,7 +471,7 @@ a {
   justify-content: center;
   gap: 5px;
   /* min-width/height (not the old fixed 28px width) give this a ~44×44 tap
-     target — the recommended minimum touch-target size — while the lines
+     target, the recommended minimum touch-target size, while the lines
      below stay a fixed, smaller visual width; box-sizing is border-box
      globally, so padding alone would have shrunk the icon instead of
      growing the hit area. */
@@ -501,7 +501,7 @@ a {
   justify-content: flex-start;
   gap: 1.5rem;
   /* Cleared space for the fixed header (~5.5rem) plus the usual gutter, so
-     the link list never sits under the brand/Resume/toggle row — with 8
+     the link list never sits under the brand/Resume/toggle row, with 8
      items now (incl. Resume), a vertically centered list risked spilling
      up behind the header on shorter screens. overflow-y is a safety net
      if a future addition still makes the list taller than the viewport. */
@@ -525,9 +525,9 @@ a {
    Hero
    ========================================================================== */
 
-/* A normal full-height section — no scroll-track, no scroll-jacking. Sits
+/* A normal full-height section, no scroll-track, no scroll-jacking. Sits
    over the same fixed night-world layers (sky/moon/hills/stars/.world) as
-   the rest of the page — the hero is simply the first place they're seen,
+   the rest of the page, the hero is simply the first place they're seen,
    not a separate instance of them. */
 .hero {
   position: relative;
@@ -548,7 +548,7 @@ a {
 
 /* Staged entrance on load: each element fades/lifts in with its own delay,
    so the hero reveals in sequence rather than appearing all at once. Pure
-   CSS — no scroll listener, no JS timing. */
+   CSS, no scroll listener, no JS timing. */
 @keyframes heroReveal {
   from {
     opacity: 0;
@@ -576,7 +576,7 @@ a {
   gap: 0.6rem;
   width: fit-content;
   font-size: 0.85rem;
-  /* Same adaptive color as the tagline — this chip only ever appears in
+  /* Same adaptive color as the tagline, this chip only ever appears in
      the hero, so it can use the variable directly without needing the
      :not(.is-solid) scoping the nav links need. */
   color: var(--text-label);
@@ -614,7 +614,7 @@ a {
 .hero__name-word {
   display: inline-block;
   opacity: 0;
-  /* Plain accent color is the baseline/fallback — browsers without
+  /* Plain accent color is the baseline/fallback, browsers without
      background-clip: text support (see below) just get this, which is
      already a fully legible result on its own. */
   color: var(--accent);
@@ -749,14 +749,14 @@ a {
 .section {
   position: relative;
   padding: var(--section-space) var(--gutter);
-  /* Narrower and centered on purpose (down from 78rem) — the world's side
+  /* Narrower and centered on purpose (down from 78rem), the world's side
      ledges live in the margin this opens up outside the content column, so
      the cat has genuine room to jump and be noticed instead of crowding
      the text. */
   max-width: 64rem;
   margin: 0 auto;
   /* Clears the fixed nav when jumping here via an anchor link (clicking a
-     nav item, or any #hash navigation) — without this, the section's own
+     nav item, or any #hash navigation), without this, the section's own
      top padding is the only clearance, which shrinks below the nav's own
      height at narrow viewports (--section-space's minimum is smaller than
      12vw there), letting the heading land partly behind the nav. */
@@ -781,7 +781,7 @@ a {
     animation-range: cover 0% cover 40%, cover 60% cover 100%;
   }
 
-  /* Contact is the last stop on the page — there's no next scene for it
+  /* Contact is the last stop on the page, there's no next scene for it
      to lose ground to, so it only zooms in on approach and then just
      stays put rather than receding again right as the user arrives. */
   .contact {
@@ -904,8 +904,8 @@ a {
 }
 
 /* ==========================================================================
-   Interlude — after About, before Education. A deliberate breathing moment:
-   the overlay lightens (see body[data-scene="interlude"]) — the world
+   Interlude, after About, before Education. A deliberate breathing moment:
+   the overlay lightens (see body[data-scene="interlude"]), the world
    framing the screen (.world, fixed) continues on as it does everywhere
    else, so this reads as a beat to breathe rather than an empty gap.
    ========================================================================== */
@@ -931,13 +931,13 @@ a {
 }
 
 /* ==========================================================================
-   World layer — ONE persistent, viewport-fixed layer (not per-section) of
+   World layer, ONE persistent, viewport-fixed layer (not per-section) of
    small grassy ledges plus the cat mascot (cat.js), framing the left/right
    edges of the screen while the portfolio's own sections scroll and zoom
    through the middle. z-index -1 puts it behind the sky/moon/hills/stars'
    own negative-z-index stack but still behind every real content element
    (which paints as z-index:auto, always above negative-z-index siblings in
-   the same stacking context — body, here). Purely decorative and inert:
+   the same stacking context, body, here). Purely decorative and inert:
    pointer-events are off except on the cat itself, which re-enables them
    for its "poke" reaction.
    ========================================================================== */
@@ -950,14 +950,14 @@ a {
   overflow: visible;
 }
 
-/* Small patches of moonlit ground rather than floating discs — irregular
+/* Small patches of moonlit ground rather than floating discs, irregular
    moss/grass silhouettes, a couple of tiny flowers and a grass-blade
    fringe baked into one layered background (no extra elements needed for
-   those), a soft moonlight glow on the upper edge (::before), and — on
-   some — a hanging vine (::after). Muted, natural greens throughout;
+   those), a soft moonlight glow on the upper edge (::before), and, on
+   some, a hanging vine (::after). Muted, natural greens throughout;
    nothing neon. Rooted to the LEFT edge with a flat vertical seam at x:0
    (reinforced by the dark soil gradient in the first background layer),
-   dissolving into an irregular, jagged silhouette everywhere else — see
+   dissolving into an irregular, jagged silhouette everywhere else, see
    .platform--mirror for the right-edge version. Width/height scale with
    the viewport (clamp) rather than a fixed px, so they stay genuinely
    walkable on a wide monitor without crowding a laptop-width one. */
@@ -966,7 +966,7 @@ a {
   width: clamp(84px, 9vw, 190px);
   /* The l1/l2/l3/r1/r2/r3 rules below set a wider `width`, with a px floor
      (e.g. 320px) that was sized for desktop and doesn't shrink on a narrow
-     phone — past that floor a platform can end up wider than the screen
+     phone, past that floor a platform can end up wider than the screen
      itself, so its floating tip reaches the FAR edge and gets clipped too,
      leaving both sides looking flatly cut instead of one rooted edge. This
      caps the actual rendered width regardless of which `width` wins above,
@@ -974,7 +974,7 @@ a {
   max-width: 65vw;
   height: clamp(22px, 2.6vw, 34px);
   left: 0;
-  /* Dims/relights with the scene (see --world-brightness, near :root)  —
+  /* Dims/relights with the scene (see --world-brightness, near :root),
      applied per platform rather than on the shared .world wrapper: that
      wrapper is a position:fixed box pinned exactly to the viewport edges,
      and giving IT a filter was clipping anything (like a platform's own
@@ -994,7 +994,7 @@ a {
    subtree, pseudo-elements included, even ones positioned outside its own
    box via a negative offset. With the shape on .platform directly, the
    dangling vine (::after, bottom:-20px) was being silently clipped away
-   the instant it left the platform's own box — nothing was wrong with the
+   the instant it left the platform's own box, nothing was wrong with the
    vine, it was being erased by its sibling's clip-path. Keeping the shape
    on ::before and leaving .platform itself unclipped is what lets ::after
    actually hang below it. */
@@ -1006,18 +1006,18 @@ a {
      where it roots into the screen edge; every other edge is an irregular
      hand-picked outline so the free tip reads as a natural, uneven ledge
      rather than a rounded pill. border-radius can only bend 4 corners into
-     smooth ellipses — never enough points to look genuinely uneven — so the
+     smooth ellipses, never enough points to look genuinely uneven, so the
      silhouette needs a clip-path polygon instead. box-shadow is swapped for
      filter: drop-shadow() below because box-shadow is clipped away by
      clip-path (it's generated from the untouched rectangular box, which
      clip-path then cuts to nothing outside the polygon); drop-shadow runs
      after clipping and hugs the actual jagged shape.
      Exactly 2 lobes, each 7 points tracing a shallow arc (a coarse polygon
-     approximation of a circle segment — a lobe built from only 2-3 points
+     approximation of a circle segment, a lobe built from only 2-3 points
      meeting at one vertex still reads as a tooth, no matter how irregular
      its spacing). The two lobes share nearly the same base x (92%), so the
      join between them is a short, shallow straight run instead of a notch
-     cut back deep toward the seam — a deep notch there read as a crack
+     cut back deep toward the seam, a deep notch there read as a crack
      splitting the ledge in two, not a natural edge. */
   clip-path: polygon(
     0% 0%, 60% 0%,
@@ -1042,7 +1042,7 @@ a {
   pointer-events: none;
 }
 
-/* The right-edge mirror: same idea, flipped — flush seam at x:100%. */
+/* The right-edge mirror: same idea, flipped, flush seam at x:100%. */
 .platform--mirror {
   left: auto;
   right: 0;
@@ -1074,7 +1074,7 @@ a {
 }
 
 /* A subtle bounce + brief glow-up when the cat lands (cat.js toggles this
-   class briefly) — reads as the grass and flowers giving a little under
+   class briefly), reads as the grass and flowers giving a little under
    its weight, not a mechanical platform reaction. */
 .platform.is-landed {
   animation: platformSettle 0.4s var(--ease);
@@ -1087,7 +1087,7 @@ a {
 }
 
 /* A gentle sway while the cat is walking across it (cat.js toggles this
-   class for the duration of the walk phase only) — grass/flowers stirring
+   class for the duration of the walk phase only), grass/flowers stirring
    underfoot, not a mechanical wobble. */
 .platform.is-active {
   animation: platformSway 1.1s ease-in-out infinite;
@@ -1100,12 +1100,12 @@ a {
 
 /* Six ledges by default (index.html): three per side, at different screen
    heights, so the cat has a real network of short local hops plus an
-   occasional longer crossing between sides — see cat.js's weighted target
+   occasional longer crossing between sides, see cat.js's weighted target
    selection. --l1/--r1 are the widest, main ledges; --l2/--l3/--r2/--r3
-   smaller stepping ledges. Deliberately uneven lengths — long/medium/short
+   smaller stepping ledges. Deliberately uneven lengths, long/medium/short
    mixed across both sides rather than mirrored tiers, so the two edges
    don't read as symmetric bookends.
-   Bold, mostly-fixed sizes now rather than tightly margin-scaled ones — a
+   Bold, mostly-fixed sizes now rather than tightly margin-scaled ones, a
    viewport-driven calc() kept the "long" ledges too close to their own
    floor to read as dramatically longer at ordinary desktop widths, which
    was the actual point. A little vw is mixed in purely so they keep
@@ -1119,12 +1119,12 @@ a {
 
 /* Each ledge's free-floating tip gets its own mismatched top/bottom radius
    pair (the seam-side corners stay flat, set on .platform::before /
-   .platform--mirror::before above) — six identical jagged bumps in a row
+   .platform--mirror::before above), six identical jagged bumps in a row
    would read as a repeated stamp rather than six natural ledges, so each
    gets its own hand-picked polygon (seam edge left untouched at x:0 / x:100%
    for the mirrored ones). --l1/--r2 use the default set on ::before itself. */
 .platform--l2::before {
-  /* Exactly 2 lobes, own sizing distinct from every other ledge — see the
+  /* Exactly 2 lobes, own sizing distinct from every other ledge, see the
      base rule's comment for why 7-point arcs and a shared-base-x join. */
   clip-path: polygon(
     0% 0%, 50% 0%,
@@ -1161,10 +1161,10 @@ a {
 /* Vines hanging all across the underside, not one bunch off a corner.
    ::after now spans the platform's FULL width (rather than being one 2px
    vine that box-shadow could only ever repeat copies of from one origin);
-   each of the 7 strands below is its own pair of background layers — a
+   each of the 7 strands below is its own pair of background layers, a
    thin stem (linear-gradient) plus a two-tone flower at its tip (a small
    radial-gradient with a bright center fading to a petal color, so it
-   actually reads as a flower rather than a flat dot) — independently
+   actually reads as a flower rather than a flat dot), independently
    positioned and independently long. */
 .platform::after {
   content: "";
@@ -1215,7 +1215,7 @@ a {
   50% { transform: rotate(1deg); }
 }
 
-/* A quick, more energetic swing right as the cat lands nearby — overrides
+/* A quick, more energetic swing right as the cat lands nearby, overrides
    the ambient sway for the moment .is-landed is present (see cat.js),
    then falls back to it automatically once the class is removed. */
 .platform.is-landed::after {
@@ -1274,7 +1274,7 @@ a {
 }
 
 /* On the "firefly" ledges, the whole hanging cluster gently glows instead
-   of a separate bug-shaped dot — reads as a firefly resting among the
+   of a separate bug-shaped dot, reads as a firefly resting among the
    flowers rather than competing with them. */
 .platform--glow::after {
   animation: vineIdleSway 4.5s ease-in-out infinite, glowPulse 3.6s ease-in-out infinite;
@@ -1285,7 +1285,7 @@ a {
   50% { opacity: 1; }
 }
 
-/* A couple of small warm lantern glows resting near the world's edges —
+/* A couple of small warm lantern glows resting near the world's edges,
    fixed, static, no DOM per section. */
 .lantern {
   position: fixed;
@@ -1302,7 +1302,7 @@ a {
 .lantern--b { right: 7%; top: 64vh; animation-delay: -2.2s; }
 
 
-/* A few short-lived dust motes spawned on landing (cat.js) — capped at a
+/* A few short-lived dust motes spawned on landing (cat.js), capped at a
    handful per jump and removed right after their own animation, never
    accumulating. */
 .cat-dust {
@@ -1319,10 +1319,10 @@ a {
   100% { transform: translate(var(--dx, 10px), -14px) scale(0.3); opacity: 0; }
 }
 
-/* The cat — a canvas character drawn by cat.js, moved between sections'
+/* The cat, a canvas character drawn by cat.js, moved between sections'
    .world layers and between platforms within a section entirely by JS
    (a walk shuffle + a real rAF-driven jump arc; see cat.js). Only opacity
-   transitions in CSS — left/top are set every animation tick by JS, so a
+   transitions in CSS, left/top are set every animation tick by JS, so a
    CSS transition on them would just fight the per-frame updates. */
 .cat {
   position: absolute;
@@ -1438,7 +1438,7 @@ a {
 }
 
 /* ==========================================================================
-   Education — a timeline of cards. Same connecting-line/marker pattern as
+   Education, a timeline of cards. Same connecting-line/marker pattern as
    Experience further down the page, but each entry gets its own hover
    glow/border since these are fewer, higher-weight items.
    ========================================================================== */
@@ -1553,7 +1553,7 @@ a {
 }
 
 /* An outlined "ghost" index number sits beside each category instead of a
-   card border — a typographic device instead of a container, so the three
+   card border, a typographic device instead of a container, so the three
    categories read as a numbered editorial sequence rather than identical
    boxes stacked on top of each other. A grid (rather than the index being
    absolutely positioned against the group's own top-left corner) puts the
@@ -1597,15 +1597,15 @@ a {
 /* A grid, not flex-wrap: flex-wrap lets each row wrap independently based
    on its own item widths, so nothing lines up row to row (the previous
    version had "Java"/"JavaScript" sitting under neither of the row
-   above's items) or group to group. Fixed column tracks give every row —
-   in every category — the same alignment. */
+   above's items) or group to group. Fixed column tracks give every row,
+   in every category, the same alignment. */
 .stack__items {
   grid-column: 1 / -1;
   grid-row: 2;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   /* Grid items stretch to fill their column by default, which would blow
-     the pill shape out into a full-width bar — start-align instead so
+     the pill shape out into a full-width bar, start-align instead so
      each stays content-sized while the column tracks themselves still
      line up uniformly down the grid. */
   justify-items: start;
@@ -1680,7 +1680,7 @@ a {
   gap: 1.25rem;
 }
 
-/* Self-contained panels rather than a hairline-divided list — each project
+/* Self-contained panels rather than a hairline-divided list, each project
    gets its own quiet glass surface, an index pill standing in for a
    "featured" tag, and tech shown as pills rather than a plain caption
    line. Kept dark and understated (a faint tint, not a bright card) so it
@@ -1726,7 +1726,7 @@ a {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  /* contain, not cover — the whole screenshot shows uncropped; any
+  /* contain, not cover, the whole screenshot shows uncropped; any
      letterboxing is filled by this background rather than left blank. */
   object-fit: contain;
   background: rgba(5, 7, 13, 0.4);
@@ -1762,7 +1762,7 @@ a {
   outline-offset: -2px;
 }
 
-/* "Live site" button — its row sits above the cover link. */
+/* "Live site" button, its row sits above the cover link. */
 .project__live {
   pointer-events: auto;
   font-family: var(--font-body);
@@ -1962,7 +1962,7 @@ a {
   transition: background-color 0.3s var(--ease);
 }
 
-/* A small marker on the shared connecting line, per entry — brightens on
+/* A small marker on the shared connecting line, per entry, brightens on
    hover so "the line reacts" without needing to split it into segments. */
 .experience__item::before {
   content: "";
@@ -2143,7 +2143,7 @@ a {
 }
 
 /* ==========================================================================
-   Custom cursor — a bright core that tracks the pointer tightly, and a
+   Custom cursor, a bright core that tracks the pointer tightly, and a
    softer aura that lags a beat behind it for a trailing, energy-particle
    feel. Both are independent fixed elements (script.js positions each with
    its own transform) so the trail is real, not just a CSS transition.
@@ -2187,7 +2187,7 @@ html.has-custom-cursor button {
     background 0.35s var(--ease);
 }
 
-/* A single small trailing "spark" — the third, slowest-settling point in
+/* A single small trailing "spark", the third, slowest-settling point in
    the core → aura → spark chain, giving a faint afterimage without ever
    spawning more than these three fixed elements. */
 .cursor-spark {
@@ -2210,7 +2210,7 @@ html.has-custom-cursor button {
   height: 7px;
 }
 
-/* Project-card hover — cursor becomes a small lens with a "View" cue */
+/* Project-card hover, cursor becomes a small lens with a "View" cue */
 .cursor-aura.is-project {
   width: 120px;
   height: 120px;
@@ -2267,7 +2267,7 @@ html.has-custom-cursor button {
 }
 
 /* The section-label accent line "draws" in (width, not fade) as its header
-   enters the viewport — driven by the same IntersectionObserver as .reveal. */
+   enters the viewport, driven by the same IntersectionObserver as .reveal. */
 .reveal-line {
   width: 0;
 }
@@ -2277,7 +2277,7 @@ html.has-custom-cursor button {
 }
 
 /* Word-by-word reveal for the site's few big cinematic statements (hero
-   name, contact headline, interlude line) — each .reveal-word span stays
+   name, contact headline, interlude line), each .reveal-word span stays
    hidden until its wrapper gains .is-visible, then plays the same
    fade/lift-in used for the hero name, staggered by --i. */
 .reveal-word {
@@ -2315,7 +2315,7 @@ button:focus-visible {
     background: rgba(5, 7, 13, 0.94);
   }
 
-  /* Tablet: simplify the environment rather than remove it — a smaller
+  /* Tablet: simplify the environment rather than remove it, a smaller
      moon/hill band and slightly smaller platforms, so they read as detail
      rather than competing with the (now narrower) content column. */
   .moon {
@@ -2326,7 +2326,7 @@ button:focus-visible {
     height: 16vh;
   }
 
-  /* Fewer ledges on tablet — the clamp()s on .platform already shrink the
+  /* Fewer ledges on tablet, the clamp()s on .platform already shrink the
      rest; just drop the lowest ledge on each side. */
   .platform--l3,
   .platform--r3 {
@@ -2343,7 +2343,7 @@ button:focus-visible {
 
   /* The nav is taller here (~101px: the Resume button plus its own
      padding, vs. a plain text row on desktop) than the 5.5rem (88px)
-     clearance .section assumes — short by just enough that a jump
+     clearance .section assumes, short by just enough that a jump
      straight to a section (nav click, or scrollIntoView) tucked its
      heading a few pixels behind the fixed nav. */
   .section {
@@ -2369,7 +2369,7 @@ button:focus-visible {
   }
 
   /* About's stat strip uses left-border dividers between inline siblings,
-     which only makes sense side by side — stack them instead, with a top
+     which only makes sense side by side, stack them instead, with a top
      divider so a wrapped item never shows a stray leftover border-left. */
   .about__stats {
     flex-direction: column;
@@ -2411,7 +2411,7 @@ button:focus-visible {
     display: none;
   }
 
-  /* No hover on touch — the note stays visible rather than hidden behind
+  /* No hover on touch, the note stays visible rather than hidden behind
      a gesture nobody will discover. */
   .stack__note {
     max-width: none;
@@ -2430,12 +2430,12 @@ button:focus-visible {
   }
 }
 
-/* Mobile: keep the cat and just one ledge per side — a small sign of the
-   world rather than a competing layer — and shrink the hills. cat.js reads
+/* Mobile: keep the cat and just one ledge per side, a small sign of the
+   world rather than a competing layer, and shrink the hills. cat.js reads
    the same breakpoint to slow down how often it hops.
    --l3/--r3 are already hidden by the 860px query above (still in effect
    here too, since this is a narrower max-width), so this only needs to drop
-   the second ledge on each side — l2/r2 — and must NOT also hide l1, or the
+   the second ledge on each side, l2/r2, and must NOT also hide l1, or the
    left side is left with zero visible ledges (l1 hidden here, l2 hidden
    here, l3 hidden above) while the right keeps r1. With no ledge to land
    on, cat.js's visiblePlatforms() had nothing left to jump the cat to. */
@@ -2445,11 +2445,11 @@ button:focus-visible {
     display: none;
   }
 
-  /* Three ledges on phone instead of two — --l3 is hidden by the 860px
+  /* Three ledges on phone instead of two, --l3 is hidden by the 860px
      query above; bring it back here so the cat has a real 3-way rotation
      to jump between instead of ping-ponging the same two spots every time.
      --l1/--r1 are both "top tier" ledges on desktop (21vh/28vh, only 7vh
-     apart) — fine with 4 others filling the rest of the height, but reads
+     apart), fine with 4 others filling the rest of the height, but reads
      as one cramped cluster with only two left. Spread all three evenly
      across the full height instead. */
   .platform--l1 {
@@ -2477,10 +2477,10 @@ button:focus-visible {
 
 /* A phone in landscape is short (~375–430px tall) but the hero's content
    (status chip + name + tagline + CTAs) is sized for a tall, portrait
-   viewport — vertically centered there, it overflows a short one both
+   viewport, vertically centered there, it overflows a short one both
    upward (the status chip ends up behind the fixed nav) and downward (the
    scroll hint collides with the CTA buttons). Compact and top-align it
-   instead, and drop the scroll hint — there's no room for a decorative cue
+   instead, and drop the scroll hint, there's no room for a decorative cue
    when the whole hero barely fits already. */
 @media (max-height: 500px) and (max-width: 900px) {
   .hero {
@@ -2533,7 +2533,7 @@ button:focus-visible {
   /* Specificity note: .word-reveal.is-visible .reveal-word (below, in the
      normal-motion rules) is more specific than a bare .reveal-word, so it
      would otherwise keep winning here and the animation would still run
-     mid-way. !important is the deliberate, narrow fix for that — reduced
+     mid-way. !important is the deliberate, narrow fix for that, reduced
      motion must always win. */
   .reveal-word {
     opacity: 1 !important;
@@ -2571,7 +2571,7 @@ button:focus-visible {
   }
 
   /* The cat stays (simplified, not removed): one still frame per section,
-     placed instantly on scene change, no blink/look/hop/poke — see cat.js,
+     placed instantly on scene change, no blink/look/hop/poke, see cat.js,
      which checks the same prefers-reduced-motion query before scheduling
      any of those. */
   .cat {
@@ -2640,7 +2640,7 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   Chat widget (chat.js) — floating button + panel, above nav (100), below
+   Chat widget (chat.js), floating button + panel, above nav (100), below
    the custom cursor (998+).
    ========================================================================== */
 

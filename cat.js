@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// The portfolio's cat mascot — a canvas character that lives on the six
+// The portfolio's cat mascot, a canvas character that lives on the six
 // .platform ledges inside the one persistent, viewport-fixed #world layer
 // (see index.html / styles.css). The world stays framing the screen edges
 // while the portfolio's sections scroll and zoom through the middle; the
@@ -16,7 +16,7 @@
 // small 56px desk pet, but doesn't hold up at this portfolio's much larger,
 // rotating/squashing size (a blown-up hand-pixelled grid turns chunky and
 // loses the "clean, cute" silhouette the design calls for). So the cat here
-// is drawn instead as simple canvas vector shapes (arcs/paths) — the same
+// is drawn instead as simple canvas vector shapes (arcs/paths), the same
 // "clean 2D, slightly pixel-inspired" brief, just scalable and smooth
 // through a jump arc instead of frame-swapped.
 //
@@ -29,7 +29,7 @@
   "use strict";
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Matches the exact gate script.js's own custom-cursor system uses — a
+  // Matches the exact gate script.js's own custom-cursor system uses, a
   // stricter "(hover: hover) and (pointer: fine)" check disagreed with it
   // on some hybrid touch+mouse devices, which silently left the cat's
   // look/walk-toward-cursor behavior off while everything else still ran.
@@ -43,7 +43,7 @@
   const W = 220;
   const H = 180;
 
-  // Warm, light palette — chosen to read clearly against the midnight-blue
+  // Warm, light palette, chosen to read clearly against the midnight-blue
   // world rather than blending into it.
   const FUR = "#f4ecda"; // warm ivory
   const FUR_SHADE = "#d9d3e0"; // pale cool-gray, belly/haunch shading
@@ -52,14 +52,14 @@
   const NOSE = "#c9a0c2"; // muted lavender-rose
   const COLLAR = "#b8a6f2"; // lavender
 
-  // Front-facing, symmetric sitting cat — matches the reference posture:
+  // Front-facing, symmetric sitting cat, matches the reference posture:
   // upright triangular ears, round centered eyes, whiskers both sides,
   // front paws together, tail curling around from one side to the front.
   // Used for idle/sit/sleep, where there's no direction of travel to face.
   function drawFront(ctx, s) {
     const cx = 110;
 
-    // tail — curls from the body's right side around to the front paws
+    // tail, curls from the body's right side around to the front paws
     ctx.save();
     ctx.translate(148, 132);
     ctx.rotate(((s.tailAngle * 0.4) * Math.PI) / 180);
@@ -79,7 +79,7 @@
     ctx.stroke();
     ctx.restore();
 
-    // body — haunches + chest/shoulders as two stacked ellipses
+    // body, haunches + chest/shoulders as two stacked ellipses
     ctx.fillStyle = FUR;
     ctx.beginPath();
     ctx.ellipse(cx, 128, 50, 40, 0, 0, Math.PI * 2);
@@ -94,7 +94,7 @@
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // front paws, together — or, while grooming, one lifted toward the face
+    // front paws, together, or, while grooming, one lifted toward the face
     const pawPos = (ox) => {
       if (s.grooming && ox === 15) return { x: cx + 6, y: 120, rot: -0.5 };
       return { x: cx + ox, y: 166, rot: 0 };
@@ -134,7 +134,7 @@
     ctx.ellipse(cx, headY, 40, 36, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // ears — symmetric, upright
+    // ears, symmetric, upright
     const earShift = s.earFlat ? 4 : 0;
     ctx.fillStyle = FUR;
     ctx.beginPath();
@@ -171,7 +171,7 @@
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // eyes — symmetric, centered
+    // eyes, symmetric, centered
     const eyeY = headY - 2;
     [-15, 15].forEach((ox) => {
       const ex = cx + ox + s.lookX;
@@ -235,7 +235,7 @@
     }
   }
 
-  // Side-profile cat — used for walk/crouch/jump, where a direction of
+  // Side-profile cat, used for walk/crouch/jump, where a direction of
   // travel (s.dir, flipped via the outer ctx.scale in draw()) matters.
   function drawSide(ctx, s) {
     // ---- tail: a thick curved stroke behind the body ----
@@ -257,7 +257,7 @@
     ctx.stroke();
     ctx.restore();
 
-    // ---- back legs — two, swinging opposite the front paws on a walk, so
+    // ---- back legs, two, swinging opposite the front paws on a walk, so
     // the gait reads as a real alternating stride rather than just the
     // front paws moving ----
     ctx.fillStyle = FUR;
@@ -404,7 +404,7 @@
       }
     });
 
-    // sleeping — a couple of small drifting "z"s above the head
+    // sleeping, a couple of small drifting "z"s above the head
     if (s.sleeping) {
       const bob = Math.sin(performance.now() / 480) * 3;
       ctx.fillStyle = "rgba(210, 220, 255, 0.8)";
@@ -447,7 +447,7 @@
     let blink = false;
     let lookX = 0;
     let lookY = 0;
-    let running = false; // a longer walk gets a quicker leg cycle — the RUN posture
+    let running = false; // a longer walk gets a quicker leg cycle, the RUN posture
     let pose = "idle"; // idle | sit | sleep | walk | crouch | jump | pet
     let localTimer = null;
     let blinkTimerId = null;
@@ -475,14 +475,14 @@
     }
 
     // Posture parameters that should ease toward their target rather than
-    // snap the instant `pose` changes — everything a transition might
+    // snap the instant `pose` changes, everything a transition might
     // touch (tail, ears-via-earFlat is boolean so excluded, legs, body
-    // dip/lift, squash/stretch, look direction, and — importantly — dir).
+    // dip/lift, squash/stretch, look direction, and, importantly, dir).
     // dir eases too rather than snapping: turning to face the other way
     // now passes through a thin sliver (scaleX toward 0) before mirroring
     // out the other side, like a real 2D flip, instead of instantly
     // mirroring the whole drawing on one frame while everything else was
-    // still mid-ease — that combination was the actual "glitchy" snap.
+    // still mid-ease, that combination was the actual "glitchy" snap.
     // Only genuine booleans/enums (front, blink, sleeping, grooming,
     // earFlat) pass straight through, since there's nothing to ease there.
     const SMOOTH_KEYS = [
@@ -496,7 +496,7 @@
     let lastRenderTime = performance.now();
 
     // Pure: today's desired posture, given the current pose/time. render()
-    // (below) is the only thing that reads this — it's what gets eased
+    // (below) is the only thing that reads this, it's what gets eased
     // toward, never drawn directly, so a pose switch never shows as a snap.
     function computeTarget(t) {
       const legWalk = pose === "walk";
@@ -544,7 +544,7 @@
             : 0,
         tailCurl: pose === "sit" || pose === "sleep" || pose === "pet" ? 14 : 0,
         legBackY: pose === "jump" ? -18 : pose === "crouch" ? 6 : pose === "stretch" ? -20 : 0,
-        // Both back legs swing opposite the near front paw during a walk —
+        // Both back legs swing opposite the near front paw during a walk,
         // a real alternating (diagonal-pair) gait rather than just the
         // front paws moving.
         legBackX: legWalk ? -Math.sin(t * legSpeed) * 10 : 0,
@@ -571,8 +571,8 @@
       };
     }
 
-    // The one place that actually draws. Every call — whether from a timer,
-    // a pointer event, or the continuous loop below — eases `current`
+    // The one place that actually draws. Every call, whether from a timer,
+    // a pointer event, or the continuous loop below, eases `current`
     // toward computeTarget()'s posture using real elapsed time (delta-time,
     // not frame count), so calling it at an odd moment never shows as a
     // jump cut. render.override (jump's per-phase posture) still wins
@@ -599,7 +599,7 @@
     render.override = null;
 
     // Keeps render() running at display refresh rate for as long as the
-    // page allows animation at all — idle breathing/tail-sway are
+    // page allows animation at all, idle breathing/tail-sway are
     // themselves continuous waves, so there's no "settled" point to stop
     // at the way a one-off transition would have. Reduced motion never
     // starts this; every render() call it does make (state changes still
@@ -613,7 +613,7 @@
       const w = canvas.offsetWidth || 90;
       const h = canvas.offsetHeight || 74;
       // Centered over the platform, but never pushed past the true
-      // viewport edge — some ledges (the short stepping-stones) are
+      // viewport edge, some ledges (the short stepping-stones) are
       // narrower than the cat itself, and centering alone would hang it
       // off-screen on those.
       const centered = platform.offsetLeft + platform.offsetWidth / 2 - w / 2;
@@ -681,16 +681,16 @@
       pose = "walk";
       render();
       // The grass underfoot sways gently while it's actually being walked
-      // on (see .platform.is-active in styles.css) — cleared as soon as
+      // on (see .platform.is-active in styles.css), cleared as soon as
       // the walk phase ends, whether that leads into a jump or just idle.
       if (platformEl) platformEl.classList.add("is-active");
       const start = performance.now();
       clearInterval(walkStepTimer);
       walkStepTimer = setInterval(() => {
         const t = Math.min(1, (performance.now() - start) / duration);
-        const eased = 1 - Math.pow(1 - t, 2); // ease-out — visibly slows approaching the target
+        const eased = 1 - Math.pow(1 - t, 2); // ease-out, visibly slows approaching the target
         canvas.style.left = `${startLeft + (targetLeft - startLeft) * eased}px`;
-        // No render() here either — same reasoning as the jump tick: the
+        // No render() here either, same reasoning as the jump tick: the
         // continuous loop already redraws every frame on its own.
         if (t >= 1) {
           clearInterval(walkStepTimer);
@@ -722,7 +722,7 @@
       function ready() {
         // "Look toward destination" is folded into the crouch hold itself
         // (eyes already committed to the jump direction from the moment
-        // it starts, held the whole time) rather than a separate beat —
+        // it starts, held the whole time) rather than a separate beat,
         // idle/sit/groom are drawn front-facing while crouch/jump use the
         // side rig, so inserting a standalone look pose here would mean
         // an extra front→side flip on top of the one crouch already is.
@@ -753,7 +753,7 @@
       const arc = clamp(40 + dist * 0.09, 46, 130);
       const start = performance.now();
 
-      // Five readable phases rather than one continuous formula — matches
+      // Five readable phases rather than one continuous formula, matches
       // a real jump's own beats: compressed takeoff, extending ascent, a
       // stretched-out peak with legs tucked, front paws reaching forward
       // as it descends, then gathering for landing. Each phase interpolates
@@ -772,7 +772,7 @@
 
         let squashX, squashY, legBackY, legFrontA, legFrontB, tailAngle;
         if (t < 0.12) {
-          // takeoff — compressed, hind legs still pushing off the ground
+          // takeoff, compressed, hind legs still pushing off the ground
           const k = t / 0.12;
           squashX = lerp(1.16, 1.06, k);
           squashY = lerp(0.8, 0.9, k);
@@ -781,7 +781,7 @@
           legFrontB = lerp(-4, -10, k);
           tailAngle = jumpDir * lerp(-4, -16, k);
         } else if (t < 0.42) {
-          // ascending — body extending, legs tucking up underneath
+          // ascending, body extending, legs tucking up underneath
           const k = (t - 0.12) / 0.3;
           squashX = lerp(1.06, 0.97, k);
           squashY = lerp(0.9, 1.04, k);
@@ -790,7 +790,7 @@
           legFrontB = lerp(-10, -17, k);
           tailAngle = jumpDir * lerp(-16, -24, k);
         } else if (t < 0.55) {
-          // peak — stretched and light, everything tucked
+          // peak, stretched and light, everything tucked
           squashX = 0.97;
           squashY = 1.05;
           legBackY = -20;
@@ -798,7 +798,7 @@
           legFrontB = -17;
           tailAngle = jumpDir * -25;
         } else if (t < 0.88) {
-          // descending — front paws reach forward to meet the ground
+          // descending, front paws reach forward to meet the ground
           const k = (t - 0.55) / 0.33;
           squashX = lerp(0.97, 1.05, k);
           squashY = lerp(1.05, 0.9, k);
@@ -807,7 +807,7 @@
           legFrontB = lerp(-17, 12, k);
           tailAngle = jumpDir * lerp(-25, -12, k);
         } else {
-          // final approach — gathering for contact
+          // final approach, gathering for contact
           const k = (t - 0.88) / 0.12;
           squashX = lerp(1.05, 1.1, k);
           squashY = lerp(0.9, 0.85, k);
@@ -827,7 +827,7 @@
           tailAngle,
           earFlat: t < 0.5,
         };
-        // No render() call here — the continuous loop (started once in
+        // No render() call here, the continuous loop (started once in
         // start()) is already running every frame and will pick up this
         // override on its own very next tick. Calling render() from both
         // this rAF chain and that one was drawing the same frame twice
@@ -844,7 +844,7 @@
 
     function land(x, y, h, target) {
       // Two beats, not one static squash: front paws contact and compress
-      // hard, hind legs follow a moment later as it settles — then release
+      // hard, hind legs follow a moment later as it settles, then release
       // into a small recovery bounce before returning to idle/sit.
       render.override = { squashX: 1.2, squashY: 0.76, tilt: 0, legFrontA: 6, legFrontB: 6, legBackY: 4, tailAngle: dir * -4 };
       render();
@@ -867,7 +867,7 @@
     }
 
     // Weighted toward nearby platforms so the cat mostly hops locally, but
-    // an occasional farther/cross-side jump can still be picked — never
+    // an occasional farther/cross-side jump can still be picked, never
     // forced, never impossible.
     function pickWeighted(candidates, fromLeft) {
       const weights = candidates.map((p) => 1 / (Math.abs(p.offsetLeft + p.offsetWidth / 2 - fromLeft) + 60));
@@ -880,7 +880,7 @@
       return candidates[candidates.length - 1];
     }
 
-    // The farthest candidate — deliberately picked on a regular schedule
+    // The farthest candidate, deliberately picked on a regular schedule
     // (see the callers below) so a full left↔right crossing is something
     // that actually happens, not just a rare long tail of pickWeighted.
     function pickFarthest(candidates, fromLeft) {
@@ -897,7 +897,7 @@
     }
 
     // Remembers the last few landed-on platforms so picks are steered away
-    // from them — over a handful of jumps the cat actually visits every
+    // from them, over a handful of jumps the cat actually visits every
     // ledge in the world instead of a random weighting quietly favoring
     // the same two or three forever.
     let recentlyVisited = [];
@@ -911,7 +911,7 @@
     }
 
     // ---- while the page is still: potter around on the CURRENT platform
-    // only (a short walk, a sit, a doze) — never a cross-platform jump.
+    // only (a short walk, a sit, a doze), never a cross-platform jump.
     // Jumping is scroll's job (see tryScrollJump below), so the cat is
     // never fully static, but doesn't wander off on its own between
     // scrolls either. ----
@@ -952,7 +952,7 @@
         render();
         scheduleLocal();
       } else if (r < 0.88) {
-        // a stretch — held briefly, then back to idle
+        // a stretch, held briefly, then back to idle
         pose = "stretch";
         render();
         setTimeout(() => {
@@ -984,7 +984,7 @@
     }
 
     // ---- scrolling is the jump trigger: rate-limited (so one continuous
-    // scroll gesture doesn't fire a dozen jumps), but not probabilistic —
+    // scroll gesture doesn't fire a dozen jumps), but not probabilistic,
     // the first scroll after the cooldown clears always jumps. ----
     let lastScrollJump = 0;
     function tryScrollJump() {
@@ -998,7 +998,7 @@
       goTo(pickJumpTarget(others, curLeft));
     }
 
-    // Placed once at startup — the world is one persistent layer now, not
+    // Placed once at startup, the world is one persistent layer now, not
     // remounted per section, so there is nothing to re-enter on scroll.
     function start() {
       const platforms = visiblePlatforms();
@@ -1017,7 +1017,7 @@
       window.addEventListener("scroll", tryScrollJump, { passive: true });
     }
 
-    // Click to pet — a deliberate, content reaction (eyes close, tail
+    // Click to pet, a deliberate, content reaction (eyes close, tail
     // curls and gives a happy little wag) rather than the old startled
     // bounce-on-any-approach. Only a real click triggers it now; getting
     // near no longer does anything by itself beyond the look below.
@@ -1042,11 +1042,11 @@
     canvas.addEventListener("pointerdown", pet);
 
     // ---- cursor awareness, deliberately just two behaviors: ----
-    // 1. LOOK — the eyes/head track the cursor continuously, always on.
-    // 2. WALK toward it — an occasional, cooldown-gated decision, only
+    // 1. LOOK, the eyes/head track the cursor continuously, always on.
+    // 2. WALK toward it, an occasional, cooldown-gated decision, only
     //    when idle/sitting, never a continuous chase.
     // (No more "jump toward the cursor" and no more a hover-proximity
-    // bounce — both made the cat feel like it was reacting randomly to
+    // bounce, both made the cat feel like it was reacting randomly to
     // just being near the mouse.)
     if (canLook && !prefersReducedMotion) {
       window.addEventListener(

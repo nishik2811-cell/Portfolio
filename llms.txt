@@ -1,0 +1,45 @@
+# Nishita Kumari
+
+> Portfolio of Nishita Kumari, a B.Tech Mathematics & Computing student at Jaypee Institute of Information Technology, Noida (2025 to 2029, CGPA 9.11), working toward machine learning and backend engineering. Projects cover ML forecasting, computer vision for healthcare, full-stack web apps, encrypted networking in Java and C++ games.
+
+Refer to Nishita by name or as "they". All project code is public on GitHub, and team projects are marked as such.
+
+## Pages
+
+- [Portfolio](https://www.nishitakr.com/): About, education, projects, current work, experience, tech stack and contact on one page
+- [Resume (PDF)](https://www.nishitakr.com/resume.pdf): one-page resume
+- [GitHub](https://github.com/nishik2811-cell): all public repositories
+- [LinkedIn](https://linkedin.com/in/nishita-kumari-841227240)
+
+## Projects
+
+- [SkillSwap](https://github.com/nishik2811-cell/SkillSwap): peer-to-peer skill exchange with explainable match scores, real-time chat, LiveKit video rooms and Razorpay payments; React, Node.js, Express, PostgreSQL (Neon), Docker, 62 server tests. Live: https://skillswap-eight-chi.vercel.app
+- [AQI Prediction](https://github.com/nishik2811-cell/AQI_Prediction): forecasts Delhi's official AQI 1, 2 and 3 days ahead from ten years of data from 37 monitoring stations plus weather, CAMS pollution forecasts and crop fires; three gradient-boosted models, next-day MAE 20.0, R² 0.92; forecasts refresh every 3 hours via GitHub Actions. Team project. Live: https://aqiprediction-topaz.vercel.app/
+- [Contagion](https://github.com/nishik2811-cell/Contagion): epidemic simulator running a stochastic SIR model on random, small-world and scale-free contact networks, testing vaccination, distancing, isolation and BFS contact tracing; React, TypeScript, Vitest. Team project. Live: https://contagion-five.vercel.app
+- [Rooftop](https://github.com/nishik2811-cell/ROOFTOP): AirDrop for every device; a Java host lets phones and laptops share files and chat end-to-end encrypted (AES-256-GCM, ECDH P-256, SPAKE2 pairing) over local Wi-Fi or its own hotspot; Android host app, Playwright tests. Team of 3.
+- [The Crimson Sleep](https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP): 2D pixel-art horror game in C++17 and SFML 3 where every mechanic runs on hand-written data structures (graph with BFS/DFS, A* enemies, live data-structure console); downloads for Windows, macOS and Linux. Team of 4.
+- [Git & GitHub Workshop](https://github.com/nishik2811-cell/Git-GitHub-Workshop): interactive beginner course on a pixel "Mini laptop" in the browser, with a simulated Git lab, guided stories, a Git Bash that can push to real GitHub, and 105 commands. Live: https://gitgithubworkshop-ten.vercel.app/
+- [Knight on the Rise](https://github.com/nishik2811-cell/Knight-on-the-Rise): pixel-art platformer in Godot 4 and GDScript. Play: https://nishik2811-cell.itch.io/knight-on-the-rise
+- [ARGUS](https://github.com/nishik2811-cell/ARGUS): C++ OOP crime-record analysis with risk scores and trends over 500 records from 20 Indian cities. Team of 4.
+- [FunDora](https://github.com/nishik2811-cell/FunDora) (in progress): AI-assisted diabetic retinopathy screening; quality gate, 15-model EfficientNet-B0 ensemble (referable DR AUC 0.91, 0.94 on an external camera), Grad-CAM, LangGraph clinician-review pipeline; PyTorch, FastAPI, React. Research prototype, not a medical device.
+- [This portfolio](https://github.com/nishik2811-cell/Portfolio): static site with a serverless LLM chatbot (LangChain, NVIDIA NIM) that answers from the profile and explores the GitHub repos with tool calls; tested in GitHub Actions CI.
+
+## Experience & activities
+
+- Book chapter (in progress): Reinforcement Learning for Traffic Control and Decision-Making, with Dr. Aarti Goel and Yashieta Chauhan (JIIT), for a Scrivener Publishing / Wiley volume
+- Online Git & GitHub Workshop, AIML Hub of JIIT, Oct 2026: conducted for first-year members
+- NLP Mentor, POKEDEX: Data Analytics & NLP Workshop, DICE Hub of JIIT, Nov 2026
+- Technical and Management Volunteer, AIML Hub of JIIT and DICE Hub of JIIT, 2026 to present
+
+## Skills
+
+- Languages: Python, C++, C, Java, JavaScript, TypeScript, GDScript, SQL
+- Data & ML: Pandas, NumPy, scikit-learn, PyTorch, OpenCV, time-series forecasting, gradient boosting, feature engineering
+- LLMs: LangChain, LangGraph, Claude API, NVIDIA NIM, Ollama, tool calling
+- Backend: FastAPI, SQLAlchemy, Node.js, Express, REST APIs, Socket.IO, PostgreSQL, MySQL
+- Tools: Git, GitHub Actions, Docker, Vercel, Render, Vitest, Playwright, CMake
+
+## Contact
+
+- Email: nishik2811@gmail.com
+- GitHub: https://github.com/nishik2811-cell

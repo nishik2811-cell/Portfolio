@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Content rendering — reads PORTFOLIO_DATA (data.js) into the DOM.
+// Content rendering, reads PORTFOLIO_DATA (data.js) into the DOM.
 // ---------------------------------------------------------------------------
 
 function renderEducation() {
@@ -50,7 +50,7 @@ function renderProjects() {
     .map((p, i) => {
       // The whole card is clickable via a full-size cover link (GitHub, or
       // the demo when there's no repo). A deployed project also gets a
-      // "Live site" button layered above it — links can't nest, hence the cover.
+      // "Live site" button layered above it, links can't nest, hence the cover.
       const href = p.github || p.demo;
       const live = p.github && p.demo;
       return `
@@ -147,7 +147,7 @@ renderContact();
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------------------------------------------------------------------------
-// Cinematic section depth — scale/translate/opacity driven by scroll
+// Cinematic section depth, scale/translate/opacity driven by scroll
 // position, for browsers that don't yet support the native CSS
 // `animation-timeline: view()` (see .section / .interlude in styles.css,
 // which handles this with zero JS wherever it's supported). Only runs at
@@ -213,7 +213,7 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
 })();
 
 // ---------------------------------------------------------------------------
-// Navigation — solid background on scroll, active-section indicator, mobile
+// Navigation, solid background on scroll, active-section indicator, mobile
 // menu toggle.
 // ---------------------------------------------------------------------------
 
@@ -243,12 +243,12 @@ navMobile.querySelectorAll("a").forEach((link) =>
   link.addEventListener("click", closeMobileNav)
 );
 
-// Section-driven state — one IntersectionObserver doing two jobs:
+// Section-driven state, one IntersectionObserver doing two jobs:
 //   1. Highlight the nav link for whichever section is centered in the
 //      viewport.
 //   2. Set body[data-scene="..."] so CSS (see styles.css) can smoothly
 //      adjust the shared video's overlay opacity/brightness per section.
-// Both are event-driven, not scroll listeners — nothing runs between
+// Both are event-driven, not scroll listeners, nothing runs between
 // section crossings, which is the main reason this replaced the old
 // scroll-scrubbed version: there is no per-scroll-pixel work left at all.
 const desktopNavLinks = document.querySelectorAll(".nav__links a");
@@ -283,7 +283,7 @@ Object.keys(sceneForSection).forEach((id) => {
 });
 
 // ---------------------------------------------------------------------------
-// Reveal-on-scroll — one subtle fade/slide-in per element, first time only.
+// Reveal-on-scroll, one subtle fade/slide-in per element, first time only.
 // Also covers the section-label accent lines (.reveal-line draws its width
 // instead of fading; see styles.css) via the same observer/class toggle.
 // ---------------------------------------------------------------------------
@@ -305,7 +305,7 @@ document
   .forEach((el) => revealObserver.observe(el));
 
 // ---------------------------------------------------------------------------
-// Atmosphere — a handful of CSS-only twinkling stars, plus a few larger
+// Atmosphere, a handful of CSS-only twinkling stars, plus a few larger
 // slow-drifting "motes" of light. Generated once here, then left entirely to
 // CSS keyframes/transitions; no per-frame JS cost.
 // ---------------------------------------------------------------------------
@@ -334,7 +334,7 @@ document
 // ---------------------------------------------------------------------------
 // Fine-pointer-only interactive layer: custom cursor, pointer-reactive
 // background light, magnetic buttons, and per-card cursor-follow light on
-// project cards. Nothing here is created on touch devices — matchMedia
+// project cards. Nothing here is created on touch devices, matchMedia
 // gates the whole block, so touch pays zero cost for it.
 // ---------------------------------------------------------------------------
 
@@ -373,7 +373,7 @@ if (window.matchMedia("(pointer: fine)").matches) {
       sparkY = targetY;
     } else {
       // Core tracks tightly; the aura settles in a beat behind it; the
-      // spark lags furthest — three fixed elements, no per-frame allocation,
+      // spark lags furthest, three fixed elements, no per-frame allocation,
       // reading as a small trailing afterimage rather than a rigid dot.
       coreX += (targetX - coreX) * 0.55;
       coreY += (targetY - coreY) * 0.55;
@@ -426,7 +426,7 @@ if (window.matchMedia("(pointer: fine)").matches) {
 
   // Hover state is fully recomputed from whatever's under the cursor right
   // now, rather than toggled on/off across separate mouseover/mouseout
-  // listeners — that avoids needing e.relatedTarget containment checks,
+  // listeners, that avoids needing e.relatedTarget containment checks,
   // and (via the scroll listener below) also covers the case a mouseover
   // event can't: scrolling the page under a stationary cursor, which
   // changes what's underneath without firing any mouse event at all and
