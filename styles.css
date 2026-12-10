@@ -1870,6 +1870,7 @@ button.btn--ghost {
   margin: 0;
 }
 
+.project__notes dd + dt,
 .project__notes dd p + p {
   margin-top: 0.65rem;
 }

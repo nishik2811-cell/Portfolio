@@ -45,10 +45,11 @@ function renderStack() {
 }
 
 function notes(p) {
-  if (!p.myPart && !p.aiDirection) return "";
+  const contribution = [p.myPart, p.aiDirection].filter(Boolean).map(text => `<p>${text}</p>`).join("");
+  if (!contribution && !p.security) return "";
   return `<dl class="project__notes">
-    <dt>My contribution</dt>
-    <dd>${[p.myPart, p.aiDirection].filter(Boolean).map(text => `<p>${text}</p>`).join("")}</dd>
+    ${contribution ? `<dt>My contribution</dt><dd>${contribution}</dd>` : ""}
+    ${p.security ? `<dt>Security</dt><dd>${p.security}</dd>` : ""}
   </dl>`;
 }
 
