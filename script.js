@@ -66,6 +66,14 @@ function renderProjects() {
         <h3 class="project__name">${p.name}</h3>
         <p class="project__desc">${p.description}</p>
         ${
+          p.myPart || p.aiDirection
+            ? `<dl class="project__notes">
+                ${p.myPart ? `<div><dt>My part</dt><dd>${p.myPart}</dd></div>` : ""}
+                ${p.aiDirection ? `<div><dt>Where I steered the AI</dt><dd>${p.aiDirection}</dd></div>` : ""}
+              </dl>`
+            : ""
+        }
+        ${
           p.tech.length
             ? `<ul class="project__tech">${p.tech.map((t) => `<li>${t}</li>`).join("")}</ul>`
             : ""
@@ -136,6 +144,25 @@ function renderContact() {
   const emailBtn = document.getElementById("contactEmailBtn");
   if (emailBtn) emailBtn.href = `mailto:${email}`;
 }
+
+// "Copy profile for AI": puts llms.txt (the whole profile as plain text) on
+// the clipboard. Fetched up front so the copy happens inside the click itself,
+// which Safari requires; if copying fails, the text opens in a new tab.
+const profileText = fetch("llms.txt").then((r) => (r.ok ? r.text() : null)).catch(() => null);
+let profileCache = null;
+profileText.then((t) => (profileCache = t));
+document.querySelectorAll("[data-copy-profile]").forEach((btn) => {
+  const label = btn.textContent;
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(profileCache ?? (await profileText));
+      btn.textContent = "Copied ✓ Paste it into your AI";
+      setTimeout(() => (btn.textContent = label), 2500);
+    } catch {
+      window.open("llms.txt", "_blank", "noopener");
+    }
+  });
+});
 
 renderEducation();
 renderStack();

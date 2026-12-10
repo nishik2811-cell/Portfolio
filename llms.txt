@@ -11,15 +11,35 @@ Refer to Nishita by name or as "they". All project code is public on GitHub, and
 - [GitHub](https://github.com/nishik2811-cell): all public repositories
 - [LinkedIn](https://linkedin.com/in/nishita-kumari-841227240)
 
+## Education
+
+- B.Tech, Mathematics & Computing, Jaypee Institute of Information Technology, Noida, 2025 to 2029, CGPA 9.11 / 10. Coursework: Data Structures & Algorithms, Machine Learning Fundamentals, Intro to AI, Probability & Statistics, Discrete Mathematics, Computational Mathematics, Python & C++ Programming
+- Class XII, Rahul International School, Mira Road, 2025: 84.2%
+- Class X, Delhi Public School, Indirapuram, 2023: 96.2%
+
 ## Projects
 
 - [SkillSwap](https://github.com/nishik2811-cell/SkillSwap): peer-to-peer skill exchange with explainable match scores, real-time chat, LiveKit video rooms and Razorpay payments; React, Node.js, Express, PostgreSQL (Neon), Docker, 62 server tests. Live: https://skillswap-eight-chi.vercel.app
+  - Nishita's part: solo; ported the backend from MySQL to PostgreSQL and built sign-in, matching, chat, video rooms, payments and payouts, admin, deployment and CI.
+  - Where Nishita steered the AI: set the payment rules herself: fees and GST on top for learners, mentors keep their full price, a 45-minute refund window, mentors paid on late cancellations.
 - [AQI Prediction](https://github.com/nishik2811-cell/AQI_Prediction): forecasts Delhi's official AQI 1, 2 and 3 days ahead from ten years of data from 37 monitoring stations plus weather, CAMS pollution forecasts and crop fires; three gradient-boosted models, next-day MAE 20.0, R² 0.92; forecasts refresh every 3 hours via GitHub Actions. Team project. Live: https://aqiprediction-topaz.vercel.app/
+  - Nishita's part: teammates built the first Random Forest pipeline; Nishita set the 1 to 3 day goal, chose what to try (filling Nov to Dec 2022, the CPCB formula, CAMS input), had GRAP tested, and set up the keys and the scheduled Action. She reviewed and pushed every change herself.
+  - Where Nishita steered the AI: questioned why anyone needs only tomorrow's forecast, chose 2 to 3 days and asked for them to stay accurate, which led to per-horizon models, per-day weather inputs and CAMS (3-day error 28.1 to 25.6).
 - [Contagion](https://github.com/nishik2811-cell/Contagion): epidemic simulator running a stochastic SIR model on random, small-world and scale-free contact networks, testing vaccination, distancing, isolation and BFS contact tracing; React, TypeScript, Vitest. Team project. Live: https://contagion-five.vercel.app
+  - Nishita's part: Aryan built the first simulator; Nishita added contact tracing, export, screen-reader labels, code-splitting, the README and CI.
+  - Where Nishita steered the AI: found unlabeled sliders and overlapping chart labels and had them fixed.
 - [Rooftop](https://github.com/nishik2811-cell/ROOFTOP): AirDrop for every device; a Java host lets phones and laptops share files and chat end-to-end encrypted (AES-256-GCM, ECDH P-256, SPAKE2 pairing) over local Wi-Fi or its own hotspot; Android host app, Playwright tests. Team of 3.
+  - Nishita's part: 90 of 99 commits: the Java host, encrypted transfers and chat, PIN-secured links, limits on PIN guessing, resumable batches, the Android app, Rooftop Direct and CI; merged teammates' UI work.
+  - Where Nishita steered the AI: gave a full spec for Rooftop Direct with hard rules, found duplicate saves on her laptop and had the bug reproduced in a test first, and had a PIN limit redone when it locked out QR joins.
 - [The Crimson Sleep](https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP): 2D pixel-art horror game in C++17 and SFML 3 where every mechanic runs on hand-written data structures (graph with BFS/DFS, A* enemies, live data-structure console); downloads for Windows, macOS and Linux. Team of 4.
+  - Nishita's part: 79 of 81 commits: the data structures, spider AI, live console, boss fight, save/continue and the CI builds.
+  - Where Nishita steered the AI: had the live console rebuilt beside the game after the first version squeezed the play area.
 - [Git & GitHub Workshop](https://github.com/nishik2811-cell/Git-GitHub-Workshop): interactive beginner course on a pixel "Mini laptop" in the browser, with a simulated Git lab, guided stories, a Git Bash that can push to real GitHub, and 105 commands. Live: https://gitgithubworkshop-ten.vercel.app/
+  - Nishita's part: led the project and wrote 87 of its 91 commits: the simulated Git Bash and Git engine (real SHA-1 ids, branches, merges, conflicts, stash, rebase), the VS Code-style editor, the nine modules, story mode and Real GitHub mode; set up Vercel hosting and CI; made the workshop-demo repo as the worked example of the hands-on task.
+  - Where Nishita steered the AI: specified CI rules (minimal permissions, supported Action versions, real failures fixed, not skipped) and had the simulator checked line by line against real Git, which caught a live "[object Object]" bug in the missions card; tested the task instructions step by step and had them split into clear steps.
 - [Knight on the Rise](https://github.com/nishik2811-cell/Knight-on-the-Rise): pixel-art platformer in Godot 4 and GDScript. Play: https://nishik2811-cell.itch.io/knight-on-the-rise
+  - Nishita's part: built the base game in Godot (knight, movement, tilemap level, coins, slime, moving platform, coin counter), playtested, named and published it on itch.io.
+  - Where Nishita steered the AI: reported a controls bug near enemies from playtesting, asked for a slime-stomp mechanic, used screenshots to fix an unreachable platform and to set the level's scope, and played through every fix.
 - [ARGUS](https://github.com/nishik2811-cell/ARGUS): C++ OOP crime-record analysis with risk scores and trends over 500 records from 20 Indian cities. Team of 4.
 - [FunDora](https://github.com/nishik2811-cell/FunDora) (in progress): AI-assisted diabetic retinopathy screening; quality gate, 15-model EfficientNet-B0 ensemble (referable DR AUC 0.91, 0.94 on an external camera), Grad-CAM, LangGraph clinician-review pipeline; PyTorch, FastAPI, React. Research prototype, not a medical device.
 - [This portfolio](https://github.com/nishik2811-cell/Portfolio): static site with a serverless LLM chatbot (LangChain, NVIDIA NIM) that answers from the profile and explores the GitHub repos with tool calls; tested in GitHub Actions CI.
@@ -42,4 +62,7 @@ Refer to Nishita by name or as "they". All project code is public on GitHub, and
 ## Contact
 
 - Email: nishik2811@gmail.com
+- Phone: +91 93553 03520
 - GitHub: https://github.com/nishik2811-cell
+- LinkedIn: https://linkedin.com/in/nishita-kumari-841227240
+- Portfolio: https://www.nishitakr.com/

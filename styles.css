@@ -700,6 +700,32 @@ a {
   border: 1px solid var(--line-strong);
 }
 
+button.btn {
+  font: inherit;
+  font-size: 0.95rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.btn--ghost {
+  background: transparent;
+}
+
+/* Phones: the hero and contact buttons stack, so give them one width. */
+@media (max-width: 600px) {
+  .hero__cta,
+  .contact__cta {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero__cta .btn,
+  .contact__cta .btn {
+    width: min(16rem, 100%);
+    justify-content: center;
+  }
+}
+
 .btn--ghost:hover,
 .btn--ghost:focus-visible {
   border-color: var(--text);
@@ -1811,6 +1837,34 @@ a {
   max-width: 52ch;
   margin: 0 0 1.25rem;
   text-shadow: 0 2px 14px rgba(5, 7, 13, 0.8);
+}
+
+/* "My part" / "Where I steered the AI": same text column as the
+   description, a thin rule on the left so it reads as an aside. */
+.project__notes {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.9rem;
+  max-width: 52ch;
+  margin: 0 0 1.25rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--line-strong);
+  text-shadow: 0 2px 14px rgba(5, 7, 13, 0.8);
+}
+
+.project__notes dt {
+  color: var(--text-label);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.project__notes dd {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
 }
 
 .project__tech {
