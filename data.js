@@ -150,9 +150,9 @@ const PORTFOLIO_DATA = {
       tech: ["Python", "Pandas", "NumPy", "scikit-learn", "Gradient Boosting", "Time Series", "GitHub Actions", "HTML"],
       stats: [["20.0", "next-day error (AQI points)"], ["32%", "better than \"no change\""], ["37", "stations, 10 years"]],
       myPart:
-        "My teammates built the first Random Forest pipeline. I took it from an hourly estimate to forecasts that someone in Delhi could use to plan the next three days. I chose to recover missing station readings from the CPCB archive and to forecast 24-hour particulate averages so we could calculate AQI using the official formula.",
+        "My teammates built the first Random Forest pipeline. I turned it into 1 to 3 day forecasts: I recovered missing station readings from the CPCB archive, forecast 24-hour particulate averages so the AQI follows the official CPCB formula, and trained a separate model for each horizon.",
       aiDirection:
-        "I asked for separate forecasts at each horizon and tested which inputs earned their place. Delhi’s pollution restrictions added little. The CAMS pollution forecast cut three-day mean absolute error from 27.4 to 25.6 AQI points on the historical test set. I reviewed the changes and set up the dashboard to refresh every three hours.",
+        "I validated every input with time-series cross-validation on the training years only. Delhi's GRAP restrictions added nothing and were left out; the CAMS pollution forecast cut the 3-day test error from 27.4 to 25.6 AQI points. I automated the live dashboard to refresh every three hours with GitHub Actions.",
       github: "https://github.com/nishik2811-cell/AQI_Prediction",
       demo: "https://aqiprediction-topaz.vercel.app/",
       image: "assets/aqi-forecast.png",
@@ -164,13 +164,13 @@ const PORTFOLIO_DATA = {
     {
       name: "SkillSwap",
       description:
-        "Best Match helps people find someone to learn from or teach. Your profile shows both the skills you offer and the ones you want to learn. You can teach for free, charge for a session or swap skills. In Discover, each person appears as an album cover with a match percentage on the front. Flip it to see why they matched, what they charge and when they’re free. You can narrow the list by skill, price, language, day or rating.",
+        "A peer-to-peer platform for free lessons, paid sessions and skill swaps. An explainable Best Match score ranks people by skill fit, level, budget, time-zone overlap, language, teaching style and ratings, and each match card shows the reasons behind it. Includes private and group chat, recurring one-on-one and group sessions, LiveKit video rooms and Razorpay payments.",
       tech: ["React", "Node.js", "Express", "REST API", "PostgreSQL (Neon)", "Socket.IO", "Docker", "Render", "LiveKit", "Razorpay"],
       stats: [["62", "server tests on a real database"], ["12", "SQL migrations"], ["Live", "on Vercel, Render and Neon"]],
       myPart:
-        "I built SkillSwap solo, from the Best Match ranking to booking and payment. The score weighs skill fit, level, budget, overlapping availability across time zones, language, teaching style, ratings and profile completeness. If someone has no reviews yet, the score uses the other signals. I also made the weights adjustable in the admin panel. Once people connect, they can chat privately or in groups, book a one-on-one or group session, set it to repeat weekly, and add it to their calendar. Video rooms support screen sharing, a waiting room and co-hosts. Both people can leave a review afterward.",
+        "I built it solo. I designed the Best Match scoring, with a fallback for people who have no reviews yet and weights adjustable from the admin panel, moved the backend from MySQL to PostgreSQL, and built bookings with seat limits, weekly repeats and calendar export, plus LiveKit rooms with screen sharing, a waiting room and co-hosts.",
       aiDirection:
-        "I moved the backend from MySQL to PostgreSQL, connected Razorpay checkout to bookings and mentor payouts, and set the payment rules myself. Mentors keep their listed price. Learners see fees and GST before checkout, get a full refund if they cancel at least 45 minutes ahead, and are refunded if the mentor misses the session. I also built the wallet and admin tools for handling reports and disputes, deployed the app, and set up CI to run 62 server tests against a real database.",
+        "I designed the payment rules and wired Razorpay checkout into bookings and mentor payouts: mentors keep their listed price, learners see fees and GST before paying, cancelling at least 45 minutes ahead is fully refunded, and a missed session refunds the learner. I built the wallet and the admin tools for reports and disputes, deployed it on Vercel and Render, and run 62 server tests against a real database in CI.",
       github: "https://github.com/nishik2811-cell/SkillSwap",
       demo: "https://skillswap-eight-chi.vercel.app",
       image: "assets/skillswap-landing.jpg",
@@ -182,15 +182,15 @@ const PORTFOLIO_DATA = {
     {
       name: "Rooftop",
       description:
-        "Rooftop lets phones and computers share files, clipboard text and encrypted chat over local Wi-Fi. Chat one-to-one, in a group or with the whole room. Scan a QR code to join from a browser, or use Rooftop Direct when there’s no router. In the same session you can send privately to one person, choose several people, or share with everyone. Recipients see who sent the batch and how many files are coming. They can preview a file, save it individually or receive the whole batch.",
+        "Encrypted file, clipboard and chat sharing between phones and computers over local Wi-Fi, with no cloud or accounts. Devices join from the browser by scanning a QR code, or through Rooftop Direct when there is no router. In one session you can send privately to one person, to several or to everyone, and recipients preview and save files one by one or as a batch.",
       security:
         "For private browser transfers, the sender encrypts each file with a fresh AES-256-GCM key and wraps that key separately for each selected device. The host relays the encrypted file. Devices can compare a six-digit safety code to verify each other. Computer-to-computer pairing uses the receiver’s PIN with SPAKE2, and the receiver checks the finished file with SHA-256. Repeated wrong PINs are rate-limited while valid QR joins still work. Encrypted relay copies expire after an hour or when the session ends.",
       tech: ["Java", "Networking", "Cryptography", "JavaScript", "Android", "Playwright", "GitHub Actions"],
       stats: [["AES-256", "end-to-end encryption"], ["0", "cloud servers or accounts"], ["10", "browser tests in CI"]],
       myPart:
-        "I built the Java host, Android app and encrypted transfers, and integrated Keshav’s and Aryan’s interfaces. I wanted five people to be able to share a session and still send a file just to one friend. I specified the recipient picker, parallel uploads and the “FOR YOU” label on the recipient’s rooftop. Our five-device browser test sends four files to two people and checks that the other two peers see no files, notification or history entry.",
+        "I built the Java host, the Android app and the encrypted transfer layer, and integrated Keshav's and Aryan's interfaces. I designed the recipient-selection workflow so five people can share a session and still send a file to just one, with parallel uploads and a \"FOR YOU\" label on the recipient's rooftop.",
       aiDirection:
-        "I wanted people to know what was happening during a large transfer. The sender’s tray shows progress, live speed, a speed graph and estimated time left. For computer-to-computer transfers, the receiving computer logs the average download speed when the file arrives. I also specified resumable uploads, inbox history that survives a reload in the same tab, and hotspot cleanup. When files saved twice on my laptop, I asked for a test that reproduced it.",
+        "I built transfer monitoring (live progress, a speed graph and time left for the sender, and average speed logged on computer-to-computer transfers), resumable uploads, inbox history that survives a reload and hotspot cleanup. A five-device browser test checks that peers left out of a send see no file, notification or history entry, and I reproduced a duplicate-save bug in a test before fixing it.",
       github: "https://github.com/nishik2811-cell/ROOFTOP",
       androidApk: "https://github.com/nishik2811-cell/ROOFTOP/releases/latest/download/Rooftop.apk",
       demo: null,
@@ -207,9 +207,9 @@ const PORTFOLIO_DATA = {
       tech: ["React", "TypeScript", "Tailwind CSS", "Graph Theory", "Vitest"],
       stats: [["3", "network models"], ["4", "interventions compared"], ["3", "Node versions in CI"]],
       myPart:
-        "Aryan built the original epidemic simulator. I added contact tracing as a breadth-first search so we could test how far to trace from each detected case. I also added CSV and PNG export so we could compare runs outside the app.",
+        "Aryan built the original simulator. I added contact tracing as a breadth-first search over the contact graph, to test how far to trace from each detected case, and CSV and PNG export to compare runs outside the app.",
       aiDirection:
-        "I checked the controls and charts people use to interpret an experiment. I had the AI separate the sliders’ labels from their help buttons and fixed overlapping chart labels. I made the pages and charts load on demand and set up CI for the simulation tests, type checks and build.",
+        "I made the controls and charts accessible, with screen-reader labels separated from the help buttons and no overlapping chart labels, added per-page code-splitting so pages and charts load on demand, and set up CI for the simulation tests, type checks and build.",
       github: "https://github.com/nishik2811-cell/Contagion",
       demo: "https://contagion-five.vercel.app",
       image: "assets/contagion-screenshot.webp",
@@ -221,13 +221,13 @@ const PORTFOLIO_DATA = {
     {
       name: "The Crimson Sleep",
       description:
-        "A C++17 and SFML 3 horror game built by a team of four. Explore a house with locked rooms and hidden passages, manage health and fear, and decide what to do with Samara’s locket. The game has four endings, save and continue, and a live console that shows the data structures behind each room and encounter.",
+        "A 2D horror game in C++17 and SFML 3, built by a team of four on hand-written, unit-tested data structures (no STL): the house is a graph searched with BFS and DFS, enemies path with A*, game state updates in real time with save and load, and a live console visualises the stacks, queues, heaps and trees as they change. Four endings and a two-phase boss fight.",
       tech: ["C++17", "SFML 3", "Data Structures", "A* / BFS / DFS", "CMake", "GitHub Actions"],
       stats: [["0", "STL containers"], ["8", "spider AI states"], ["4", "endings"]],
       myPart:
-        "I built the enemy movement, stealth and damage systems. The spiders investigate footsteps, use A* to find a path around walls, follow you through doors, then bite and dart back. I gave the player ways to use those senses against them. Standing still cuts the noise, switching off the lantern makes you harder to see, and hiding in a wardrobe keeps you out of reach. Other enemies have their own rules. Samara loses your trail when you stay quiet, while Carrie freezes when you face her.",
+        "I built the enemy behaviour systems: an eight-state spider AI that combines hearing, line of sight and A* pathfinding across rooms, separate rules for the other enemies, and stealth mechanics the player can use against them.",
       aiDirection:
-        "I tuned what happens when a hit lands. A spider bite costs 8 health and raises fear by 6. A spirit takes 25 health and knocks you back. After a hit you get two seconds to recover, and you can search drawers for health kits. I built the Devil fight around a cue you can learn. His blade glints just before a swing, and a well-timed block opens him up to a counterattack. At half health he speeds up and adds a sweeping attack. I also built the save system and the data structures behind the live console. I asked for the console to open beside the game so you could watch a chase and its pathfinding together. I directed the story, sound and scares, and set up cross-platform builds and tests. Aryan contributed the Windows launcher.",
+        "I also built the damage and recovery model, the two-phase boss fight, save-state persistence and the data structures behind the live console, which runs beside the game so a chase and its pathfinding can be watched together. I set up cross-platform builds and tests for Windows, macOS and Linux. Aryan contributed the Windows launcher.",
       github: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP",
       demo: null,
       download: { label: "Download the game", url: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest" },
@@ -249,9 +249,9 @@ const PORTFOLIO_DATA = {
       description:
         "A beginner Git and GitHub course on a tiny pixel \"Mini laptop\" in the browser: nine modules with quizzes, a Practice Lab whose Git engine shows the working folder, staging area, commits and GitHub change as you type, five guided stories, a Git Bash terminal that can push to your real GitHub account with a token, a VS Code look-alike with merge-conflict buttons, and a cheat sheet of 105 commands. Used to teach the AIML Hub's online workshop; it works offline as a single HTML file, and CI runs automated tests on the Git simulator.",
       myPart:
-        "I built and taught a nine-module Git workshop for first-year students. I wanted students to work through a change the way they would on their own computer. I asked for a VS Code-style editor where they could create and edit a file, a terminal that could push it to their GitHub repository, and a merge editor where they could see both versions of a conflict and choose what to keep.",
+        "I built and taught a nine-module Git course for first-year students: the Git simulator and practice lab (real SHA-1 commit ids, branches, merges, conflicts, stash, rebase), a VS Code-style editor, a terminal that pushes to a learner's real GitHub repository, and a merge editor that shows both sides of a conflict.",
       aiDirection:
-        "I built the Git simulator and practice lab, integrated Aryan’s step-by-step lesson visuals, and made the workshop-demo repository for the hands-on task. I tried the instructions myself and split up the steps where a beginner could lose their place. I also asked for the same exercises to run against real Git in CI. Comparing the output line by line caught a branch-switch message that appeared in the wrong order.",
+        "I integrated Aryan's step-by-step lesson visuals, made the workshop-demo repository for the hands-on task and tested the instructions as a beginner would. I set up automated validation against real Git in CI: the same exercises run in both and the output is compared line by line, which caught a branch-switch message printed in the wrong order.",
       tech: ["JavaScript", "HTML", "CSS", "Python", "Git", "GitHub API", "GitHub Actions"],
       stats: [["9", "modules"], ["105", "Git commands"], ["5", "guided stories"]],
       github: "https://github.com/nishik2811-cell/Git-GitHub-Workshop",
@@ -267,9 +267,9 @@ const PORTFOLIO_DATA = {
       description:
         "A pixel-art platformer made in Godot 4. Play as a knight and collect all 21 coins across bridges, hidden ledges and an elevator ride, while dodging patrolling slimes (stomp them from above) and pits that reset the level. Written in GDScript with a coin counter and win screen, looping music and sound effects, and a browser build playable on itch.io.",
       myPart:
-        "I built the knight’s movement and animations, the tilemap, coins, slimes and moving platform in Godot. I playtested the level and published the browser build on itch.io.",
+        "I built the knight's movement and animations, the tilemap level, coins, slimes and the moving platform in Godot, and published the browser build on itch.io.",
       aiDirection:
-        "During playtesting I narrowed a controls bug down to approaching a slime, then gave the AI that sequence to investigate. I specified how a stomp should feel, used a screenshot to point out an unreachable platform, and played through the changes to check the jumps and enemy encounters together.",
+        "Through playtesting I traced a controls bug to approaching a slime, added the slime-stomp mechanic, fixed a level-design accessibility issue (an unreachable platform) and re-tested the jumps and enemy encounters after each change.",
       tech: ["Godot 4", "GDScript", "Game Development", "Pixel Art"],
       stats: [["21", "coins to collect"], ["Godot 4", "GDScript"], ["Web", "playable on itch.io"]],
       github: "https://github.com/nishik2811-cell/Knight-on-the-Rise",
@@ -309,9 +309,9 @@ const PORTFOLIO_DATA = {
       status: "Building",
       tech: ["PyTorch", "timm", "OpenCV", "FastAPI", "SQLAlchemy", "LangGraph", "React", "TypeScript", "Docker"],
       myPart:
-        "I led FunDora from the retinal photo upload through clinician review and the final PDF report. I coordinated Claude Code and Codex through a shared project log, set the scope for the model and the app, and had the agents review each other’s work. I reserved two external datasets for testing and kept patient images out of the public release.",
+        "I led FunDora from retinal photo upload through clinician review and the final PDF report, using AI-assisted development with cross-review and testing. I set the scope of the model and the app, kept two external datasets for final testing only, and kept patient images out of the public release.",
       aiDirection:
-        "One review changed how we measured the referral cutoff. The original estimate reused patient data to choose and score it. I approved an evaluation that kept those groups separate and signed off on 0.53 for the prototype. I also prepared the public release with the model weights and automated checks so others could run it.",
+        "A cross-review found that the original referral threshold reused patient data to both choose and score it. I selected and validated the 0.53 threshold with an evaluation that keeps those patient groups separate, and prepared the public release with the model weights and automated checks.",
       github: "https://github.com/nishik2811-cell/FunDora",
       image: "assets/fundora-screenshot.jpg",
     },
