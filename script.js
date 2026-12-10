@@ -209,20 +209,69 @@ function renderProjects() {
   dialog.querySelector("form").addEventListener("submit", dismiss);
   dialog.addEventListener("cancel", dismiss);
 
+  const viewer = document.getElementById("projectPhoto");
+  const fullPhoto = viewer.querySelector("img");
+  const caption = document.getElementById("photoCaption");
+  const sizeButton = document.getElementById("photoSize");
+  function setPhotoSize(actual) {
+    viewer.classList.toggle("is-actual-size", actual);
+    sizeButton.textContent = actual ? "Fit to screen" : "Actual size";
+  }
+  sizeButton.addEventListener("click", () => setPhotoSize(!viewer.classList.contains("is-actual-size")));
+  let photoButton;
+  detail.addEventListener("click", event => {
+    const button = event.target.closest(".project-dialog__photo");
+    if (!button || closing) return;
+    photoButton = button;
+    const thumbnail = button.querySelector("img");
+    fullPhoto.src = thumbnail.currentSrc || thumbnail.src;
+    viewer.classList.toggle("is-sprite", button.classList.contains("is-sprite"));
+    caption.textContent = thumbnail.alt;
+    setPhotoSize(false);
+    viewer.showModal();
+  });
+  viewer.addEventListener("click", event => {
+    if (event.target === viewer || event.target.matches(".photo-viewer__stage")) viewer.close();
+  });
+  viewer.addEventListener("close", () => photoButton?.focus({ preventScroll: true }));
+
+  // A short write-up next to three tall screenshots leaves a gap, so drop
+  // photos that would start below the end of the text (always keeping the
+  // first). Only when they sit side by side.
+  const sideBySide = window.matchMedia("(min-width: 780px)");
+  async function fitPhotos() {
+    const media = detail.querySelector(".project-dialog__media");
+    const copy = detail.querySelector(".project-dialog__copy");
+    if (!sideBySide.matches || !media || !copy) return;
+    await Promise.all([...media.querySelectorAll("img")].map(img => img.decode().catch(() => {})));
+    const textEnd = copy.getBoundingClientRect().bottom;
+    while (media.children.length > 1 && media.lastElementChild.getBoundingClientRect().top >= textEnd) {
+      media.lastElementChild.remove();
+    }
+  }
+
   root.addEventListener("click", (event) => {
     const card = event.target.closest("[data-project]");
     if (!card || (dragged && event.detail)) return;
     opener = cards[Number(card.dataset.project)];
     const p = projects[Number(card.dataset.project)];
-    const links = [[p.github, "GitHub"], [p.demo, "Live site"], [p.download?.url, p.download?.label], [p.androidApk, "Download for Android"]];
+    const links = [[p.github, "GitHub"], [p.demo, p.demoLabel || "Live site"], [p.download?.url, p.download?.label], [p.androidApk, "Download for Android"]];
     detail.innerHTML = `
       <div class="project-dialog__media" aria-label="Project screenshots">
-        ${[{ image: p.image, caption: p.name + " overview" }, ...(p.gallery || [])].filter(photo => photo.image).map(photo =>
-          `<figure><img src="${photo.image}" alt="${photo.caption}" /><figcaption>${photo.caption}</figcaption></figure>`).join("")}
+        ${(p.detailPhotos || [{ image: p.image, caption: p.name + " overview" }, ...(p.gallery || [])]).filter(photo => photo.image).map(photo =>
+          `<figure>
+            <button type="button" class="project-dialog__photo${photo.sprite ? " is-sprite" : ""}" aria-haspopup="dialog" aria-label="Enlarge ${photo.caption}">
+              <img src="${photo.image}" alt="${photo.caption}" /><span aria-hidden="true">⛶</span>
+            </button>
+            <figcaption>${photo.caption}</figcaption>
+          </figure>`).join("")}
       </div>
       <div class="project-dialog__copy">
+        <span class="project-dialog__number" aria-hidden="true">${projectNumber(Number(card.dataset.project))}</span>
         <h3 id="projectTitle">${p.name}</h3>
         <p>${p.description}</p>
+        ${p.stats?.length ? `<dl class="project-dialog__stats">${p.stats.map(([value, label]) =>
+          `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>` : ""}
         <div class="project-dialog__links">${links.filter(([url]) => url).map(([url, label]) =>
           `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join("")}</div>
         ${notes(p)}
@@ -231,6 +280,7 @@ function renderProjects() {
     dialog.style.setProperty("--project-color", getComputedStyle(card).getPropertyValue("--project-color"));
     dialog.showModal();
     dialog.scrollTop = 0;
+    fitPhotos();
     if (!reducedMotion.matches) {
       const timing = { duration: 620, easing: "cubic-bezier(.55,.05,.25,1)", fill: "both" };
       const wipe = dialog.animate([

@@ -1818,9 +1818,35 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 }
 .project-dialog__media { display: grid; gap: 1.35rem; min-width: 0; }
 .project-dialog__media figure { margin: 0; }
+.project-dialog__photo {
+  display: block; position: relative; width: 100%; padding: 0; border: 0;
+  border-radius: 5px; background: transparent;
+}
+.project-dialog__photo span {
+  position: absolute; right: .5rem; bottom: .5rem; padding: .12rem .4rem;
+  background: var(--bg); color: var(--accent); border: 1px solid var(--line-strong);
+  border-radius: 4px; font: 1.1rem/1.25 var(--font-body);
+}
+.photo-viewer {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: clamp(.5rem, 2vw, 2rem); border: 0; background: var(--bg); color: var(--text);
+}
+.photo-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .75rem; }
+.photo-viewer__bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.photo-viewer__bar span { flex: 1 1 12rem; }
+.photo-viewer__bar button {
+  min-height: 44px; white-space: nowrap; padding: .35rem 1rem; border-radius: 100px;
+  border: 1px solid var(--line-strong); background: var(--bg); color: var(--accent); font: inherit; cursor: pointer;
+}
+.photo-viewer__stage { display: flex; min-width: 0; overflow: auto; }
+.photo-viewer img { flex: none; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.photo-viewer.is-actual-size img { max-width: none; max-height: none; }
+.photo-viewer button:focus-visible { outline: 2px solid var(--accent); }
 .project-dialog__media figcaption { font-size: .82rem; margin-top: .45rem; }
 @media (min-width: 780px) {
   .project-dialog__content { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* Photos stay in view while a longer write-up scrolls past. */
+  .project-dialog__media { position: sticky; top: 5.5rem; }
 }
 @media (max-width: 779px) {
   .project-dialog__media {
@@ -1829,6 +1855,24 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   }
   .project-dialog__media figure { scroll-snap-align: start; }
 }
+/* From the gallery reference: a large faded number above the title, and a
+   row of three key facts under the description. */
+.project-dialog__number {
+  display: block; margin-bottom: .35em;
+  font: 600 clamp(3rem, 8vw, 5.5rem)/1 var(--font-display); font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--text) 16%, transparent);
+}
+.project-dialog__stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+  margin: 0 0 1.4rem; padding: 1rem 0; border-block: 1px solid var(--line-strong);
+}
+.project-dialog__stats div { display: flex; flex-direction: column-reverse; gap: .3rem; min-width: 0; }
+.project-dialog__stats dd { margin: 0; font: 600 clamp(1.35rem, 2.6vw, 1.9rem)/1.05 var(--font-display); }
+.project-dialog__stats dt { font-size: .74rem; line-height: 1.3; color: var(--text-secondary); }
+.project-dialog__photo.is-sprite { display: grid; place-items: center; padding: 8% 0; background: #280a10; border-radius: 12px; }
+.project-dialog__photo.is-sprite img { width: 55%; box-shadow: none; border-radius: 0; image-rendering: pixelated; }
+.photo-viewer.is-sprite { background: #280a10; }
+.photo-viewer.is-sprite img { height: 100%; width: auto; max-width: 100%; object-fit: contain; image-rendering: pixelated; }
 .project-dialog__copy h3 { font: 500 clamp(2rem, 5vw, 3.5rem)/1.05 var(--font-display); margin: 0 0 .85rem; }
 .project-dialog__copy > p { margin: 0 0 1rem; }
 .project-dialog__links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: 1.4rem; }
@@ -1839,6 +1883,10 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 .project-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 html.has-custom-cursor .project-dialog, html.has-custom-cursor .project-dialog * { cursor: auto; }
 html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer; }
+.project-dialog button.project-dialog__photo,
+html.has-custom-cursor .project-dialog .project-dialog__photo * { cursor: zoom-in; }
+html.has-custom-cursor .photo-viewer { cursor: auto; }
+html.has-custom-cursor .photo-viewer button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .project { transform: none; transition: none; } }
 
 /* Keep the contribution in the same text column as the description. */
