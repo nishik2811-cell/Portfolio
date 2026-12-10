@@ -44,12 +44,11 @@ function renderStack() {
     .join("");
 }
 
-// "My part" / "Where I steered the AI" under a project's description.
 function notes(p) {
   if (!p.myPart && !p.aiDirection) return "";
   return `<dl class="project__notes">
-    ${p.myPart ? `<div><dt>My part</dt><dd>${p.myPart}</dd></div>` : ""}
-    ${p.aiDirection ? `<div><dt>Where I steered the AI</dt><dd>${p.aiDirection}</dd></div>` : ""}
+    <dt>My contribution</dt>
+    <dd>${[p.myPart, p.aiDirection].filter(Boolean).map(text => `<p>${text}</p>`).join("")}</dd>
   </dl>`;
 }
 

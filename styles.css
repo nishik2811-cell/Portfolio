@@ -1839,13 +1839,12 @@ button.btn--ghost {
   text-shadow: 0 2px 14px rgba(5, 7, 13, 0.8);
 }
 
-/* "My part" / "Where I steered the AI": same text column as the
-   description, a thin rule on the left so it reads as an aside. */
+/* Keep the contribution in the same text column as the description. */
 .project__notes {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 0.9rem;
+  gap: 0;
   max-width: 52ch;
   margin: 0 0 1.25rem;
   padding-left: 1rem;
@@ -1865,6 +1864,14 @@ button.btn--ghost {
   margin: 0;
   color: var(--text-secondary);
   font-size: 0.95rem;
+}
+
+.project__notes dd p {
+  margin: 0;
+}
+
+.project__notes dd p + p {
+  margin-top: 0.65rem;
 }
 
 .project__tech {
