@@ -42,6 +42,8 @@ Refer to Nishita by name or as "they". All project code is public on GitHub, and
   - Where Nishita steered the AI: reported a controls bug near enemies from playtesting, asked for a slime-stomp mechanic, used screenshots to fix an unreachable platform and to set the level's scope, and played through every fix.
 - [ARGUS](https://github.com/nishik2811-cell/ARGUS): C++ OOP crime-record analysis with risk scores and trends over 500 records from 20 Indian cities. Team of 4.
 - [FunDora](https://github.com/nishik2811-cell/FunDora) (in progress): AI-assisted diabetic retinopathy screening; quality gate, 15-model EfficientNet-B0 ensemble (referable DR AUC 0.91, 0.94 on an external camera), Grad-CAM, LangGraph clinician-review pipeline; PyTorch, FastAPI, React. Research prototype, not a medical device.
+  - Nishita's part: led the end-to-end build and ran a two-agent AI workflow (Claude Code and Codex from a shared coordination doc), setting scope, reviewing output and making the final model, data and product decisions; set the data rules and prepared the public release with model weights and CI.
+  - Where Nishita steered the AI: made the agents cross-review each other's methods, which found a threshold choice that leaked test information; approved a nested, leak-free estimate (threshold 0.53: 88.8% sensitivity, 67.3% specificity) and kept the external test set for final testing only, so the 0.94 AUC is truly held out.
 - [This portfolio](https://github.com/nishik2811-cell/Portfolio): static site with a serverless LLM chatbot (LangChain, NVIDIA NIM) that answers from the profile and explores the GitHub repos with tool calls; tested in GitHub Actions CI.
 
 ## Experience & activities

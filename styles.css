@@ -1896,6 +1896,37 @@ button.btn--ghost {
   gap: 1.25rem;
 }
 
+/* A card with "My part" notes is too long for a third of the row: on wide
+   screens it takes the whole row, description left and notes right. The
+   last row track is 1fr so the tall notes column doesn't spread the left
+   column's rows apart. */
+@media (min-width: 900px) {
+  /* The remaining cards share the next row in halves, no empty third slot. */
+  .current__list:has(.project__notes) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .current__item:has(.project__notes) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(6, auto) 1fr;
+    column-gap: 2.5rem;
+    align-content: start;
+  }
+
+  .current__item:has(.project__notes) > * {
+    grid-column: 1;
+  }
+
+  .current__item:has(.project__notes) > .project__notes {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: start;
+    margin: 0;
+  }
+}
+
 .current__item {
   position: relative;
   display: flex;

@@ -44,6 +44,15 @@ function renderStack() {
     .join("");
 }
 
+// "My part" / "Where I steered the AI" under a project's description.
+function notes(p) {
+  if (!p.myPart && !p.aiDirection) return "";
+  return `<dl class="project__notes">
+    ${p.myPart ? `<div><dt>My part</dt><dd>${p.myPart}</dd></div>` : ""}
+    ${p.aiDirection ? `<div><dt>Where I steered the AI</dt><dd>${p.aiDirection}</dd></div>` : ""}
+  </dl>`;
+}
+
 function renderProjects() {
   const root = document.getElementById("projectsList");
   root.innerHTML = PORTFOLIO_DATA.projects
@@ -65,14 +74,7 @@ function renderProjects() {
         </div>
         <h3 class="project__name">${p.name}</h3>
         <p class="project__desc">${p.description}</p>
-        ${
-          p.myPart || p.aiDirection
-            ? `<dl class="project__notes">
-                ${p.myPart ? `<div><dt>My part</dt><dd>${p.myPart}</dd></div>` : ""}
-                ${p.aiDirection ? `<div><dt>Where I steered the AI</dt><dd>${p.aiDirection}</dd></div>` : ""}
-              </dl>`
-            : ""
-        }
+        ${notes(p)}
         ${
           p.tech.length
             ? `<ul class="project__tech">${p.tech.map((t) => `<li>${t}</li>`).join("")}</ul>`
@@ -102,6 +104,7 @@ function renderCurrent() {
         <h3 class="current__title">${c.title}</h3>
         <span class="current__category">${c.category}</span>
         <p class="current__desc">${c.description}</p>
+        ${notes(c)}
         ${
           c.tech && c.tech.length
             ? `<ul class="project__tech">${c.tech.map((t) => `<li>${t}</li>`).join("")}</ul>`

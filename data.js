@@ -256,6 +256,10 @@ const PORTFOLIO_DATA = {
         "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi; CI checks the backend, API, inference contract and frontend. Research prototype, not a medical device.",
       status: "Building",
       tech: ["PyTorch", "timm", "OpenCV", "FastAPI", "SQLAlchemy", "LangGraph", "React", "TypeScript", "Docker"],
+      myPart:
+        "I led the end-to-end build: photo quality check, DR grading, Grad-CAM heatmaps, clinician review and PDF reports, on React, FastAPI, LangGraph and PyTorch. I ran a two-agent AI workflow (Claude Code and Codex working from a shared coordination doc), set the scope, reviewed the output and made the final calls on model, data and product. I set the data rules (external datasets only for training, the external test set kept unseen, no patient or licensed images published) and prepared the public release with model weights and CI.",
+      aiDirection:
+        "When asking the agents to improve accuracy, I made them cross-review each other's methods instead of trusting either one. That review found the original threshold choice leaked test information, so I approved a nested, leak-free estimate and moved the deployed threshold to 0.53 (88.8% sensitivity, 67.3% specificity). I also kept the external test set for final testing only, so the 0.94 AUC is a true held-out result.",
       github: "https://github.com/nishik2811-cell/FunDora",
       image: "assets/fundora-screenshot.jpg",
     },
