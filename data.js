@@ -144,17 +144,17 @@ const PORTFOLIO_DATA = {
 
   projects: [
     {
-      name: "SkillSwap",
+      name: "FunDora",
       description:
-        "A live peer-to-peer skill exchange platform: list what you teach and what you want to learn, and SkillSwap ranks people by an explainable compatibility score (skill fit, level, budget, time-zone overlap, language). Full-stack rebuild of my earlier prototype, with a versioned Express REST API on PostgreSQL, real-time chat and presence over Socket.IO, LiveKit video rooms, Razorpay payments with transactional bookings and refunds, email/Google sign-in, an admin panel, a Dockerized backend, and 62 server tests against a real database, run with linting, migrations and the web build in GitHub Actions CI.",
-      tech: ["React", "Node.js", "Express", "REST API", "PostgreSQL (Neon)", "Socket.IO", "Docker", "Render", "LiveKit", "Razorpay"],
+        "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi; CI checks the backend, API, inference contract and frontend. Research prototype, not a medical device.",
+      status: "Building",
+      tech: ["PyTorch", "timm", "OpenCV", "FastAPI", "SQLAlchemy", "LangGraph", "React", "TypeScript", "Docker"],
       myPart:
-        "I rebuilt my skill-exchange prototype as a solo full-stack project. I moved the backend from MySQL to PostgreSQL, built matching, messaging and video sessions, and connected bookings to Razorpay and mentor payouts. I deployed the app and set up CI to run the server tests against a real database.",
+        "I led FunDora from the retinal photo upload through clinician review and the final PDF report. I coordinated Claude Code and Codex through a shared project log, set the scope for the model and the app, and had the agents review each other’s work. I reserved two external datasets for testing and kept patient images out of the public release.",
       aiDirection:
-        "I wrote the rules the AI had to implement. Mentors keep their listed price. Learners see the fee and GST before checkout. I set a 45-minute cancellation cutoff, protected mentor earnings on late cancellations, and added automatic refunds when a mentor misses a session. The payment tests check what happens to both people’s money.",
-      github: "https://github.com/nishik2811-cell/SkillSwap",
-      demo: "https://skillswap-eight-chi.vercel.app",
-      image: "assets/skillswap-landing.jpg",
+        "One review changed how we measured the referral cutoff. The original estimate reused patient data to choose and score it. I approved an evaluation that kept those groups separate and signed off on 0.53 for the prototype. I also prepared the public release with the model weights and automated checks so others could run it.",
+      github: "https://github.com/nishik2811-cell/FunDora",
+      image: "assets/fundora-screenshot.jpg",
     },
     {
       name: "AQI Prediction",
@@ -170,6 +170,33 @@ const PORTFOLIO_DATA = {
       image: "assets/aqi-forecast.png",
     },
     {
+      name: "SkillSwap",
+      description:
+        "A live peer-to-peer skill exchange platform: list what you teach and what you want to learn, and SkillSwap ranks people by an explainable compatibility score (skill fit, level, budget, time-zone overlap, language). Full-stack rebuild of my earlier prototype, with a versioned Express REST API on PostgreSQL, real-time chat and presence over Socket.IO, LiveKit video rooms, Razorpay payments with transactional bookings and refunds, email/Google sign-in, an admin panel, a Dockerized backend, and 62 server tests against a real database, run with linting, migrations and the web build in GitHub Actions CI.",
+      tech: ["React", "Node.js", "Express", "REST API", "PostgreSQL (Neon)", "Socket.IO", "Docker", "Render", "LiveKit", "Razorpay"],
+      myPart:
+        "I rebuilt my skill-exchange prototype as a solo full-stack project. I moved the backend from MySQL to PostgreSQL, built matching, messaging and video sessions, and connected bookings to Razorpay and mentor payouts. I deployed the app and set up CI to run the server tests against a real database.",
+      aiDirection:
+        "I wrote the rules the AI had to implement. Mentors keep their listed price. Learners see the fee and GST before checkout. I set a 45-minute cancellation cutoff, protected mentor earnings on late cancellations, and added automatic refunds when a mentor misses a session. The payment tests check what happens to both people’s money.",
+      github: "https://github.com/nishik2811-cell/SkillSwap",
+      demo: "https://skillswap-eight-chi.vercel.app",
+      image: "assets/skillswap-landing.jpg",
+    },
+    {
+      name: "Rooftop",
+      description:
+        "AirDrop for every device (Mac to Android, iPhone to Windows), co-built with a team of three. A computer or the Android app hosts a session in pure Java; phones and laptops join from the browser by scanning a QR code and send files, text and chat end-to-end encrypted (AES-256-GCM with ECDH P-256 key exchange) over local Wi-Fi. Rooftop Direct lets the host start its own Wi-Fi hotspot, so no router or internet is needed. SPAKE2 PIN pairing between computers and PIN rate-limiting; GitHub Actions CI runs a Java self-test, Playwright browser tests and an Android build check.",
+      tech: ["Java", "Networking", "Cryptography", "JavaScript", "Android", "Playwright", "GitHub Actions"],
+      myPart:
+        "I built the Java host, Android app and encrypted transfers, and integrated Keshav’s and Aryan’s interfaces. I gave the AI a group-sharing scenario. With five people connected, I wanted to pick two or three, send several files in parallel, and have each recipient see “FOR YOU” on their rooftop. I tested this with multiple devices and reported when a file appeared on the right phone but would not download.",
+      aiDirection:
+        "I also specified how transfers should handle interruptions. I wanted the inbox history to survive a reload, uploads to resume, and phones to stay responsive during large batches. When files saved twice on my laptop, I asked for a test that reproduced it. For Rooftop Direct, I set the rules for creating a hotspot, leaving an existing hotspot alone and restoring the previous network settings.",
+      github: "https://github.com/nishik2811-cell/ROOFTOP",
+      androidApk: "https://github.com/nishik2811-cell/ROOFTOP/releases/latest/download/Rooftop.apk",
+      demo: null,
+      image: "assets/rooftop-screenshot.jpg",
+    },
+    {
       name: "Contagion",
       description:
         "An interactive epidemic simulator built as a team project for Discrete Mathematical Structures. A stochastic SIR model runs on random, small-world and scale-free contact graphs, and vaccination, distancing, isolation and BFS-based contact tracing are tested as graph operations on the same network, with repeated runs, experiment summaries and CSV/PNG export. The engine's Vitest suite, type check and build run in GitHub Actions CI on Node 22, 24 and 26.",
@@ -183,28 +210,14 @@ const PORTFOLIO_DATA = {
       image: "assets/contagion-screenshot.webp",
     },
     {
-      name: "Rooftop",
-      description:
-        "AirDrop for every device (Mac to Android, iPhone to Windows), co-built with a team of three. A computer or the Android app hosts a session in pure Java; phones and laptops join from the browser by scanning a QR code and send files, text and chat end-to-end encrypted (AES-256-GCM with ECDH P-256 key exchange) over local Wi-Fi. Rooftop Direct lets the host start its own Wi-Fi hotspot, so no router or internet is needed. SPAKE2 PIN pairing between computers and PIN rate-limiting; GitHub Actions CI runs a Java self-test, Playwright browser tests and an Android build check.",
-      tech: ["Java", "Networking", "Cryptography", "JavaScript", "Android", "Playwright", "GitHub Actions"],
-      myPart:
-        "I built the Java host, Android app, encrypted file transfers and chat, and added resumable transfers. I brought Keshav’s and Aryan’s interface work into the same release. For Rooftop Direct, I wrote the requirements for sharing files when there’s no router, including what each operating system could do and which network settings Rooftop had to restore.",
-      aiDirection:
-        "I tested transfers on my laptop and found files saving twice. I asked the AI to reproduce that in a test before changing the code. I also caught a pairing issue when repeated wrong PINs could lock out someone scanning the host’s QR code. The Java self-test now checks that a valid scan still works during the lockout.",
-      github: "https://github.com/nishik2811-cell/ROOFTOP",
-      androidApk: "https://github.com/nishik2811-cell/ROOFTOP/releases/latest/download/Rooftop.apk",
-      demo: null,
-      image: "assets/rooftop-screenshot.jpg",
-    },
-    {
       name: "The Crimson Sleep",
       description:
         "A 2D pixel-art horror escape game in C++17 and SFML 3, made by a team of four. Every mechanic runs on a hand-written, unit-tested data structure (no STL): the house is a graph explored with BFS/DFS, enemies use an eight-state machine with A* pathfinding, and a live in-game console draws the stacks, queues, heaps and trees as they change. Save/load, a boss fight and four endings. GitHub Actions builds ready-to-play downloads for Windows, macOS and Linux and runs the unit tests on all three.",
       tech: ["C++17", "SFML 3", "Data Structures", "A* / BFS / DFS", "CMake", "GitHub Actions"],
       myPart:
-        "I built most of our C++ horror game around data structures I implemented myself. The house is a graph, the spiders use an eight-state behaviour model and A* pathfinding, and the live console shows the route through the rooms and the next queued scares. I also built the boss fight, save system and release builds for Windows, macOS and Linux. Aryan contributed the Windows launcher.",
+        "I built most of the game around data structures I implemented in C++. The house is a graph, spiders use A* to hunt the player, and the combat system includes a two-phase boss fight. I asked the AI to reveal the story as the player explored, using sound and jump scares. Alfred gives you a lantern early on. Later, you hear him scream and meet him again in the library. I made the skull image for that encounter.",
       aiDirection:
-        "I wanted someone playing the game to see how those structures changed. When the AI put the console inside the play area, it squeezed the room. I had it preserve the camera view. In windowed mode, pressing Tab now widens the window and shows the console beside the game.",
+        "I also directed how players could inspect the code’s behaviour during play. When the first console squeezed the room, I asked for it to open beside the game so you could watch the room graph, the stack of rooms visited and the queue of upcoming scares. I specified CI that builds the game and runs the data-structure tests on Windows, macOS and Linux. Aryan contributed the Windows launcher.",
       github: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP",
       demo: null,
       download: { label: "Download the game", url: "https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP/releases/latest" },
@@ -215,9 +228,9 @@ const PORTFOLIO_DATA = {
       description:
         "A beginner Git and GitHub course on a tiny pixel \"Mini laptop\" in the browser: nine modules with quizzes, a Practice Lab whose Git engine shows the working folder, staging area, commits and GitHub change as you type, five guided stories, a Git Bash terminal that can push to your real GitHub account with a token, a VS Code look-alike with merge-conflict buttons, and a cheat sheet of 105 commands. Used to teach the AIML Hub's online workshop; it works offline as a single HTML file, and CI runs automated tests on the Git simulator.",
       myPart:
-        "I built and taught a Git workshop for first-year students. I wrote the browser-based Git simulator, nine lessons and a practice terminal, and made a demo repository for the hands-on exercise. Learners could practise a merge conflict in the simulator and then push to their own GitHub repository. I integrated a teammate’s lesson visuals and tested the instructions step by step.",
+        "I built and taught a nine-module Git workshop for first-year students. I wanted students to work through a change the way they would on their own computer. I asked for a VS Code-style editor where they could create and edit a file, a terminal that could push it to their GitHub repository, and a merge editor where they could see both versions of a conflict and choose what to keep.",
       aiDirection:
-        "I asked the AI to run the same branching, merging and undo exercises in the simulator and in real Git. I wanted students to be able to trust the output down to the commit ID. The comparison caught a branch-switch message that printed in the wrong order, and I added the checks to CI.",
+        "I built the Git simulator and practice lab, integrated Aryan’s step-by-step lesson visuals, and made the workshop-demo repository for the hands-on task. I tried the instructions myself and split up the steps where a beginner could lose their place. I also asked for the same exercises to run against real Git in CI. Comparing the output line by line caught a branch-switch message that appeared in the wrong order.",
       tech: ["JavaScript", "HTML", "CSS", "Python", "Git", "GitHub API", "GitHub Actions"],
       github: "https://github.com/nishik2811-cell/Git-GitHub-Workshop",
       demo: "https://gitgithubworkshop-ten.vercel.app/",
@@ -252,21 +265,6 @@ const PORTFOLIO_DATA = {
   currentlyWorking: [
     {
       number: "01",
-      title: "FunDora",
-      category: "AI for Healthcare × Computer Vision",
-      description:
-        "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi; CI checks the backend, API, inference contract and frontend. Research prototype, not a medical device.",
-      status: "Building",
-      tech: ["PyTorch", "timm", "OpenCV", "FastAPI", "SQLAlchemy", "LangGraph", "React", "TypeScript", "Docker"],
-      myPart:
-        "I led FunDora from the retinal photo upload through clinician review and the final PDF report. I coordinated Claude Code and Codex through a shared project log, set the scope for the model and the app, and had the agents review each other’s work. I reserved two external datasets for testing and kept patient images out of the public release.",
-      aiDirection:
-        "One review changed how we measured the referral cutoff. The original estimate reused patient data to choose and score it. I approved an evaluation that kept those groups separate and signed off on 0.53 for the prototype. I also prepared the public release with the model weights and automated checks so others could run it.",
-      github: "https://github.com/nishik2811-cell/FunDora",
-      image: "assets/fundora-screenshot.jpg",
-    },
-    {
-      number: "02",
       title: "Book Chapter: Reinforcement Learning for Traffic Control and Decision-Making",
       category: "Research × Academic Writing",
       description:
@@ -277,7 +275,7 @@ const PORTFOLIO_DATA = {
       image: null,
     },
     {
-      number: "03",
+      number: "02",
       title: "DSA / C++",
       category: "Algorithms × Problem Solving",
       description:
@@ -326,7 +324,6 @@ const PORTFOLIO_DATA = {
   ],
 
   contact: {
-    phone: "+91 93553 03520",
     email: "nishik2811@gmail.com",
     github: "https://github.com/nishik2811-cell",
     linkedin: "https://linkedin.com/in/nishita-kumari-841227240",

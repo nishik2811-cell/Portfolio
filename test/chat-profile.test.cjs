@@ -20,7 +20,9 @@ test("the chat receives the public profile and the age rolls over at midnight in
   const res = { status(code) { assert.equal(code, 200); return this; }, json() {} };
 
   await handle(req, res);
-  for (const fact of [profile.contact.phone, "2007-11-28", "purple", "harmonium"]) {
+  assert.equal(Object.hasOwn(profile.contact, "phone"), false);
+  assert.doesNotMatch(system, /\+91[\s-]*\d[\d\s-]{8,}\d/);
+  for (const fact of [profile.contact.email, "2007-11-28", "purple", "harmonium"]) {
     assert.ok(system.includes(fact));
   }
   assert.match(system, /Current age of Nishita: 18 years/);
