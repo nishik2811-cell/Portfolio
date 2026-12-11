@@ -181,8 +181,14 @@
         ctx.lineWidth = 2.5;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(ex - 6, ey);
-        ctx.lineTo(ex + 6, ey);
+        if (s.happy) {
+          // content, upturned "^" eyes while being petted
+          ctx.moveTo(ex - 6, ey + 2);
+          ctx.quadraticCurveTo(ex, ey - 5, ex + 6, ey + 2);
+        } else {
+          ctx.moveTo(ex - 6, ey);
+          ctx.lineTo(ex + 6, ey);
+        }
         ctx.stroke();
       } else {
         ctx.fillStyle = EYE;
@@ -455,6 +461,9 @@
     let walkStepTimer = null;
     let cursorCooldownUntil = 0;
     let lastCursorCheck = 0;
+    let hovered = false; // pointer is over the cat
+    let petTimer = null;
+    let lastHeartAt = 0;
 
     const CROUCH_MS = 220;
     const WALK_NOTICE_RANGE = 240; // cursor this close to the cat → may walk toward it
@@ -507,11 +516,13 @@
         lookY,
         front: pose === "idle" || pose === "sit" || pose === "sleep" || pose === "groom" || pose === "pet",
         blink: blink || pose === "sleep" || pose === "pet",
+        happy: pose === "pet",
         sleeping: pose === "sleep",
         grooming: pose === "groom",
         squashX: pose === "crouch" ? 1.1 : 1,
         squashY: pose === "crouch" ? 0.84 : 1,
-        tilt: 0,
+        // A slight head-and-shoulders lean toward wherever it's looking.
+        tilt: pose === "idle" || pose === "sit" ? lookX * 1.2 : 0,
         // A small vertical bob synced to the walk cycle (paws "contacting"
         // the ground twice per stride) on top of the sleep-only lift and a
         // slightly bigger, slower one while being pet (a content little
@@ -534,13 +545,15 @@
             : pose === "crouch"
             ? -6
             : pose === "sit"
-            ? 8
+            ? 8 + (hovered ? Math.sin(t * 4) * 9 : 0)
             : pose === "sleep"
             ? 20
             : pose === "stretch"
             ? -55
             : pose === "pet"
             ? 10 + Math.sin(t * 5) * 12
+            : hovered && pose === "idle"
+            ? Math.sin(t * 4) * 9
             : 0,
         tailCurl: pose === "sit" || pose === "sleep" || pose === "pet" ? 14 : 0,
         legBackY: pose === "jump" ? -18 : pose === "crouch" ? 6 : pose === "stretch" ? -20 : 0,
@@ -591,6 +604,7 @@
       });
       current.front = target.front;
       current.blink = target.blink;
+      current.happy = target.happy;
       current.sleeping = target.sleeping;
       current.grooming = target.grooming;
       current.earFlat = target.earFlat;
@@ -635,6 +649,22 @@
         worldEl.appendChild(d);
         setTimeout(() => d.remove(), 500);
       }
+    }
+
+    function spawnHeart() {
+      if (prefersReducedMotion) return;
+      const now = performance.now();
+      if (now - lastHeartAt < 320) return;
+      lastHeartAt = now;
+      const h = document.createElement("span");
+      h.className = "cat-heart";
+      h.textContent = "\u2665";
+      const x = (parseFloat(canvas.style.left) || 0) + canvas.offsetWidth * (0.35 + Math.random() * 0.3);
+      h.style.left = `${x}px`;
+      h.style.top = `${(parseFloat(canvas.style.top) || 0) + canvas.offsetHeight * 0.1}px`;
+      h.style.setProperty("--dx", `${(Math.random() - 0.5) * 24}px`);
+      worldEl.appendChild(h);
+      setTimeout(() => h.remove(), 1100);
     }
 
     function scheduleBlink() {
@@ -916,7 +946,8 @@
     // never fully static, but doesn't wander off on its own between
     // scrolls either. ----
     function localActivity() {
-      if (busy() || document.hidden) {
+      // Stays put (no wandering off or jumping away) while the cursor rests on it.
+      if (busy() || document.hidden || hovered) {
         scheduleLocal();
         return;
       }
@@ -1021,75 +1052,145 @@
     // curls and gives a happy little wag) rather than the old startled
     // bounce-on-any-approach. Only a real click triggers it now; getting
     // near no longer does anything by itself beyond the look below.
+    // Stroking (moving the cursor back and forth over it) pets it too, and
+    // petting again while it's already content just keeps it going.
     let lastPetAt = 0;
     function pet() {
-      if (prefersReducedMotion || busy()) return;
+      if (prefersReducedMotion || (busy() && pose !== "pet")) return;
       const now = Date.now();
-      if (now - lastPetAt < 500) return; // ignore a rapid double-click as one pet, not two
+      const first = pose !== "pet";
+      if (first && now - lastPetAt < 500) return; // a rapid double-click is one pet, not two
       lastPetAt = now;
+      if (first) {
+        canvas.classList.remove("is-poked");
+        void canvas.offsetWidth;
+        canvas.classList.add("is-poked");
+        setTimeout(() => canvas.classList.remove("is-poked"), 320);
+      }
       pose = "pet";
-      canvas.classList.remove("is-poked");
-      void canvas.offsetWidth;
-      canvas.classList.add("is-poked");
-      setTimeout(() => canvas.classList.remove("is-poked"), 320);
+      spawnHeart();
       render();
-      setTimeout(() => {
+      clearTimeout(petTimer);
+      petTimer = setTimeout(() => {
         pose = "idle";
         render();
         scheduleLocal();
-      }, 900);
+      }, 1100);
     }
-    canvas.addEventListener("pointerdown", pet);
+    // The cat's layer sits behind the page (z-index -1), so full-width
+    // sections above it receive the pointer, not the canvas. Hit-test by
+    // position instead: inside the cat's box, and not on a link, button or
+    // form field that happens to overlap it.
+    const INTERACTIVE = "a, button, input, textarea, select, label, [role='button'], .project, .chat";
+    function isOverCat(e) {
+      if (!canvas.isConnected || canvas.style.opacity !== "1") return false;
+      const r = canvas.getBoundingClientRect();
+      const inBox = e.clientX >= r.left + r.width * 0.15 && e.clientX <= r.right - r.width * 0.15 &&
+        e.clientY >= r.top + r.height * 0.1 && e.clientY <= r.bottom - r.height * 0.05;
+      return inBox && !(e.target instanceof Element && e.target.closest(INTERACTIVE));
+    }
+    window.addEventListener("pointerdown", (e) => { if (isOverCat(e)) pet(); }, { passive: true });
 
-    // ---- cursor awareness, deliberately just two behaviors: ----
-    // 1. LOOK, the eyes/head track the cursor continuously, always on.
-    // 2. WALK toward it, an occasional, cooldown-gated decision, only
-    //    when idle/sitting, never a continuous chase.
-    // (No more "jump toward the cursor" and no more a hover-proximity
-    // bounce, both made the cat feel like it was reacting randomly to
-    // just being near the mouse.)
+    // ---- cursor awareness (mouse/trackpad only) ----
+    // LOOK: the eyes follow the cursor, more strongly the farther away it is
+    //   (so it doesn't go cross-eyed when you're right on top of it), with a
+    //   slight lean; they drift back to centre when the cursor stops or leaves.
+    // HOVER: the tail swishes, and the site cursor shows "Pet".
+    // STROKE: moving back and forth over the cat pets it.
+    // WAKE: moving around near a sleeping cat wakes it up.
+    // VISIT: now and then, if the cursor lingers near its ledge, it walks
+    //   over and stops beside it, never a continuous chase.
     if (canLook && !prefersReducedMotion) {
+      let gazeReset = null;
+      let stroke = 0;
+      let strokeAt = 0;
+      let nearSleep = 0;
+
+      function lookAtCentre() {
+        lookX = 0;
+        lookY = 0;
+        render();
+      }
+
+      function setHovered(on) {
+        if (on === hovered) return;
+        hovered = on;
+        if (!on) stroke = 0;
+        // Lets the site cursor (script.js) switch to its "Pet" cue.
+        document.documentElement.classList.toggle("is-over-cat", on);
+        window.dispatchEvent(new Event("cathover"));
+      }
+      document.addEventListener("mouseleave", () => { setHovered(false); lookAtCentre(); });
+
       window.addEventListener(
         "pointermove",
         (e) => {
           if (!platformEl) return;
+          const r = canvas.getBoundingClientRect();
+          const dx = e.clientX - (r.left + r.width / 2);
+          const dy = e.clientY - (r.top + r.height / 2);
+          const dist = Math.hypot(dx, dy) || 1;
+
+          setHovered(isOverCat(e));
+          if (hovered) {
+            const t = performance.now();
+            if (t - strokeAt > 600) stroke = 0;
+            strokeAt = t;
+            stroke += Math.abs(e.movementX) + Math.abs(e.movementY);
+            if (stroke > 160) {
+              stroke = 0;
+              pet();
+            }
+          }
 
           if (!busy()) {
-            const r = canvas.getBoundingClientRect();
-            const dx = e.clientX - (r.left + r.width / 2);
-            const dy = e.clientY - (r.top + r.height / 2);
-            const d = Math.hypot(dx, dy) || 1;
-            lookX = clamp((dx / d) * 5, -4, 4);
-            lookY = clamp((dy / d) * 3, -2.5, 2.5);
+            const reach = 1 - Math.exp(-dist / 140);
+            lookX = clamp((dx / dist) * 5 * reach, -4, 4);
+            lookY = clamp((dy / dist) * 3 * reach, -2.5, 2.5);
             render();
+            clearTimeout(gazeReset);
+            gazeReset = setTimeout(lookAtCentre, 6000);
+          }
+
+          // A sleeping cat wakes if you keep moving around close to it.
+          if (pose === "sleep") {
+            nearSleep = dist < 150 ? nearSleep + Math.abs(e.movementX) + Math.abs(e.movementY) : 0;
+            if (nearSleep > 260) {
+              nearSleep = 0;
+              pose = "sit";
+              blink = true;
+              render();
+              setTimeout(() => { blink = false; render(); }, 160);
+              scheduleLocal();
+            }
+            return;
           }
 
           const now = performance.now();
           if (now - lastCursorCheck < 280) return;
           lastCursorCheck = now;
-          if (busy() || now < cursorCooldownUntil) return;
+          if (busy() || hovered || now < cursorCooldownUntil) return;
           if (pose !== "idle" && pose !== "sit") return;
+          // Only for a cursor roughly level with its ledge, close but not on it.
+          if (Math.abs(dy) > 140 || Math.abs(dx) > WALK_NOTICE_RANGE || Math.abs(dx) < r.width * 0.7) return;
+          if (Math.random() > 0.35) return;
 
-          const r = canvas.getBoundingClientRect();
-          const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-
-          if (dist < WALK_NOTICE_RANGE && Math.random() < 0.5) {
-            const worldRect = worldEl.getBoundingClientRect();
-            const cur = platformEl;
-            const catW = canvas.offsetWidth;
-            const margin = 10;
-            const targetLeft = clamp(
-              e.clientX - worldRect.left - catW / 2,
-              cur.offsetLeft + margin,
-              cur.offsetLeft + cur.offsetWidth - catW - margin
-            );
-            cursorCooldownUntil = now + 3500 + Math.random() * 3000;
-            walkTo(targetLeft, clamp(Math.abs(targetLeft - (parseFloat(canvas.style.left) || 0)) / 0.4, 260, 800), () => {
-              pose = "idle";
-              render();
-              scheduleLocal();
-            });
-          }
+          const worldRect = worldEl.getBoundingClientRect();
+          const catW = canvas.offsetWidth;
+          const margin = 10;
+          // Stop beside the cursor, on the side it came from.
+          const side = dx > 0 ? -1 : 1;
+          const targetLeft = clamp(
+            e.clientX - worldRect.left - catW / 2 + side * catW * 0.6,
+            platformEl.offsetLeft + margin,
+            platformEl.offsetLeft + platformEl.offsetWidth - catW - margin
+          );
+          cursorCooldownUntil = now + 4000 + Math.random() * 3000;
+          walkTo(targetLeft, clamp(Math.abs(targetLeft - (parseFloat(canvas.style.left) || 0)) / 0.4, 260, 800), () => {
+            pose = "sit";
+            render();
+            scheduleLocal();
+          });
         },
         { passive: true }
       );

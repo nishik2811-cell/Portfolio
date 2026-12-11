@@ -696,16 +696,24 @@ if (window.matchMedia("(pointer: fine)").matches) {
   // changes what's underneath without firing any mouse event at all and
   // previously left the "View" bubble stuck on from whatever was last
   // actually hovered.
+  const auraLabel = aura.querySelector(".cursor-aura__label");
   function syncHoverState(target) {
+    if (!(target instanceof Element)) target = null;
     const isProject = !!(target && target.closest(".project"));
+    // cat.js marks this: the cat sits behind the page, so the element under
+    // the cursor is never the cat itself.
+    const isCat = !isProject && document.documentElement.classList.contains("is-over-cat");
     const isInteractive =
-      isProject || !!(target && target.closest("a, button, .stack__item, .about__tag"));
+      isProject || isCat || !!(target && target.closest("a, button, .stack__item, .about__tag"));
+    auraLabel.textContent = isCat ? "Pet" : "View";
+    aura.classList.toggle("is-cat", isCat);
     aura.classList.toggle("is-project", isProject);
     aura.classList.toggle("is-hovering", isInteractive);
     core.classList.toggle("is-hovering", isInteractive);
   }
 
   document.addEventListener("mouseover", (e) => syncHoverState(e.target));
+  window.addEventListener("cathover", () => syncHoverState(document.elementFromPoint(targetX, targetY)));
   window.addEventListener(
     "scroll",
     () => syncHoverState(document.elementFromPoint(targetX, targetY)),
