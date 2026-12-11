@@ -57,32 +57,22 @@
   const NOSE = "#c9a0c2"; // muted lavender-rose
   const COLLAR = "#b8a6f2"; // lavender
 
-  // Front-facing, symmetric sitting cat, matches the reference posture:
-  // upright triangular ears, round centered eyes, whiskers both sides,
-  // front paws together, tail curling around from one side to the front.
-  // Used for idle/sit/sleep, where there's no direction of travel to face.
-  // A cat's vertical slit pupil, drawn over the iris. s.pupil is its
-  // half-width: narrow when relaxed, round and wide when hunting or excited.
-  function drawPupil(ctx, ex, ey, s, irisH) {
-    ctx.fillStyle = "#1f2a3d";
-    ctx.beginPath();
-    ctx.ellipse(ex + s.lookX * 0.2, ey + s.lookY * 0.2, s.pupil, irisH - 1.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
   // The tail as a chain of short segments from the base (at the current
   // origin). Each segment turns a little (turnDeg over the whole tail) plus
   // a wave that travels from base to tip and grows toward the tip, so it
-  // moves like a real tail rather than swinging as one stiff piece. It
+  // ripples like a real tail rather than swinging as one stiff piece. It
   // tapers, with the lavender tip on the last quarter.
-  function drawTail(ctx, startDeg, turnDeg, n, segLen, wave, time, width = 15) {
+  // tipCurl (degrees) bends only the last third, so the tip can lift and
+  // hook over on its own while the rest of the tail lies still.
+  function drawTail(ctx, startDeg, turnDeg, n, segLen, wave, time, width = 15, speed = 2.1, tipCurl = 0) {
     let x = 0;
     let y = 0;
     let a = (startDeg * Math.PI) / 180;
     const pts = [[0, 0]];
     for (let i = 1; i <= n; i++) {
       const k = i / n;
-      a += ((turnDeg / n) * Math.PI) / 180 + (Math.sin(time * 2.1 - i * 0.55) * wave * k * Math.PI) / 180;
+      a += ((turnDeg / n) * Math.PI) / 180 + (Math.sin(time * speed - i * 0.6) * wave * k * Math.PI) / 180;
+      if (k > 0.66) a += (tipCurl / (n / 3) * Math.PI) / 180;
       x += Math.cos(a) * segLen;
       y += Math.sin(a) * segLen;
       pts.push([x, y]);
@@ -100,7 +90,6 @@
     }
   }
 
-  // ---- helpers for the smooth silhouette ----
   function fillPath(ctx, color, build) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -115,113 +104,62 @@
     ctx.restore();
   }
 
-  // Sitting cat, facing you: the original round, big-eyed sitting cat.
-  function drawFront(ctx, s) {
-    const cx = 110;
+  // The cat's head, shared by both views so it is always the same cat.
+  // turn 0 faces you; turn 1 is a three-quarter view toward +x (the way it
+  // walks), with the face slid forward and the far eye and ear narrower.
+  function drawHead(ctx, cx, headY, s, turn) {
+    if (turn < 0) {
+      // turned the other way: the same drawing, mirrored about the head
+      ctx.save();
+      ctx.translate(cx * 2, 0);
+      ctx.scale(-1, 1);
+      drawHead(ctx, cx, headY, Object.assign({}, s, { lookX: -s.lookX }), -turn);
+      ctx.restore();
+      return;
+    }
+    turn = Math.min(1, turn);
+    fillPath(ctx, FUR, () => ctx.ellipse(cx, headY, 40, 36, 0, 0, Math.PI * 2));
 
-    // tail, curls from the body's right side around to the front paws
-    ctx.save();
-    ctx.translate(148, 132);
-    ctx.rotate(((s.tailAngle * 0.4) * Math.PI) / 180);
-    drawTail(ctx, 38, 185 + s.tailCurl * 0.5, 10, 10, s.tailWave, s.time);
-    ctx.restore();
-
-    // body, haunches + chest/shoulders as two stacked ellipses
-    ctx.fillStyle = FUR;
-    ctx.beginPath();
-    ctx.ellipse(cx, 128, 50, 40, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(cx, 94, 36, 34, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = FUR_SHADE;
-    ctx.globalAlpha = 0.5;
-    ctx.beginPath();
-    ctx.ellipse(cx, 150, 38, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // front paws, together, or, while grooming, one lifted toward the face
-    const pawPos = (ox) => {
-      if (s.grooming && ox === 15) return { x: cx + 6, y: 120, rot: -0.5 };
-      return { x: cx + ox, y: 166, rot: 0 };
-    };
-    ctx.fillStyle = FUR;
-    [-15, 15].forEach((ox) => {
-      const p = pawPos(ox);
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, 13, 15, p.rot, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.fillStyle = ACCENT;
-    ctx.globalAlpha = 0.5;
-    [-15, 15].forEach((ox) => {
-      const p = pawPos(ox);
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y + (p.rot ? 6 : 8), 8, 5, p.rot, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-
-    // collar
-    ctx.strokeStyle = COLLAR;
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.arc(cx, 90, 26, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.stroke();
-    ctx.fillStyle = COLLAR;
-    ctx.beginPath();
-    ctx.arc(cx, 114, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // head, centered
-    const headY = 56 + s.headBob;
-    ctx.fillStyle = FUR;
-    ctx.beginPath();
-    ctx.ellipse(cx, headY, 40, 36, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // ears, symmetric, upright
+    // ears, upright; while turned, both slide forward and the far one narrows
     const earShift = s.earFlat ? 4 : 0;
-    ctx.fillStyle = FUR;
-    ctx.beginPath();
     const tw = s.earTwitch || 0;
-    ctx.moveTo(cx - 34, headY - 16 + earShift);
-    ctx.lineTo(cx - 24 - 7 * tw, headY - 58 + earShift * 0.5 + 9 * tw);
-    ctx.lineTo(cx - 2, headY - 20 + earShift);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(cx + 34, headY - 16 + earShift);
-    ctx.lineTo(cx + 24, headY - 58 + earShift * 0.5);
-    ctx.lineTo(cx + 2, headY - 20 + earShift);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = ACCENT;
-    ctx.beginPath();
-    ctx.moveTo(cx - 27, headY - 22 + earShift);
-    ctx.lineTo(cx - 21 - 6 * tw, headY - 46 + earShift * 0.5 + 8 * tw);
-    ctx.lineTo(cx - 9, headY - 24 + earShift);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(cx + 27, headY - 22 + earShift);
-    ctx.lineTo(cx + 21, headY - 46 + earShift * 0.5);
-    ctx.lineTo(cx + 9, headY - 24 + earShift);
-    ctx.closePath();
-    ctx.fill();
+    const fx = cx + 9 * turn; // far (left) ear
+    const nx = cx + 4 * turn; // near (right) ear
+    const farW = 1 - 0.3 * turn;
+    fillPath(ctx, FUR, () => {
+      ctx.moveTo(fx - 34 * farW, headY - 16 + earShift);
+      ctx.lineTo(fx - 24 * farW - 7 * tw, headY - 58 + earShift * 0.5 + 9 * tw);
+      ctx.lineTo(fx - 2, headY - 20 + earShift);
+      ctx.closePath();
+    });
+    fillPath(ctx, FUR, () => {
+      ctx.moveTo(nx + 34, headY - 16 + earShift);
+      ctx.lineTo(nx + 24, headY - 58 + earShift * 0.5);
+      ctx.lineTo(nx + 2, headY - 20 + earShift);
+      ctx.closePath();
+    });
+    fillPath(ctx, ACCENT, () => {
+      ctx.moveTo(fx - 27 * farW, headY - 22 + earShift);
+      ctx.lineTo(fx - 21 * farW - 6 * tw, headY - 46 + earShift * 0.5 + 8 * tw);
+      ctx.lineTo(fx - 9, headY - 24 + earShift);
+      ctx.closePath();
+    });
+    fillPath(ctx, ACCENT, () => {
+      ctx.moveTo(nx + 27, headY - 22 + earShift);
+      ctx.lineTo(nx + 21, headY - 46 + earShift * 0.5);
+      ctx.lineTo(nx + 9, headY - 24 + earShift);
+      ctx.closePath();
+    });
 
     // cheek shading
-    ctx.fillStyle = FUR_SHADE;
-    ctx.globalAlpha = 0.35;
-    ctx.beginPath();
-    ctx.ellipse(cx, headY + 16, 30, 14, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    shade(ctx, 0.35, () => ctx.ellipse(cx + 10 * turn, headY + 16, 30 - 4 * turn, 14, 0, 0, Math.PI * 2));
 
-    // eyes, symmetric, centered
+    // eyes
     const eyeY = headY - 2;
-    [-15, 15].forEach((ox) => {
+    [
+      { ox: -15 + 11 * turn, w: 7 * (1 - 0.3 * turn) },
+      { ox: 15 + 11 * turn, w: 7 },
+    ].forEach(({ ox, w }) => {
       const ex = cx + ox + s.lookX;
       const ey = eyeY + s.lookY;
       if (s.blink) {
@@ -231,51 +169,52 @@
         ctx.beginPath();
         if (s.happy) {
           // content, upturned "^" eyes while being petted
-          ctx.moveTo(ex - 6, ey + 2);
-          ctx.quadraticCurveTo(ex, ey - 5, ex + 6, ey + 2);
+          ctx.moveTo(ex - w + 1, ey + 2);
+          ctx.quadraticCurveTo(ex, ey - 5, ex + w - 1, ey + 2);
         } else {
-          ctx.moveTo(ex - 6, ey);
-          ctx.lineTo(ex + 6, ey);
+          ctx.moveTo(ex - w + 1, ey);
+          ctx.lineTo(ex + w - 1, ey);
         }
         ctx.stroke();
       } else {
-        ctx.fillStyle = EYE;
-        ctx.beginPath();
-        ctx.ellipse(ex, ey, 7, 8.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawPupil(ctx, ex, ey, s, 8.5);
-        ctx.fillStyle = "#eaf8ff";
-        ctx.beginPath();
-        ctx.arc(ex + 2, ey - 2.5, 2, 0, Math.PI * 2);
-        ctx.fill();
+        fillPath(ctx, EYE, () => ctx.ellipse(ex, ey, w, 8.5, 0, 0, Math.PI * 2));
+        fillPath(ctx, "#1f2a3d", () =>
+          ctx.ellipse(ex + s.lookX * 0.2 + 1.5 * turn, ey + s.lookY * 0.2, Math.min(s.pupil, w - 1), 7, 0, 0, Math.PI * 2)
+        );
+        fillPath(ctx, "#eaf8ff", () => ctx.arc(ex + 2, ey - 2.5, 2, 0, Math.PI * 2));
       }
     });
 
     // nose + simple cat-mouth curve
-    ctx.fillStyle = NOSE;
-    ctx.beginPath();
-    ctx.moveTo(cx, headY + 10);
-    ctx.lineTo(cx - 4, headY + 15);
-    ctx.lineTo(cx + 4, headY + 15);
-    ctx.closePath();
-    ctx.fill();
+    const mx = cx + 13 * turn;
+    fillPath(ctx, NOSE, () => {
+      ctx.moveTo(mx, headY + 10);
+      ctx.lineTo(mx - 4, headY + 15);
+      ctx.lineTo(mx + 4, headY + 15);
+      ctx.closePath();
+    });
     ctx.strokeStyle = "rgba(92, 84, 112, 0.6)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(cx, headY + 15);
-    ctx.quadraticCurveTo(cx - 6, headY + 21, cx - 11, headY + 17);
-    ctx.moveTo(cx, headY + 15);
-    ctx.quadraticCurveTo(cx + 6, headY + 21, cx + 11, headY + 17);
+    ctx.moveTo(mx, headY + 15);
+    ctx.quadraticCurveTo(mx - 6, headY + 21, mx - 11 + 3 * turn, headY + 17);
+    ctx.moveTo(mx, headY + 15);
+    ctx.quadraticCurveTo(mx + 6, headY + 21, mx + 11, headY + 17);
     ctx.stroke();
 
-    // whiskers, both sides
+    if (s.tongue > 0.05) {
+      fillPath(ctx, "#e993b4", () => ctx.ellipse(mx + 1, headY + 19 + 4 * s.tongue, 4, 2 + 5 * s.tongue, 0, 0, Math.PI * 2));
+    }
+
+    // whiskers, both sides (the far ones shorter while turned)
     ctx.strokeStyle = "rgba(244, 236, 218, 0.8)";
     ctx.lineWidth = 1.2;
     [-1, 1].forEach((side) => {
+      const len = side < 0 ? 22 - 10 * turn : 22 + 4 * turn;
       for (let i = -1; i <= 1; i++) {
         ctx.beginPath();
-        ctx.moveTo(cx + side * 20, headY + 12 + i * 5);
-        ctx.lineTo(cx + side * 42, headY + 8 + i * 8);
+        ctx.moveTo(mx + side * 20, headY + 12 + i * 5);
+        ctx.lineTo(mx + side * (20 + len), headY + 8 + i * 8);
         ctx.stroke();
       }
     });
@@ -290,224 +229,231 @@
     }
   }
 
-  // Side-profile cat, used for walk/crouch/jump, where a direction of
-  // travel (s.dir, flipped via the outer ctx.scale in draw()) matters.
-  // One leg, as a tapered stroke through its joints, ending in a paw.
-  function drawLimb(ctx, pts, near, w0, w1) {
-    const color = near ? FUR : FUR_SHADE;
-    ctx.strokeStyle = color;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    for (let i = 1; i < pts.length; i++) {
-      ctx.lineWidth = w0 + (w1 - w0) * (i / (pts.length - 1));
-      ctx.beginPath();
-      ctx.moveTo(pts[i - 1][0], pts[i - 1][1]);
-      ctx.lineTo(pts[i][0], pts[i][1]);
-      ctx.stroke();
+  // Sitting cat, facing you: the original round, big-eyed sitting cat.
+  function drawFront(ctx, s, turn) {
+    const cx = 110;
+
+    // tail, lying out along the ground from behind the haunch; only the
+    // tip lifts and curls now and then
+    ctx.save();
+    ctx.translate(136, 150);
+    ctx.rotate(((s.tailAngle * 0.5) * Math.PI) / 180);
+    drawTail(ctx, 48, -58, 13, 7.5, s.tailWave, s.time, 15, 1.7, s.tipCurl);
+    ctx.restore();
+
+    // body, haunches + chest/shoulders as two stacked ellipses
+    fillPath(ctx, FUR, () => ctx.ellipse(cx, 128, 50, 40, 0, 0, Math.PI * 2));
+    fillPath(ctx, FUR, () => ctx.ellipse(cx, 94, 36, 34, 0, 0, Math.PI * 2));
+    shade(ctx, 0.5, () => ctx.ellipse(cx, 150, 38, 16, 0, 0, Math.PI * 2));
+
+    // front paws, together (the right one is drawn separately while it's
+    // up for grooming)
+    const headY = 56 + s.headBob;
+    const groom = s.grooming ? groomPaw(cx, headY, s.groomT) : null;
+    const pawPos = (ox) => ({ x: cx + ox, y: 166, rot: 0 });
+    const paws = groom ? [-15] : [-15, 15];
+    paws.forEach((ox) => {
+      const p = pawPos(ox);
+      fillPath(ctx, FUR, () => ctx.ellipse(p.x, p.y, 13, 15, p.rot, 0, Math.PI * 2));
+    });
+    ctx.globalAlpha = 0.5;
+    paws.forEach((ox) => {
+      const p = pawPos(ox);
+      fillPath(ctx, ACCENT, () => ctx.ellipse(p.x, p.y + (p.rot ? 6 : 8), 8, 5, p.rot, 0, Math.PI * 2));
+    });
+    ctx.globalAlpha = 1;
+
+    // collar
+    ctx.strokeStyle = COLLAR;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(cx, 90, 26, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    fillPath(ctx, COLLAR, () => ctx.arc(cx, 114, 5, 0, Math.PI * 2));
+
+    // head, which can bow (headTilt) and turn to look around (headLook)
+    ctx.save();
+    ctx.translate(cx, headY + 30);
+    ctx.rotate(((s.headTilt || 0) * Math.PI) / 180);
+    ctx.translate(-cx, -headY - 30);
+    // the tongue darts out in time with the paw while licking
+    const ph = groom ? groomPhase(s.groomT) : null;
+    const tongue = ph && ph.name === "lick" ? Math.max(0, Math.sin(ph.k * Math.PI * 6 + 1.2)) : 0;
+    drawHead(ctx, cx, headY, Object.assign({}, s, { tongue }), turn + (s.headLook || 0));
+    ctx.restore();
+
+    // the grooming paw, in front of the face
+    if (groom) {
+      // The same right front leg, lifting: it starts exactly as the resting
+      // paw, then rises from where the leg leaves the body, bending at the
+      // elbow, to the mouth and face, and comes back down to the same spot.
+      const lift = Math.max(0, Math.min(1, (166 - groom.y) / 90));
+      const base = [cx + 15, 150];
+      const elbow = [
+        (base[0] + groom.x) / 2 + 9 * lift,
+        (base[1] + groom.y) / 2 + 4 * lift,
+      ];
+      const pw = 13 - 3 * lift;
+      const ph = 15 - 4 * lift;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      [["#ddd5e6", 18, 1.5, lift], [FUR, 15, 0, 1]].forEach(([c, w, grow, alpha]) => {
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = c;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(base[0], base[1]);
+        ctx.quadraticCurveTo(elbow[0], elbow[1], groom.x, groom.y);
+        ctx.stroke();
+        fillPath(ctx, c, () => ctx.ellipse(groom.x, groom.y, pw + grow, ph + grow, -0.3 * lift, 0, Math.PI * 2));
+      });
+      ctx.globalAlpha = 0.5;
+      fillPath(ctx, ACCENT, () =>
+        ctx.ellipse(groom.x - 3 * lift, groom.y + 8 * (1 - lift) - lift, 8 - 2.5 * lift, 5 - 1.5 * lift, -0.9 * lift, 0, Math.PI * 2)
+      );
+      ctx.globalAlpha = 1;
     }
-    const p = pts[pts.length - 1];
-    fillPath(ctx, color, () => ctx.ellipse(p[0] + 2, p[1], 7, 4.5, 0, 0, Math.PI * 2));
   }
 
-  // The four legs for this frame. A walk is a diagonal gait: the near back
-  // and far front legs move together, then the other pair. A paw lifts while
-  // it swings forward and stays planted while the body passes over it. Back
-  // legs bend at the knee (forward) and the hock (backward), like a cat's.
+  // Grooming, as a cat does it: lift a paw to the mouth, lick it a few
+  // times, wipe it up over the cheek and ear twice, put it back down.
+  const GROOM_S = 3.8;
+  function groomPhase(g) {
+    if (g < 0.6) return { name: "up", k: g / 0.6 };
+    if (g < 2.0) return { name: "lick", k: (g - 0.6) / 1.4 };
+    if (g < 3.2) return { name: "wipe", k: (g - 2.0) / 1.2 };
+    return { name: "down", k: Math.min(1, (g - 3.2) / 0.6) };
+  }
+  function groomPaw(cx, headY, g) {
+    const ease = (k) => 0.5 - Math.cos(Math.PI * k) / 2;
+    const rest = { x: cx + 15, y: 166 };
+    const mouth = { x: cx + 16, y: headY + 38 };
+    const ph = groomPhase(g);
+    const mix = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+    if (ph.name === "up") return mix(rest, mouth, ease(ph.k));
+    if (ph.name === "lick") return { x: mouth.x, y: mouth.y + Math.sin(ph.k * Math.PI * 6) * 3 };
+    if (ph.name === "wipe") {
+      const w = Math.sin(((ph.k * 2) % 1) * Math.PI); // two strokes up and back
+      // brushes up the side of the face, over the cheek, not across the eye
+      return { x: mouth.x + 20 * w, y: mouth.y - 22 * w };
+    }
+    return mix(mouth, rest, ease(ph.k));
+  }
+
+  // Standing cat, walking toward +x (s.dir flips it in draw()): the same
+  // cat as the sitting one, round head, big eyes, collar and all, on a
+  // plump body with short legs. Used for walking, crouching, the leap and
+  // the stretch.
+  const GROUND = 175; // paw centres when standing
+  // How far the body stands above its resting height (legs stay short).
+  const LEG_UP = 0;
   function sideLegs(s) {
-    const raise = s.raise || 0;
+    const r = (s.raise || 0) + LEG_UP;
     const amt = s.walkAmt || 0;
-    const defs = [
-      { x: 70, ph: Math.PI, near: false, back: true },
-      { x: 142, ph: 0, near: false, back: false },
-      { x: 80, ph: 0, near: true, back: true },
-      { x: 152, ph: Math.PI, near: true, back: false },
-    ];
-    return defs.map((l) => {
+    const reach = s.reach || 0; // front legs stretched forward (the leap)
+    const kick = s.kick || 0; // back legs pushed out behind (the leap)
+    const tuck = s.tuck || 0; // all four pulled up under the body
+    const fore = s.fore || 0; // front paws slid forward along the ground (stretch)
+    // Diagonal gait: near back + far front step together, then the others.
+    return [
+      { x: 64, ph: Math.PI, near: false, back: true },
+      { x: 134, ph: 0, near: false, back: false },
+      { x: 78, ph: 0, near: true, back: true },
+      { x: 148, ph: Math.PI, near: true, back: false },
+    ].map((l) => {
       const a = (s.walkPhase || 0) + l.ph;
-      const swing = Math.sin(a) * 15 * amt;
-      const lift = Math.max(0, Math.cos(a)) * 7 * amt;
-      const staticX = l.back ? 0 : l.near ? s.legFrontB : s.legFrontA;
-      const staticY = l.back ? s.legBackY : s.legFrontDip;
-      const pawX = l.x + swing + staticX * 0.6;
-      const pawY = 160 + staticY - lift;
-      if (l.back) {
-        const hip = [l.x - 2 + swing * 0.15, 124 - raise + s.bodyDipY * 0.5];
-        const knee = [hip[0] + 11, hip[1] + 15];
-        const hock = [pawX - 6, pawY - 13];
-        return { near: l.near, back: true, pts: [hip, knee, hock, [pawX, pawY]] };
-      }
-      const shoulder = [l.x + swing * 0.15, 126 - raise + s.bodyDipY];
-      const elbow = [shoulder[0] - 2, shoulder[1] + 12];
-      const wrist = [pawX - 1, pawY - 8];
-      return { near: l.near, back: false, pts: [shoulder, elbow, wrist, [pawX, pawY]] };
+      const swing = Math.sin(a) * 10 * amt;
+      const lift = Math.max(0, Math.cos(a)) * 6 * amt;
+      const top = [l.x + swing * 0.2, 150 - r];
+      const paw = l.back
+        ? [l.x + swing - kick * 28 + tuck * 12, GROUND - lift - kick * 12 - tuck * 16]
+        : [l.x + swing + reach * 28 + fore * 26 - tuck * 4, GROUND - lift - reach * 18 - tuck * 16];
+      return { ...l, top, paw };
     });
   }
 
-  // Side view, used for walk/crouch/jump (s.dir flips it in draw()): a long,
-  // smooth body with a gently curved back, a small head on a neck, slim legs
-  // and a long tail.
-  function drawSide(ctx, s) {
-    // 15% larger, from the ground under its feet, so the slim walking cat
-    // stands about as tall as the round sitting one and doesn't seem to
-    // shrink when it gets up.
-    ctx.save();
-    ctx.translate(110, 160);
-    ctx.scale(1.15, 1.15);
-    ctx.translate(-110, -160);
-    drawSideBody(ctx, s);
-    ctx.restore();
+  function drawLeg(ctx, l) {
+    const color = l.near ? FUR : FUR_SHADE;
+    const [x0, y0] = l.top;
+    const [x1, y1] = l.paw;
+    // a slight bend: the back leg's knee sits forward, the front leg's elbow back
+    const bend = l.back ? 6 : -3;
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round";
+    // thick, chunky legs to match the plump body
+    ctx.lineWidth = l.near ? 23 : 21;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2, x1, y1 - 3);
+    ctx.stroke();
+    fillPath(ctx, color, () => ctx.ellipse(x1 + 2, y1, 13.5, 8, 0, 0, Math.PI * 2));
   }
 
-  function drawSideBody(ctx, s) {
-    const r = s.raise || 0;
-    const dip = s.bodyDipY || 0;
+  function drawSide(ctx, s, turn) {
+    const r = (s.raise || 0) + LEG_UP;
     const legs = sideLegs(s);
-    const tw = s.earTwitch || 0;
 
-    // tail, from the base of the spine
+    // tail, carried low behind, rippling, the tip lifting
     ctx.save();
-    ctx.translate(58, 108 - r);
+    ctx.translate(45, 116 - r);
     ctx.rotate((s.tailAngle * Math.PI) / 180);
-    drawTail(ctx, 205, 100 + s.tailCurl, 10, 8, s.tailWave, s.time, 10);
+    // (side view: a positive tipCurl lifts the tip)
+    drawTail(ctx, 190, 4 + s.tailCurl, 12, 5.4, s.tailWave, s.time, 14, 4, -s.tipCurl);
     ctx.restore();
 
     // far legs, a shade darker, behind the body
-    legs.filter((l) => !l.near).forEach((l) => drawLimb(ctx, l.pts, false, l.back ? 10 : 9, 7));
+    legs.filter((l) => !l.near).forEach((l) => drawLeg(ctx, l));
 
-    // body: rump, a gently curved back rising to the shoulders, the neck,
-    // the chest and a tucked-up belly, as one smooth outline
+    // body: one smooth, plump outline, but shaped like a cat rather than a
+    // tube: rounded hips, a gentle dip behind slightly raised shoulders, a
+    // deep chest and a belly that tucks up a little toward the hind legs
     fillPath(ctx, FUR, () => {
-      ctx.moveTo(54, 106 - r);
-      ctx.bezierCurveTo(70, 97 - r, 94, 99 - r + dip * 0.4, 114, 100 - r + dip * 0.6);
-      ctx.bezierCurveTo(132, 101 - r + dip, 146, 97 - r + dip, 156, 92 - r + dip);
-      ctx.bezierCurveTo(162, 89 - r + dip, 168, 88 - r + dip, 172, 90 - r + dip);
-      ctx.lineTo(178, 110 - r + dip);
-      ctx.bezierCurveTo(172, 118 - r + dip, 166, 126 - r + dip, 162, 132 - r + dip);
-      ctx.bezierCurveTo(158, 139 - r + dip, 150, 142 - r + dip, 138, 141 - r + dip);
-      ctx.bezierCurveTo(122, 141 - r + dip * 0.6, 104, 137 - r + dip * 0.4, 92, 138 - r);
-      ctx.bezierCurveTo(80, 139 - r, 68, 142 - r, 60, 138 - r);
-      ctx.bezierCurveTo(44, 132 - r, 42, 114 - r, 54, 106 - r);
+      ctx.moveTo(39, 127 - r);
+      ctx.bezierCurveTo(39, 105 - r, 54, 93 - r, 74, 93 - r);
+      ctx.bezierCurveTo(92, 93 - r, 106, 96 - r, 120, 95 - r);
+      ctx.bezierCurveTo(132, 94 - r, 142, 90 - r, 152, 90 - r);
+      ctx.bezierCurveTo(168, 91 - r, 174, 106 - r, 173, 124 - r);
+      ctx.bezierCurveTo(172, 144 - r, 162, 158 - r, 145, 160 - r);
+      ctx.bezierCurveTo(128, 162 - r, 112, 158 - r, 98, 157 - r);
+      ctx.bezierCurveTo(86, 156 - r, 76, 161 - r, 63, 161 - r);
+      ctx.bezierCurveTo(47, 160 - r, 39, 147 - r, 39, 127 - r);
       ctx.closePath();
     });
-    // thigh and belly shading for shape
-    // soft belly shading, for a rounded body rather than a flat cut-out
-    shade(ctx, 0.35, () => {
-      ctx.moveTo(84, 136 - r);
-      ctx.bezierCurveTo(104, 140 - r + dip * 0.5, 130, 142 - r + dip, 150, 138 - r + dip);
-      ctx.bezierCurveTo(130, 135 - r + dip, 106, 133 - r, 84, 136 - r);
-      ctx.closePath();
-    });
+    shade(ctx, 0.4, () => ctx.ellipse(128, 154 - r, 30, 6, 0, 0, Math.PI * 2)); // under the belly
+    shade(ctx, 0.25, () => ctx.ellipse(72, 130 - r, 24, 22, 0, 0, Math.PI * 2)); // haunch
 
     // near legs, in front of the body
-    legs.filter((l) => l.near).forEach((l) => drawLimb(ctx, l.pts, true, l.back ? 11 : 10, 7.5));
+    legs.filter((l) => l.near).forEach((l) => drawLeg(ctx, l));
 
-    // collar round the neck
+    // collar and bell, at the neck below the head
     ctx.strokeStyle = COLLAR;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 7;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(160, 92 - r + dip);
-    ctx.quadraticCurveTo(167, 104 - r + dip, 177, 104 - r + dip);
+    ctx.arc(150, 96 - r, 26, 0.2 * Math.PI, 0.75 * Math.PI);
     ctx.stroke();
-    fillPath(ctx, COLLAR, () => ctx.arc(173, 109 - r + dip, 3.4, 0, Math.PI * 2));
+    fillPath(ctx, COLLAR, () => ctx.arc(156, 124 - r, 5, 0, Math.PI * 2));
 
-    // head, in profile: crown, forehead sloping to a short nose, chin, jaw
-    const hx = 8;
-    const hy = 14 + s.headBob - r + dip;
-    const earShift = s.earFlat ? 6 : 0;
-    // far ear, behind
-    fillPath(ctx, FUR_SHADE, () => {
-      ctx.moveTo(hx + 153, hy + 68 + earShift);
-      ctx.lineTo(hx + 150 - 4 * tw, hy + 46 + earShift * 0.6 + 6 * tw);
-      ctx.lineTo(hx + 162, hy + 61 + earShift);
-      ctx.closePath();
-    });
-    fillPath(ctx, FUR, () => {
-      ctx.moveTo(hx + 152, hy + 74);
-      ctx.bezierCurveTo(hx + 154, hy + 61, hx + 169, hy + 56, hx + 180, hy + 61);
-      ctx.bezierCurveTo(hx + 185, hy + 64, hx + 188, hy + 69, hx + 191, hy + 75);
-      ctx.bezierCurveTo(hx + 193, hy + 78, hx + 192, hy + 82, hx + 189, hy + 83);
-      ctx.bezierCurveTo(hx + 188, hy + 87, hx + 184, hy + 90, hx + 178, hy + 90);
-      ctx.bezierCurveTo(hx + 170, hy + 92, hx + 160, hy + 90, hx + 155, hy + 85);
-      ctx.bezierCurveTo(hx + 150, hy + 82, hx + 150, hy + 78, hx + 152, hy + 74);
-      ctx.closePath();
-    });
-    // near ear, upright, set back on the crown
-    fillPath(ctx, FUR, () => {
-      ctx.moveTo(hx + 158, hy + 64 + earShift);
-      ctx.lineTo(hx + 161, hy + 41 + earShift * 0.6);
-      ctx.lineTo(hx + 172, hy + 59 + earShift);
-      ctx.closePath();
-    });
-    fillPath(ctx, ACCENT, () => {
-      ctx.moveTo(hx + 161, hy + 61 + earShift);
-      ctx.lineTo(hx + 162, hy + 47 + earShift * 0.6);
-      ctx.lineTo(hx + 168, hy + 59 + earShift);
-      ctx.closePath();
-    });
-    shade(ctx, 0.3, () => ctx.ellipse(hx + 171, hy + 83, 12, 6, -0.1, 0, Math.PI * 2)); // cheek
-
-    // eye: almond, looking ahead
-    const ex = hx + 179;
-    const ey = hy + 70;
-    if (s.blink) {
-      ctx.strokeStyle = "#5c5470";
-      ctx.lineWidth = 2;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(ex - 4, ey + 1);
-      ctx.quadraticCurveTo(ex, ey + (s.happy ? -3 : 2), ex + 4, ey);
-      ctx.stroke();
-    } else {
-      fillPath(ctx, EYE, () => ctx.ellipse(ex, ey, 4, 4.6, -0.25, 0, Math.PI * 2));
-      fillPath(ctx, "#1f2a3d", () => ctx.ellipse(ex + 1, ey, Math.max(0.8, s.pupil * 0.45), 3.8, -0.25, 0, Math.PI * 2));
-      fillPath(ctx, "#eaf8ff", () => ctx.arc(ex + 1.8, ey - 1.8, 1, 0, Math.PI * 2));
-    }
-
-    // nose, mouth and whiskers
-    fillPath(ctx, NOSE, () => {
-      ctx.moveTo(hx + 190, hy + 75);
-      ctx.lineTo(hx + 193, hy + 78);
-      ctx.lineTo(hx + 189, hy + 79);
-      ctx.closePath();
-    });
-    ctx.strokeStyle = "rgba(92, 84, 112, 0.6)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(hx + 189, hy + 83);
-    ctx.quadraticCurveTo(hx + 186, hy + 86, hx + 181, hy + 85);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(244, 236, 218, 0.85)";
-    ctx.lineWidth = 1;
-    for (let i = -1; i <= 1; i++) {
-      ctx.beginPath();
-      ctx.moveTo(hx + 184, hy + 81 + i * 2);
-      ctx.quadraticCurveTo(hx + 193, hy + 78 + i * 4, hx + 201, hy + 77 + i * 6);
-      ctx.stroke();
-    }
-
-    if (s.sleeping) {
-      const bob = Math.sin(performance.now() / 480) * 3;
-      ctx.fillStyle = "rgba(210, 220, 255, 0.8)";
-      ctx.font = "700 15px 'Space Grotesk', sans-serif";
-      ctx.fillText("z", hx + 178, hy + 46 + bob);
-    }
+    drawHead(ctx, 158, 88 - r + s.headBob, s, turn);
   }
 
   // Shared outer transform (direction flip, squash/stretch, tilt, lift)
-  // around whichever posture is being drawn this frame. Mirroring a
-  // symmetric front-facing drawing via s.dir is a no-op visually, so this
-  // wrapper doesn't need its own front/side branch.
+  // around whichever view is being drawn this frame. s.frontness goes
+  // 1 (facing you) to 0 (side view): halfway the cat is drawn narrowest and
+  // the views swap, with the head turning throughout, so it turns rather
+  // than switching drawings in one frame.
   function draw(ctx, s) {
     ctx.clearRect(0, 0, W + PAD * 2, H + PAD * 2);
     ctx.save();
     ctx.translate(PAD, PAD);
     ctx.translate(W / 2, H / 2 + s.lift);
     ctx.rotate((s.tilt * Math.PI) / 180);
-    ctx.scale(s.dir * s.squashX, s.squashY);
+    const f = s.frontness;
+    const turnSquash = 0.62 + 0.38 * Math.abs(2 * f - 1);
+    ctx.scale(s.dir * s.squashX * turnSquash, s.squashY);
     ctx.translate(-W / 2, -H / 2 - s.lift);
-    if (s.front) drawFront(ctx, s);
-    else drawSide(ctx, s);
+    if (f >= 0.5) drawFront(ctx, s, 1 - f);
+    else drawSide(ctx, s, 1 - f);
     ctx.restore();
   }
 
@@ -536,8 +482,11 @@
     let lastCursorCheck = 0;
     let hovered = false; // pointer is over the cat
     let earTwitch = 0; // 1 for a moment when an ear flicks
-    let tailFlick = 0; // 1 for a moment when the tail tip flicks
+    let tailFlick = 0; // 1 while the tail tip lifts and curls
+    let headLook = 0; // slow look-around: -1..1, which way the head is turned
+    let groomStart = 0;
     let wiggle = false; // the hip wiggle before a pounce
+    let lastPointer = null; // latest pointermove, to re-check hover when the cat moves
     const hint = document.createElement("span");
     hint.className = "cat-hint";
     hint.textContent = canLook ? "Click the cat to pet it" : "Tap the cat to pet it";
@@ -609,14 +558,19 @@
     // earFlat) pass straight through, since there's nothing to ease there.
     const SMOOTH_KEYS = [
       "dir", "lookX", "lookY", "squashX", "squashY", "tilt", "lift", "headBob",
-      "tailAngle", "tailCurl", "legBackY", "legBackX", "legFrontA",
-      "legFrontB", "legFrontDip", "bodyDipY", "pupil", "earTwitch",
-      "raise", "walkAmt", "tailWave",
+      "tailAngle", "tailCurl", "reach", "kick", "tuck", "fore",
+      "pupil", "earTwitch", "raise", "walkAmt", "tailWave",
+      "headLook", "headTilt", "tipCurl",
     ];
+    // Most of the body eases quickly; the head and tail ease slowly, so
+    // they turn and curl in long, soft movements rather than snapping.
+    const EASE_RATE = { headLook: 2.2, headTilt: 3.5, tipCurl: 3, tailAngle: 4, lookX: 6, lookY: 6 };
     const current = {};
     SMOOTH_KEYS.forEach((k) => (current[k] = 0));
     current.dir = 1;
     current.pupil = 1.8;
+    current.frontness = 1; // 1 facing you, 0 side view; turns at a steady pace
+    const TURN_S = 0.34; // seconds for a full turn between the two views
     let lastRenderTime = performance.now();
     let walkPhase = 0; // radians; advances only while walking
 
@@ -625,13 +579,27 @@
     // toward, never drawn directly, so a pose switch never shows as a snap.
     function computeTarget(t) {
       const legWalk = pose === "walk";
-      const legSpeed = running ? 15 : 9;
+      const groomG = pose === "groom" ? t - groomStart : 0;
+      const groomStep = pose === "groom" ? groomPhase(groomG).name : "";
+      const resting = pose === "idle" || pose === "sit";
       return {
         dir,
         lookX,
         lookY,
+        groomT: groomG,
+        // looking around: slow head turns, plus a little toward the cursor
+        headLook: resting ? headLook + lookX * 0.08 : pose === "groom" ? 0.25 : 0,
+        // bowing to the paw while licking, deeper while washing the face
+        headTilt: groomStep === "lick" ? 9 : groomStep === "wipe" ? 15 : groomStep === "up" ? 5 : 0,
+        // the tail tip: resting with a slight lift, curling up into a hook
+        // when it flicks; on the move it trails with the tip up a little
+        tipCurl:
+          pose === "walk" ? -40
+          : pose === "crouch" ? (wiggle ? -55 : -10)
+          : pose === "sleep" ? -10
+          : tailFlick ? -150 : -30,
         front: pose === "idle" || pose === "sit" || pose === "sleep" || pose === "groom" || pose === "pet",
-        blink: blink || pose === "sleep" || pose === "pet",
+        blink: blink || pose === "sleep" || pose === "pet" || groomStep === "lick" || groomStep === "wipe",
         happy: pose === "pet",
         sleeping: pose === "sleep",
         grooming: pose === "groom",
@@ -648,9 +616,11 @@
         earTwitch,
         // A slight head-and-shoulders lean toward wherever it's looking.
         tilt:
-          pose === "idle" || pose === "sit" ? lookX * 1.8
+          pose === "idle" || pose === "sit" ? lookX * 0.8
           // Stalking: nose and shoulders down, rear up, before the pounce.
           : pose === "crouch" ? dir * 7 + (wiggle ? Math.sin(t * 26) * 1.6 : 0)
+          // Stretch: front paws forward, chest down, rear up.
+          : pose === "stretch" ? dir * 9
           : 0,
         // A small vertical bob synced to the walk cycle (paws "contacting"
         // the ground twice per stride) on top of the sleep-only lift and a
@@ -659,15 +629,15 @@
         lift: pose === "sleep" ? 6 : pose === "pet" ? Math.sin(t * 3) * 2.2 : 0,
         // Walking: body held up on straight legs, a small rise and fall twice
         // per stride (each pair of paws pushing off).
-        raise: legWalk ? 3 + Math.sin(walkPhase * 2) * 1 : 0,
+        raise: legWalk ? 2 + Math.sin(walkPhase * 2) * 1.2 : pose === "crouch" ? -7 : 0,
         walkAmt: legWalk ? 1 : 0,
         // How much the tail ripples: lazy at rest, a swish when you're on
         // it or petting it, a steady sway on a walk, barely asleep.
         tailWave:
-          pose === "pet" ? 6
-          : (pose === "idle" || pose === "sit") && hovered ? 7
-          : pose === "idle" || pose === "sit" ? 3
-          : pose === "walk" ? 4
+          pose === "pet" ? 8
+          : (pose === "idle" || pose === "sit") && hovered ? 9
+          : pose === "idle" || pose === "sit" ? 6
+          : pose === "walk" ? 9
           : pose === "crouch" ? (wiggle ? 5 : 2)
           : pose === "sleep" ? 1.2
           : 1.5,
@@ -682,46 +652,28 @@
             : 0,
         tailAngle:
           pose === "walk"
-            ? 6 + Math.sin(walkPhase) * (running ? 8 : 5)
+            ? Math.sin(walkPhase - 0.8) * 7
             : pose === "jump"
-            ? -18
+            ? 0
             : pose === "crouch"
-            ? -6 + (wiggle ? Math.sin(t * 26) * 10 : 0)
+            ? -18 + (wiggle ? Math.sin(t * 26) * 10 : 0)
             : pose === "sit"
-            ? 8 + (hovered ? Math.sin(t * 4) * 9 : 0) + tailFlick * 16
+            ? Math.sin(t * 0.7) * 3
             : pose === "sleep"
             ? 20
             : pose === "stretch"
-            ? -55
+            ? 25
             : pose === "pet"
             ? 10 + Math.sin(t * 5) * 12
             : pose === "idle"
-            ? (hovered ? Math.sin(t * 4) * 9 : Math.sin(t * 0.9) * 3) + tailFlick * 16
+            ? Math.sin(t * 0.7) * 3
             : 0,
-        tailCurl: pose === "sit" || pose === "sleep" || pose === "pet" ? 14 : 0,
-        legBackY: pose === "jump" ? -18 : pose === "crouch" ? 6 : pose === "stretch" ? -20 : 0,
-        // Both back legs swing opposite the near front paw during a walk,
-        // a real alternating (diagonal-pair) gait rather than just the
-        // front paws moving.
-        legBackX: 0,
-        legFrontA: pose === "jump"
-          ? -10
-          : pose === "crouch"
-          ? 4
-          : pose === "stretch"
-          ? 30
-          : 0,
-        legFrontB: pose === "jump"
-          ? -14
-          : pose === "crouch"
-          ? 4
-          : pose === "stretch"
-          ? 34
-          : 0,
-        // (the crouch tilt tips the front paws down and the back paws up;
-        // these keep them on the ground)
-        legFrontDip: pose === "stretch" ? 12 : pose === "crouch" ? -5 : 0,
-        bodyDipY: pose === "stretch" ? 9 : 0,
+        tailCurl: 0,
+        // Leg poses for the leap (set per frame by launchJump) and the stretch.
+        reach: 0,
+        kick: 0,
+        tuck: 0,
+        fore: pose === "stretch" ? 1 : 0,
       };
     }
 
@@ -735,24 +687,34 @@
       const now = performance.now();
       const dt = Math.min(0.05, (now - lastRenderTime) / 1000);
       lastRenderTime = now;
-      if (pose === "walk") walkPhase += dt * 13;
+      // ~0.7s per stride: with a 10px paw swing, planted paws keep pace with
+      // the ground at the walking speed (see walkDuration) instead of skating.
+      if (pose === "walk") walkPhase += dt * 9;
       const target = computeTarget(now / 1000);
       // Reduced motion never gets a follow-up frame to finish easing on
       // (the continuous loop below is never started), so it snaps outright
       // rather than freezing mid-ease.
       const factor = prefersReducedMotion ? 1 : 1 - Math.exp(-11 * dt);
       SMOOTH_KEYS.forEach((k) => {
-        current[k] += (target[k] - current[k]) * factor;
+        const rate = EASE_RATE[k];
+        const f = rate && !prefersReducedMotion ? 1 - Math.exp(-rate * dt) : factor;
+        current[k] += (target[k] - current[k]) * f;
       });
-      current.front = target.front;
+      const fTarget = target.front ? 1 : 0;
+      const turnStep = prefersReducedMotion ? 1 : dt / TURN_S;
+      current.frontness += clamp(fTarget - current.frontness, -turnStep, turnStep);
       current.blink = target.blink;
       current.happy = target.happy;
       current.walkPhase = walkPhase;
       current.time = now / 1000;
       current.sleeping = target.sleeping;
       current.grooming = target.grooming;
+      current.groomT = target.groomT;
       current.earFlat = target.earFlat;
-      draw(ctx, Object.assign({}, current, render.override || {}));
+      // The jump's per-frame posture wins outright, and is kept, so easing
+      // carries on from where it left off instead of snapping back.
+      if (render.override) Object.assign(current, render.override);
+      draw(ctx, current);
       placeHint();
     }
     render.override = null;
@@ -816,16 +778,17 @@
       if (prefersReducedMotion) return;
       setTimeout(() => {
         if (pose === "idle" || pose === "sit" || pose === "sleep") {
-          if (Math.random() < 0.55) {
+          if (Math.random() < 0.35) {
             earTwitch = 1;
             setTimeout(() => (earTwitch = 0), 140);
           } else if (pose !== "sleep") {
+            // the tip lifts, curls over and slowly lays back down
             tailFlick = 1;
-            setTimeout(() => (tailFlick = 0), 260);
+            setTimeout(() => (tailFlick = 0), 900 + Math.random() * 700);
           }
         }
         scheduleTwitch();
-      }, 2500 + Math.random() * 4500);
+      }, 1600 + Math.random() * 3000);
     }
 
     // The slow blink, how cats say they're comfortable with you.
@@ -851,21 +814,17 @@
     }
 
     function scheduleGlance() {
-      if (prefersReducedMotion || canLook) return; // desktop uses live cursor-look instead
+      if (prefersReducedMotion) return;
       clearTimeout(glanceTimerId);
       glanceTimerId = setTimeout(() => {
-        if (pose === "idle" || pose === "sit") {
-          lookX = (Math.random() - 0.5) * 6;
-          lookY = (Math.random() - 0.5) * 3;
-          render();
-          setTimeout(() => {
-            lookX = 0;
-            lookY = 0;
-            render();
-          }, 500);
+        // Turn the head slowly to one side, hold, and turn back, unless
+        // you're right there being looked at.
+        if ((pose === "idle" || pose === "sit") && !hovered) {
+          headLook = (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.35);
+          setTimeout(() => (headLook = 0), 1600 + Math.random() * 1800);
         }
         scheduleGlance();
-      }, 3500 + Math.random() * 4000);
+      }, 3000 + Math.random() * 4000);
     }
 
     // ---- walk to an explicit x (px, relative to worldEl), decelerating in ----
@@ -883,13 +842,14 @@
       // on (see .platform.is-active in styles.css), cleared as soon as
       // the walk phase ends, whether that leads into a jump or just idle.
       if (platformEl) platformEl.classList.add("is-active");
-      const start = performance.now();
+      // If it was facing you, it turns to the side before it sets off.
+      const start = performance.now() + current.frontness * TURN_S * 1000;
       const walkId = (walkTo.id = (walkTo.id || 0) + 1);
       // Mostly an even pace, with a soft start and stop (a plain ease-out
       // set off at twice the average speed, a lurch), moved every frame.
       function step(now) {
         if (walkTo.id !== walkId) return; // a newer walk took over
-        const t = Math.min(1, (now - start) / duration);
+        const t = clamp((now - start) / duration, 0, 1);
         const eased = 0.7 * t + 0.3 * (0.5 - Math.cos(Math.PI * t) / 2);
         canvas.style.left = `${startLeft + (targetLeft - startLeft) * eased}px`;
         if (t >= 1) {
@@ -977,61 +937,64 @@
         canvas.style.left = `${x}px`;
         canvas.style.top = `${y}px`;
 
-        let squashX, squashY, legBackY, legFrontA, legFrontB, tailAngle;
-        if (t < 0.12) {
-          // takeoff, compressed, hind legs still pushing off the ground
-          const k = t / 0.12;
-          squashX = lerp(1.16, 1.06, k);
-          squashY = lerp(0.8, 0.9, k);
-          legBackY = lerp(4, -10, k);
-          legFrontA = lerp(-2, -8, k);
-          legFrontB = lerp(-4, -10, k);
-          tailAngle = jumpDir * lerp(-4, -16, k);
-        } else if (t < 0.42) {
-          // ascending, body extending, legs tucking up underneath
-          const k = (t - 0.12) / 0.3;
-          squashX = lerp(1.06, 0.97, k);
-          squashY = lerp(0.9, 1.04, k);
-          legBackY = lerp(-10, -20, k);
-          legFrontA = lerp(-8, -15, k);
-          legFrontB = lerp(-10, -17, k);
-          tailAngle = jumpDir * lerp(-16, -24, k);
+        // A real leap: hind legs push off and stay stretched out behind,
+        // front legs reach forward, the body stretches long and rises nose
+        // first, then the front paws reach down and the hind legs come
+        // forward to land.
+        let squashX, squashY, reach, kick, tuck;
+        if (t < 0.15) {
+          // push-off
+          const k = t / 0.15;
+          squashX = lerp(1.02, 1.14, k);
+          squashY = lerp(0.9, 0.94, k);
+          kick = lerp(0.3, 1, k);
+          reach = lerp(0.2, 0.9, k);
+          tuck = 0;
         } else if (t < 0.55) {
-          // peak, stretched and light, everything tucked
-          squashX = 0.97;
-          squashY = 1.05;
-          legBackY = -20;
-          legFrontA = -15;
-          legFrontB = -17;
-          tailAngle = jumpDir * -25;
-        } else if (t < 0.88) {
-          // descending, front paws reach forward to meet the ground
-          const k = (t - 0.55) / 0.33;
-          squashX = lerp(0.97, 1.05, k);
-          squashY = lerp(1.05, 0.9, k);
-          legBackY = lerp(-20, -6, k);
-          legFrontA = lerp(-15, 10, k);
-          legFrontB = lerp(-17, 12, k);
-          tailAngle = jumpDir * lerp(-25, -12, k);
+          // flying, fully stretched
+          const k = (t - 0.15) / 0.4;
+          squashX = 1.14;
+          squashY = 0.94;
+          kick = 1;
+          reach = lerp(0.9, 1, k);
+          tuck = 0;
+        } else if (t < 0.85) {
+          // coming down: hind legs swing forward, front paws reach for the ledge
+          const k = (t - 0.55) / 0.3;
+          squashX = lerp(1.14, 1.03, k);
+          squashY = lerp(0.94, 1, k);
+          kick = lerp(1, 0.05, k);
+          reach = lerp(1, 0.5, k);
+          tuck = lerp(0, 0.55, k);
         } else {
-          // final approach, gathering for contact
-          const k = (t - 0.88) / 0.12;
-          squashX = lerp(1.05, 1.1, k);
-          squashY = lerp(0.9, 0.85, k);
-          legBackY = lerp(-6, 2, k);
-          legFrontA = lerp(10, 6, k);
-          legFrontB = lerp(12, 6, k);
-          tailAngle = jumpDir * lerp(-12, -8, k);
+          // gathering for contact
+          const k = (t - 0.85) / 0.15;
+          squashX = lerp(1.03, 1.06, k);
+          squashY = lerp(1, 0.92, k);
+          kick = 0;
+          reach = lerp(0.5, 0.15, k);
+          tuck = lerp(0.55, 0.15, k);
         }
 
         render.override = {
-          tilt: jumpDir * (6 + Math.sin(t * Math.PI) * 9),
+          // The body follows its own flight path: steeply nose-up leaping to
+          // a higher ledge, nose-down dropping to a lower one, flatter on a
+          // long level jump.
+          tilt: jumpDir * clamp((Math.atan2(
+            (toTop - fromTop) - Math.PI * arc * Math.cos(Math.PI * t),
+            Math.max(60, Math.abs(toLeft - fromLeft))
+          ) * 180) / Math.PI * 0.7, -38, 38),
           squashX,
           squashY,
-          legBackY,
-          legFrontA,
-          legFrontB,
-          tailAngle,
+          reach,
+          kick,
+          tuck,
+          raise: 0,
+          walkAmt: 0,
+          // tail streams out straight behind, then lifts as it lands
+          tailAngle: lerp(-6, 10, t),
+          tailCurl: lerp(-18, 4, t),
+          tipCurl: lerp(0, -30, t),
           earFlat: t < 0.5,
         };
         // No render() call here, the continuous loop (started once in
@@ -1053,7 +1016,7 @@
       // Two beats, not one static squash: front paws contact and compress
       // hard, hind legs follow a moment later as it settles, then release
       // into a small recovery bounce before returning to idle/sit.
-      render.override = { squashX: 1.2, squashY: 0.76, tilt: 0, legFrontA: 6, legFrontB: 6, legBackY: 4, tailAngle: dir * -4 };
+      render.override = { squashX: 1.16, squashY: 0.8, tilt: 0, reach: 0, kick: 0, tuck: 0.2, tailAngle: 4 };
       render();
       spawnDust(x + canvas.offsetWidth / 2, y + h);
       target.classList.remove("is-landed");
@@ -1061,7 +1024,7 @@
       target.classList.add("is-landed");
       setTimeout(() => target.classList.remove("is-landed"), 420);
       setTimeout(() => {
-        render.override = { squashX: 0.95, squashY: 1.04, legBackY: -3, tailAngle: dir * 3 };
+        render.override = { squashX: 0.96, squashY: 1.03, tuck: 0, tailAngle: 8 };
         render();
       }, 110);
       setTimeout(() => {
@@ -1070,6 +1033,10 @@
         pose = r < 0.12 ? "sleep" : r < 0.45 ? "sit" : "idle";
         render();
         scheduleLocal();
+        if (scrollQueued) {
+          scrollQueued = false;
+          setTimeout(tryScrollJump, 300);
+        }
       }, 260);
     }
 
@@ -1124,12 +1091,19 @@
     // scrolls either. ----
     function localActivity() {
       // Stays put (no wandering off or jumping away) while the cursor rests on it.
+      // The cat may have walked out from under a cursor that hasn't moved
+      // since, which would otherwise leave it "hovered" and idle forever.
+      if (hovered && lastPointer && !isOverCat(lastPointer)) {
+        hovered = false;
+        document.documentElement.classList.remove("is-over-cat");
+        window.dispatchEvent(new Event("cathover"));
+      }
       if (busy() || document.hidden || hovered) {
         scheduleLocal();
         return;
       }
       const r = Math.random();
-      if (r < 0.12) {
+      if (r < 0.2) {
         // jump to another ledge on its own, not just when the page scrolls
         const others = visiblePlatforms().filter((p) => p !== platformEl);
         if (others.length) {
@@ -1140,43 +1114,46 @@
         pose = "idle";
         render();
         scheduleLocal();
-      } else if (r < 0.5 && platformEl) {
+      } else if (r < 0.45 && platformEl) {
         const catW = canvas.offsetWidth;
         const margin = 8;
         const minL = platformEl.offsetLeft + margin;
         const maxL = Math.max(minL, platformEl.offsetLeft + platformEl.offsetWidth - catW - margin);
         const target = minL + Math.random() * (maxL - minL);
+        localWalking = true;
         walkTo(target, walkDuration(target - (parseFloat(canvas.style.left) || 0)), () => {
+          localWalking = false;
           pose = Math.random() < 0.3 ? "sit" : "idle";
           render();
           scheduleLocal();
         });
-      } else if (r < 0.68) {
+      } else if (r < 0.55) {
         pose = "sit";
         render();
         scheduleLocal();
-      } else if (r < 0.78) {
+      } else if (r < 0.68) {
         pose = "sleep";
         render();
         scheduleLocal();
-      } else if (r < 0.88) {
+      } else if (r < 0.75) {
         // a stretch, held briefly, then back to idle
         pose = "stretch";
         render();
-        setTimeout(() => {
+        activityTimer = setTimeout(() => {
           pose = "idle";
           render();
           scheduleLocal();
         }, 750);
-      } else if (r < 0.96) {
-        // a quick grooming pause
+      } else if (r < 0.93) {
+        // a grooming session: lick a paw, wash the face
         pose = "groom";
+        groomStart = performance.now() / 1000;
         render();
-        setTimeout(() => {
+        activityTimer = setTimeout(() => {
           pose = "idle";
           render();
           scheduleLocal();
-        }, 1100);
+        }, GROOM_S * 1000);
       } else {
         pose = "idle";
         render();
@@ -1186,8 +1163,8 @@
 
     function scheduleLocal() {
       clearTimeout(localTimer);
-      const min = isCompact ? 5000 : 4500;
-      const max = isCompact ? 10000 : 9000;
+      const min = isCompact ? 3000 : 2000;
+      const max = isCompact ? 6000 : 4500;
       localTimer = setTimeout(localActivity, min + Math.random() * (max - min));
     }
 
@@ -1195,12 +1172,29 @@
     // scroll gesture doesn't fire a dozen jumps), but not probabilistic,
     // the first scroll after the cooldown clears always jumps. ----
     let lastScrollJump = 0;
+    let localWalking = false; // a stroll on its own ledge, which a scroll may cut short
+    let activityTimer = null; // ends a groom or stretch
+    let scrollQueued = false; // scrolled mid-jump: jump again once landed
     function tryScrollJump() {
       if (prefersReducedMotion) return;
       const now = performance.now();
-      if (busy() || now - lastScrollJump < 4000) return;
+      if (now - lastScrollJump < 1500) return;
+      // A stroll, a wash or a stretch gives way to the scroll at once; a
+      // jump already under way finishes first, then the next one follows.
+      const interruptible = pose === "groom" || pose === "stretch" || (pose === "walk" && localWalking);
+      if (busy() && !interruptible) {
+        if (pose === "walk" || pose === "crouch" || pose === "jump") scrollQueued = true;
+        return;
+      }
       const others = visiblePlatforms().filter((p) => p !== platformEl);
       if (!others.length) return;
+      if (interruptible) {
+        clearTimeout(activityTimer);
+        walkTo.id = (walkTo.id || 0) + 1; // stops the stroll where it is
+        localWalking = false;
+        if (platformEl) platformEl.classList.remove("is-active");
+        pose = "idle";
+      }
       lastScrollJump = now;
       const curLeft = parseFloat(canvas.style.left) || 0;
       goTo(pickJumpTarget(others, curLeft));
@@ -1350,7 +1344,7 @@
             render();
             scheduleLocal();
           });
-        }, 280);
+        }, 450);
       }
 
       window.addEventListener(
@@ -1362,6 +1356,7 @@
           const dy = e.clientY - (r.top + r.height / 2);
           const dist = Math.hypot(dx, dy) || 1;
 
+          lastPointer = e;
           setHovered(isOverCat(e));
 
           lastX = e.clientX;
