@@ -402,7 +402,9 @@
     ctx.rotate(((s.tailAngle + s.tailSwing * 0.35) * Math.PI) / 180);
     // (side view: a positive tipCurl lifts the tip; tailSwing is the tail's
     // own momentum, see render())
-    drawTail(ctx, 190, 4 + s.tailCurl, 12, 5.4, s.tailWave, s.tailTime, 14, 2.2, -s.tipCurl, s.tailSwing);
+    // A relaxed cat's tail: it drops down from the rump, curves back, and
+    // the tip sweeps up again at the end.
+    drawTail(ctx, 122, 72 + s.tailCurl, 12, 6, s.tailWave, s.tailTime, 14, 2.2, -s.tipCurl, s.tailSwing);
     ctx.restore();
 
     // far legs, a shade darker, behind the body
@@ -610,8 +612,8 @@
         // the tail tip: resting with a slight lift, curling up into a hook
         // when it flicks; on the move it trails with the tip up a little
         tipCurl:
-          pose === "walk" ? -40
-          : pose === "crouch" ? (wiggle ? -55 : -10)
+          pose === "walk" ? -22
+          : pose === "crouch" ? (wiggle ? -45 : -5)
           : pose === "sleep" ? -10
           : tailFlick ? -150 : -30,
         front: pose === "idle" || pose === "sit" || pose === "sleep" || pose === "groom" || pose === "pet",
@@ -672,13 +674,13 @@
             : pose === "jump"
             ? 0
             : pose === "crouch"
-            ? -18 + (wiggle ? Math.sin(t * 26) * 10 : 0)
+            ? -8 + (wiggle ? Math.sin(t * 26) * 10 : 0)
             : pose === "sit"
             ? Math.sin(t * 0.7) * 3
             : pose === "sleep"
             ? 20
             : pose === "stretch"
-            ? 25
+            ? 55
             : pose === "pet"
             ? 10 + Math.sin(t * 5) * 12
             : pose === "idle"
@@ -1031,8 +1033,9 @@
           raise: 0,
           walkAmt: 0,
           // tail streams out straight behind, then lifts as it lands
-          tailAngle: lerp(-6, 10, t),
-          tailCurl: lerp(-18, 4, t),
+          // streams out straight behind in the air
+          tailAngle: lerp(40, 46, t),
+          tailCurl: lerp(-62, -44, t),
           tipCurl: lerp(0, -30, t),
           earFlat: t < 0.5,
         };
