@@ -12,7 +12,9 @@ content (About, Education, Projects, Work, Experience, Stack, Contact) scrolls
 through the middle. An AI chatbot in the corner answers visitors' questions
 about Nishita's work.
 
-![Hero: the name over a night sky, with the cat asleep on a ledge](docs/screenshots/hero.jpg)
+![Landing screen: the cat resting on its back above "Psst, this cat guards the door." and an Enter button](docs/screenshots/landing.jpg)
+
+![Hero: the name over a night sky, with the cat sitting on a ledge and the "Click the cat to pet it" hint](docs/screenshots/hero.jpg)
 
 ## Screenshots
 
