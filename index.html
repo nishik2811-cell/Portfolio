@@ -13,9 +13,27 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=20261211x" />
+  <link rel="stylesheet" href="styles.css?v=20261212b" />
+  <!-- Landing screen (intro.js): once per visit, not for links straight to
+       a section. Set before first paint so the site never flashes first. -->
+  <script>
+    try {
+      if (!sessionStorage.getItem("introSeen") && !location.hash) document.documentElement.classList.add("intro-active");
+    } catch (e) {}
+  </script>
 </head>
 <body>
+
+  <div class="intro" id="intro" role="dialog" aria-label="Welcome">
+    <canvas class="intro__cat" aria-hidden="true"></canvas>
+    <div class="intro__text">
+      <p class="intro__eyebrow">Portfolio</p>
+      <p class="intro__name">Nishita Kumari</p>
+      <p class="intro__line">Math &amp; Computing student building at the intersection of code, curiosity, and creativity.</p>
+      <button type="button" class="btn btn--primary intro__enter">Enter</button>
+      <p class="intro__hint" aria-hidden="true">or press Enter</p>
+    </div>
+  </div>
 
   <!-- Night-world backdrop, fixed layers behind the whole page: a plain
        gradient sky, a moon, two silhouette hill layers, twinkling stars, a
@@ -281,7 +299,8 @@
   </dialog>
   <script src="data.js?v=20261211p"></script>
   <script src="script.js?v=20261211s"></script>
-  <script src="cat.js?v=20261211zm"></script>
+  <script src="cat.js?v=20261212t"></script>
+  <script src="intro.js?v=20261212w"></script>
   <script src="chat.js?v=20261209b"></script>
 </body>
 </html>

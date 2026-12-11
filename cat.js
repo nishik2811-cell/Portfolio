@@ -232,6 +232,9 @@
     }
   }
 
+  // The welcome screen poses the same mascot on its back.
+  window.portfolioCatArt = Object.freeze({ drawHead, FUR, FUR_SHADE, ACCENT, COLLAR });
+
   // Sitting cat, facing you: the original round, big-eyed sitting cat.
   function drawFront(ctx, s, turn) {
     const cx = 110;
@@ -1274,10 +1277,21 @@
     // petting again while it's already content just keeps it going.
     let lastPetAt = 0;
     function pet() {
-      if (prefersReducedMotion || (busy() && pose !== "pet")) return;
+      // Mid-jump it's in the air, so it can't stop for you then.
+      if (prefersReducedMotion || pose === "crouch" || pose === "jump") return;
       const now = Date.now();
+      if (pose !== "pet" && now - lastPetAt < 500) return; // a rapid double-click is one pet, not two
+      // Walking, stretching or washing: it stops right where it is to be
+      // petted (any planned jump at the end of the walk is dropped).
+      if (pose === "walk" || pose === "stretch" || pose === "groom") {
+        walkTo.id = (walkTo.id || 0) + 1;
+        localWalking = false;
+        clearTimeout(activityTimer);
+        if (platformEl) platformEl.classList.remove("is-active");
+        pose = "idle";
+      }
+      if (busy() && pose !== "pet") return;
       const first = pose !== "pet";
-      if (first && now - lastPetAt < 500) return; // a rapid double-click is one pet, not two
       lastPetAt = now;
       if (first) {
         canvas.classList.remove("is-poked");
