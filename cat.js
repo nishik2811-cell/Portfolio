@@ -56,6 +56,15 @@
   // upright triangular ears, round centered eyes, whiskers both sides,
   // front paws together, tail curling around from one side to the front.
   // Used for idle/sit/sleep, where there's no direction of travel to face.
+  // A cat's vertical slit pupil, drawn over the iris. s.pupil is its
+  // half-width: narrow when relaxed, round and wide when hunting or excited.
+  function drawPupil(ctx, ex, ey, s, irisH) {
+    ctx.fillStyle = "#1f2a3d";
+    ctx.beginPath();
+    ctx.ellipse(ex + s.lookX * 0.2, ey + s.lookY * 0.2, s.pupil, irisH - 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   function drawFront(ctx, s) {
     const cx = 110;
 
@@ -138,8 +147,9 @@
     const earShift = s.earFlat ? 4 : 0;
     ctx.fillStyle = FUR;
     ctx.beginPath();
+    const tw = s.earTwitch || 0;
     ctx.moveTo(cx - 34, headY - 16 + earShift);
-    ctx.lineTo(cx - 24, headY - 58 + earShift * 0.5);
+    ctx.lineTo(cx - 24 - 7 * tw, headY - 58 + earShift * 0.5 + 9 * tw);
     ctx.lineTo(cx - 2, headY - 20 + earShift);
     ctx.closePath();
     ctx.fill();
@@ -152,7 +162,7 @@
     ctx.fillStyle = ACCENT;
     ctx.beginPath();
     ctx.moveTo(cx - 27, headY - 22 + earShift);
-    ctx.lineTo(cx - 21, headY - 46 + earShift * 0.5);
+    ctx.lineTo(cx - 21 - 6 * tw, headY - 46 + earShift * 0.5 + 8 * tw);
     ctx.lineTo(cx - 9, headY - 24 + earShift);
     ctx.closePath();
     ctx.fill();
@@ -195,6 +205,7 @@
         ctx.beginPath();
         ctx.ellipse(ex, ey, 7, 8.5, 0, 0, Math.PI * 2);
         ctx.fill();
+        drawPupil(ctx, ex, ey, s, 8.5);
         ctx.fillStyle = "#eaf8ff";
         ctx.beginPath();
         ctx.arc(ex + 2, ey - 2.5, 2, 0, Math.PI * 2);
@@ -329,8 +340,9 @@
     ctx.fillStyle = FUR;
     const earShift = s.earFlat ? 4 : 0;
     ctx.beginPath();
+    const tw = s.earTwitch || 0;
     ctx.moveTo(headX - 30, headY - 22 + earShift);
-    ctx.lineTo(headX - 20, headY - 62 + earShift * 0.5);
+    ctx.lineTo(headX - 20 - 6 * tw, headY - 62 + earShift * 0.5 + 8 * tw);
     ctx.lineTo(headX - 3, headY - 26 + earShift);
     ctx.closePath();
     ctx.fill();
@@ -343,7 +355,7 @@
     ctx.fillStyle = ACCENT;
     ctx.beginPath();
     ctx.moveTo(headX - 24, headY - 27 + earShift);
-    ctx.lineTo(headX - 18, headY - 50 + earShift * 0.5);
+    ctx.lineTo(headX - 18 - 5 * tw, headY - 50 + earShift * 0.5 + 7 * tw);
     ctx.lineTo(headX - 8, headY - 29 + earShift);
     ctx.closePath();
     ctx.fill();
@@ -384,6 +396,7 @@
         ctx.beginPath();
         ctx.ellipse(ex, ey, 6.5, 8, 0, 0, Math.PI * 2);
         ctx.fill();
+        drawPupil(ctx, ex, ey, s, 8);
         ctx.fillStyle = "#eaf8ff";
         ctx.beginPath();
         ctx.arc(ex + 2, ey - 2.5, 2, 0, Math.PI * 2);
@@ -462,6 +475,25 @@
     let cursorCooldownUntil = 0;
     let lastCursorCheck = 0;
     let hovered = false; // pointer is over the cat
+    let earTwitch = 0; // 1 for a moment when an ear flicks
+    let tailFlick = 0; // 1 for a moment when the tail tip flicks
+    let wiggle = false; // the hip wiggle before a pounce
+    const hint = document.createElement("span");
+    hint.className = "cat-hint";
+    hint.textContent = canLook ? "Click the cat to pet it" : "Tap the cat to pet it";
+    hint.setAttribute("aria-hidden", "true");
+    let hintSeen = false;
+    try { hintSeen = localStorage.getItem("catPetted") === "1"; } catch {}
+    function placeHint() {
+      if (hintSeen || !hint.isConnected) return;
+      const left = (parseFloat(canvas.style.left) || 0) + canvas.offsetWidth / 2;
+      const top = parseFloat(canvas.style.top) || 0;
+      // Above the cat, or under its paws when the nav leaves no room above.
+      const below = top - 40 < navBottom();
+      hint.style.transform = below
+        ? `translate(${left}px, ${top + canvas.offsetHeight + 14}px) translate(-50%, 0)`
+        : `translate(${left}px, ${top}px) translate(-50%, -100%)`;
+    }
     let petTimer = null;
     let lastHeartAt = 0;
 
@@ -479,8 +511,22 @@
       );
     }
 
+    // Bottom edge of the fixed nav bar: a ledge high enough that the cat
+    // standing on it would poke up behind the nav gets skipped, or its
+    // head is cut off.
+    function navBottom() {
+      const nav = document.querySelector(".nav");
+      return nav ? nav.getBoundingClientRect().bottom : 0;
+    }
+    function catHeight() {
+      // Before the canvas is in the page, use the CSS size: clamp(64px, 9vw, 100px).
+      return canvas.offsetHeight || clamp(window.innerWidth * 0.09, 64, 100);
+    }
     function visiblePlatforms() {
-      return Array.from(worldEl.querySelectorAll(".platform")).filter((p) => p.offsetParent !== null);
+      const shown = Array.from(worldEl.querySelectorAll(".platform")).filter((p) => p.offsetParent !== null);
+      const limit = navBottom() + 4;
+      const clear = shown.filter((p) => p.offsetTop - catHeight() * 0.72 >= limit);
+      return clear.length ? clear : shown;
     }
 
     // Posture parameters that should ease toward their target rather than
@@ -497,11 +543,12 @@
     const SMOOTH_KEYS = [
       "dir", "lookX", "lookY", "squashX", "squashY", "tilt", "lift", "headBob",
       "tailAngle", "tailCurl", "legBackY", "legBackX", "legFrontA",
-      "legFrontB", "legFrontDip", "bodyDipY",
+      "legFrontB", "legFrontDip", "bodyDipY", "pupil", "earTwitch",
     ];
     const current = {};
     SMOOTH_KEYS.forEach((k) => (current[k] = 0));
     current.dir = 1;
+    current.pupil = 1.8;
     let lastRenderTime = performance.now();
 
     // Pure: today's desired posture, given the current pose/time. render()
@@ -520,18 +567,30 @@
         sleeping: pose === "sleep",
         grooming: pose === "groom",
         squashX: pose === "crouch" ? 1.1 : 1,
-        squashY: pose === "crouch" ? 0.84 : 1,
+        // Breathing: a slow, slight rise and fall instead of a head bob.
+        squashY:
+          pose === "crouch" ? 0.84
+          : pose === "idle" || pose === "sit" ? 1 + Math.sin(t * 1.4) * 0.012
+          : pose === "sleep" ? 1 + Math.sin(t * 0.9) * 0.02
+          : 1,
+        // Slit pupils: wide when hunting (crouched or mid-jump) or watching
+        // the cursor up close, narrow and relaxed otherwise.
+        pupil: pose === "crouch" || pose === "jump" ? 4.8 : hovered ? 3.6 : 1.8,
+        earTwitch,
         // A slight head-and-shoulders lean toward wherever it's looking.
-        tilt: pose === "idle" || pose === "sit" ? lookX * 1.2 : 0,
+        tilt:
+          pose === "idle" || pose === "sit" ? lookX * 1.2
+          : pose === "crouch" && wiggle ? Math.sin(t * 26) * 1.6
+          : 0,
         // A small vertical bob synced to the walk cycle (paws "contacting"
         // the ground twice per stride) on top of the sleep-only lift and a
         // slightly bigger, slower one while being pet (a content little
         // nuzzle rather than a walking bounce).
-        lift: pose === "sleep" ? 6 : pose === "pet" ? Math.sin(t * 3) * 2.2 : legWalk ? Math.abs(Math.sin(t * legSpeed)) * 4.5 : 0,
+        lift: pose === "sleep" ? 6 : pose === "pet" ? Math.sin(t * 3) * 2.2 : legWalk ? Math.abs(Math.sin(t * legSpeed)) * 1.8 : 0,
         earFlat: pose === "crouch",
         headBob:
           pose === "idle" || pose === "sit"
-            ? Math.sin(t * 1.6) * 1.4
+            ? Math.sin(t * 1.3) * 0.4
             : pose === "sleep"
             ? Math.sin(t * 0.8) * 1
             : pose === "pet"
@@ -543,17 +602,17 @@
             : pose === "jump"
             ? -18
             : pose === "crouch"
-            ? -6
+            ? -6 + (wiggle ? Math.sin(t * 26) * 10 : 0)
             : pose === "sit"
-            ? 8 + (hovered ? Math.sin(t * 4) * 9 : 0)
+            ? 8 + (hovered ? Math.sin(t * 4) * 9 : 0) + tailFlick * 16
             : pose === "sleep"
             ? 20
             : pose === "stretch"
             ? -55
             : pose === "pet"
             ? 10 + Math.sin(t * 5) * 12
-            : hovered && pose === "idle"
-            ? Math.sin(t * 4) * 9
+            : pose === "idle"
+            ? (hovered ? Math.sin(t * 4) * 9 : Math.sin(t * 0.9) * 3) + tailFlick * 16
             : 0,
         tailCurl: pose === "sit" || pose === "sleep" || pose === "pet" ? 14 : 0,
         legBackY: pose === "jump" ? -18 : pose === "crouch" ? 6 : pose === "stretch" ? -20 : 0,
@@ -609,6 +668,7 @@
       current.grooming = target.grooming;
       current.earFlat = target.earFlat;
       draw(ctx, Object.assign({}, current, render.override || {}));
+      placeHint();
     }
     render.override = null;
 
@@ -665,6 +725,30 @@
       h.style.setProperty("--dx", `${(Math.random() - 0.5) * 24}px`);
       worldEl.appendChild(h);
       setTimeout(() => h.remove(), 1100);
+    }
+
+    function scheduleTwitch() {
+      if (prefersReducedMotion) return;
+      setTimeout(() => {
+        if (pose === "idle" || pose === "sit" || pose === "sleep") {
+          if (Math.random() < 0.55) {
+            earTwitch = 1;
+            setTimeout(() => (earTwitch = 0), 140);
+          } else if (pose !== "sleep") {
+            tailFlick = 1;
+            setTimeout(() => (tailFlick = 0), 260);
+          }
+        }
+        scheduleTwitch();
+      }, 2500 + Math.random() * 4500);
+    }
+
+    // The slow blink, how cats say they're comfortable with you.
+    function slowBlink() {
+      if (prefersReducedMotion || busy() || blink) return;
+      blink = true;
+      render();
+      setTimeout(() => { blink = false; render(); }, 650);
     }
 
     function scheduleBlink() {
@@ -761,7 +845,12 @@
         lookY = -1;
         pose = "crouch";
         render();
-        setTimeout(() => launchJump(edgeLeft, target, targetCenterLeft, dir), CROUCH_MS + 140);
+        // A quick hip wiggle while crouched, then the pounce.
+        wiggle = !prefersReducedMotion;
+        setTimeout(() => {
+          wiggle = false;
+          launchJump(edgeLeft, target, targetCenterLeft, dir);
+        }, CROUCH_MS + 140 + (wiggle ? 420 : 0));
       }
 
       if (walkDist > 4) {
@@ -1038,6 +1127,11 @@
       worldEl.appendChild(canvas);
       placeOn(platformEl);
       canvas.style.opacity = "1";
+      if (!hintSeen) {
+        worldEl.appendChild(hint);
+        placeHint();
+        setTimeout(() => hint.classList.add("is-shown"), 1800);
+      }
       if (prefersReducedMotion) {
         render();
         return;
@@ -1069,6 +1163,12 @@
       }
       pose = "pet";
       spawnHeart();
+      if (!hintSeen) {
+        hintSeen = true;
+        hint.classList.remove("is-shown");
+        setTimeout(() => hint.remove(), 400);
+        try { localStorage.setItem("catPetted", "1"); } catch {}
+      }
       render();
       clearTimeout(petTimer);
       petTimer = setTimeout(() => {
@@ -1116,11 +1216,32 @@
         if (on === hovered) return;
         hovered = on;
         if (!on) stroke = 0;
+        if (on) setTimeout(() => { if (hovered) slowBlink(); }, 900);
         // Lets the site cursor (script.js) switch to its "Pet" cue.
         document.documentElement.classList.toggle("is-over-cat", on);
         window.dispatchEvent(new Event("cathover"));
       }
-      document.addEventListener("mouseleave", () => { setHovered(false); lookAtCentre(); });
+      document.addEventListener("mouseleave", () => { setHovered(false); lookAtCentre(); pendingLedge = null; });
+
+      // LEDGE: rest the cursor on another ledge and the cat jumps over to it.
+      let pendingLedge = null;
+      let ledgeTimer = null;
+      function ledgeUnder(e) {
+        if (e.target instanceof Element && e.target.closest(INTERACTIVE)) return null;
+        return visiblePlatforms().find((p) => {
+          const b = p.getBoundingClientRect();
+          return e.clientX >= b.left - 6 && e.clientX <= b.right + 6 && e.clientY >= b.top - 10 && e.clientY <= b.bottom + 6;
+        }) || null;
+      }
+      function jumpWhenReady(ledge) {
+        clearTimeout(ledgeTimer);
+        ledgeTimer = setTimeout(() => {
+          if (pendingLedge !== ledge || ledge === platformEl) return;
+          if (busy()) { jumpWhenReady(ledge); return; } // finish the current move first
+          pendingLedge = null;
+          goTo(ledge);
+        }, 280);
+      }
 
       window.addEventListener(
         "pointermove",
@@ -1132,6 +1253,13 @@
           const dist = Math.hypot(dx, dy) || 1;
 
           setHovered(isOverCat(e));
+
+          const ledge = hovered ? null : ledgeUnder(e);
+          if (ledge !== pendingLedge) {
+            pendingLedge = ledge;
+            if (ledge && ledge !== platformEl) jumpWhenReady(ledge);
+            else clearTimeout(ledgeTimer);
+          }
           if (hovered) {
             const t = performance.now();
             if (t - strokeAt > 600) stroke = 0;
@@ -1206,6 +1334,7 @@
 
     scheduleBlink();
     scheduleGlance();
+    scheduleTwitch();
     start();
   }
 

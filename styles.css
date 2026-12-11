@@ -1347,6 +1347,31 @@ button.btn--ghost {
   animation: dustPuff 0.5s ease-out forwards;
 }
 
+/* "Click the cat to pet it", a small note above the cat until the visitor
+   has petted it once (cat.js remembers that in localStorage). Positioned
+   by transform every frame, so it follows the cat as it walks and jumps. */
+.cat-hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin-top: -6px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid rgba(184, 166, 242, 0.45);
+  border-radius: 100px;
+  background: rgba(10, 13, 24, 0.82);
+  color: var(--text);
+  font: 500 0.72rem/1.2 var(--font-body);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+.cat-hint.is-shown {
+  opacity: 1;
+}
+
 /* Hearts that float up while the cat is petted (cat.js spawnHeart). */
 .cat-heart {
   position: absolute;
