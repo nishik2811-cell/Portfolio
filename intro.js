@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------------------
 // The landing screen: the site's cat resting on its back over the
 // night sky, with the name, the tagline and an Enter button. Entering wakes
-// the cat, it rolls round once, then the screen zooms through into
-// the site and the hero's own reveal plays.
+// the cat, which turns, crouches and springs toward the viewer before
+// dropping out of view to reveal the portfolio.
 //
 // Shown once per browser session, and skipped for links straight to a
 // section (#projects ...). The inline script in index.html's <head> adds
@@ -30,34 +30,14 @@
   canvas.width = SIZE * scale;
   canvas.height = SIZE * scale;
 
-  let spin = 0;
-  let squash = 0; // -1 crouched down, +1 stretched out in the leap
-  let idleAngle = 0;
-  let rollStart = 0;
   let leaving = false;
+  let idleAngle = 0;
+  let dropDistance = 0;
+  let enteredAt = 0;
+  let resolution = scale;
   const tau = 2 * Math.PI;
 
-  function draw(t) {
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.clearRect(0, 0, SIZE, SIZE);
-    ctx.save();
-    // Pivot in the hollow between the head and tail: the belly follows an
-    // arc around it when rolling, as it would when the cat rocks on its back.
-    ctx.translate(SIZE / 2, SIZE / 2 - 34);
-    if (!leaving) {
-      // Rocks gently on its back, and every 9s rolls slowly all the way
-      // round (over 3.5s), easing in and out of the rock rather than
-      // snapping into it.
-      const cycle = t % 9;
-      const p = Math.min(1, Math.max(0, (cycle - 5.5) / 3.5));
-      const roll = tau * (0.5 - Math.cos(Math.PI * p) / 2);
-      const rock = 0.11 * Math.sin(t * 0.9) + 0.04 * Math.sin(t * 2.1);
-      idleAngle = roll + rock * (1 - Math.sin(Math.PI * p));
-    }
-    ctx.rotate(leaving ? rollStart + spin : idleAngle);
-    // slow breathing: the body swells a touch and settles
-    const breath = 1 + 0.016 * Math.sin(t * 1.5);
-    ctx.scale(1 + (breath - 1) * 0.4 - squash * 0.08, breath + squash * 0.12);
+  function restBody(t) {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
@@ -68,10 +48,17 @@
     const n = 18;
     const tail = [[118, 74]];
     let a = -1.2; // leaves the rump heading up
+    // How fast the body is rocking right now: the tail trails behind it
+    // (follow-through), so it swings with the rock instead of on its own.
+    const rockVel = leaving ? 0 : 0.099 * Math.cos(t * 0.9) + 0.084 * Math.cos(t * 2.1);
     for (let i = 1; i <= n; i++) {
       const k = i / n;
-      // curls back over toward the head at the tip, like a question mark
-      a -= 0.02 + 0.12 * k * k - Math.sin(t * 1.7 - i * 0.42) * 0.085 * k;
+      // Curls back over toward the head at the tip, like a question mark.
+      // On top: a quicker ripple running base → tip and a slow lazy swish,
+      // both growing toward the tip, plus the trailing follow-through.
+      const ripple = Math.sin(t * 2.8 - i * 0.55) * 0.075;
+      const swish = Math.sin(t * 1.1 - i * 0.22) * 0.055;
+      a -= 0.02 + 0.12 * k * k - (ripple + swish) * k - rockVel * 0.35 * k;
       const [x, y] = tail[i - 1];
       tail.push([x + Math.cos(a) * 7.2, y + Math.sin(a) * 7.2]);
     }
@@ -142,9 +129,13 @@
     ctx.stroke();
     ctx.restore();
 
-    ctx.translate(-128, 7);
-    ctx.rotate(-.12);
-    ctx.scale(.96, .96);
+  }
+
+  function face(t, turn, load, reach) {
+    ctx.save();
+    ctx.rotate(-.12 * (1 - turn));
+    const size = .96 + .24 * turn;
+    ctx.scale(size, size);
     // Collar: a band round the neck, drawn before the head so only the part
     // below the chin shows, with the bell hanging at the middle, the same
     // way the sitting cat wears it.
@@ -159,17 +150,150 @@
     ctx.arc(0, 46, 5.5, 0, tau);
     ctx.fill();
     drawHead(ctx, 0, 0, {
-      lookX: 1, lookY: 0, pupil: 3.2,
+      lookX: 1 - turn, lookY: 0, pupil: 3.2 + load, earFlat: reach > .4,
       blink: !leaving && t % 3.7 > 3.53
     }, 0);
     ctx.restore();
   }
 
+  function oval(x, y, rx, ry, angle, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, angle, 0, tau);
+    ctx.fill();
+  }
+
+  function springBody(t, load, kick) {
+    // The folded knees sit outside the ribs. The hocks extend behind
+    // the chest on push-off and recede as the face gets closer.
+    ctx.lineCap = "round";
+    ctx.lineWidth = 11;
+    ctx.strokeStyle = FUR_SHADE;
+    ctx.beginPath();
+    ctx.moveTo(21, 36);
+    ctx.bezierCurveTo(93, 37, 79, -27, 67 + 7 * Math.sin(t * 3), -28 - 27 * kick);
+    ctx.stroke();
+    oval(67 + 7 * Math.sin(t * 3), -28 - 27 * kick, 5.6, 6.3, -.25, ACCENT);
+    for (const side of [-1, 1]) {
+      const hip = side * (36 + 10 * load - 13 * kick);
+      oval(hip, 47 - load * 8, 21, 29 - load * 6, side * .22, FUR_SHADE);
+      const heelY = 74 - load * 17 + kick * 15;
+      ctx.lineWidth = 15 - 3 * kick;
+      ctx.strokeStyle = FUR_SHADE;
+      ctx.beginPath();
+      ctx.moveTo(hip, 53 - load * 7);
+      ctx.quadraticCurveTo(hip - side * 3, heelY - 13, hip + side * 5, heelY);
+      ctx.stroke();
+      oval(hip + side * 5, heelY, 13 - kick * 3, 11 + kick * 6, -side * .3, FUR);
+    }
+    oval(0, 35 - load * 4, 45 + load * 6 - kick * 9, 43 - load * 9, 0, FUR);
+  }
+
+  function forepaws(load, reach, descent) {
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      const x = 22 + (32 + side * 4) * reach - 7 * descent;
+      const y = 78 - 17 * load - (66 + side * 7) * reach + 23 * descent;
+      // The elbows open outward as the wrists turn their pads toward us.
+      ctx.beginPath();
+      ctx.moveTo(17, 32);
+      ctx.quadraticCurveTo(21 + 28 * reach, 59 - 11 * load, x, y);
+      ctx.lineWidth = 19 + 6 * reach;
+      ctx.strokeStyle = FUR;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.translate(x, y);
+      ctx.rotate(.23 * reach);
+      const size = 1 + .47 * reach;
+      ctx.scale(size, size);
+      oval(0, 0, 13, 11 + reach * 3, 0, FUR);
+      ctx.globalAlpha *= reach;
+      oval(0, 2.7, 6.4, 4.6, 0, ACCENT);
+      for (const toe of [-1, 0, 1]) {
+        oval(toe * 6, -6 + Math.abs(toe) * 2, 2.4, 3, toe * .28, ACCENT);
+      }
+      ctx.restore();
+    }
+  }
+
+  function eased(ms, duration) {
+    const u = Math.max(0, Math.min(1, ms / duration));
+    return u * u * (3 - 2 * u);
+  }
+
+  const spinDuration = 1.4;
+  const spinPause = .55;
+  const pushOff = 290;
+  const airTime = 540;
+
+  function draw(t, ms = 0) {
+    const turn = eased(ms, 215);
+    const flight = Math.max(0, Math.min(1, (ms - pushOff) / airTime));
+    const descent = Math.max(0, (flight - .36) / .64);
+    const kick = eased(ms - pushOff, 125);
+    const load = eased(ms - 65, 205) * (1 - kick);
+    const reach = eased(ms - pushOff + 35, 235);
+
+    ctx.setTransform(resolution, 0, 0, resolution, 0, 0);
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.save();
+    if (!leaving) {
+      const cycle = Math.max(0, t - .2) % (spinDuration + spinPause);
+      const p = Math.min(1, cycle / spinDuration);
+      const rock = .11 * Math.sin(t * .9) + .04 * Math.sin(t * 2.1);
+      idleAngle = tau * (.5 - Math.cos(Math.PI * p) / 2) + rock * (1 - Math.sin(Math.PI * p));
+    }
+    ctx.translate(SIZE / 2, SIZE / 2 - 34 + 37 * turn + 17 * load);
+    ctx.rotate(Math.atan2(Math.sin(idleAngle), Math.cos(idleAngle)) * (1 - turn));
+    const breath = .016 * Math.sin(t * 1.5) * (1 - turn);
+    ctx.scale(1 + breath * .4, 1 + breath);
+    ctx.translate(-128 * (1 - turn), 7 * (1 - turn));
+    // Keep the head and shoulders prominent as the curled body turns front-on.
+    ctx.scale(1 + .42 * turn, 1 + .42 * turn);
+
+    if (turn > 0) {
+      ctx.save();
+      ctx.globalAlpha = turn;
+      springBody(t, load, kick);
+      ctx.restore();
+    }
+    if (turn < 1) {
+      ctx.save();
+      ctx.globalAlpha = 1 - turn;
+      ctx.scale(1 - .85 * turn, 1 - .65 * turn);
+      ctx.translate(128, -7);
+      restBody(t);
+      ctx.restore();
+    }
+    face(t, turn, load, reach);
+    if (turn > 0) {
+      ctx.globalAlpha = turn;
+      forepaws(load, reach, eased(descent, .85));
+    }
+    ctx.restore();
+
+    if (flight > 0) {
+      // A quarter turn in the forward/down plane: approach fastest at
+      // takeoff, descend fastest at the exit. The screen-space X stays fixed.
+      const angle = flight * Math.PI / 2;
+      const depth = 1 + 1.55 * Math.sin(angle);
+      const y = dropDistance * (1 - Math.cos(angle)) * depth / 2.55;
+      canvas.style.transform = `translateY(${y}px) scale(${depth})`;
+    }
+  }
+
   let raf = 0;
   const start = performance.now();
   function frame(now) {
-    draw((now - start) / 1000);
-    raf = requestAnimationFrame(frame);
+    const ms = leaving ? now - enteredAt : 0;
+    draw((now - start) / 1000, ms);
+    if (ms >= pushOff + airTime - 150 && root.classList.contains("intro-active")) {
+      root.classList.remove("intro-active");
+      intro.classList.add("is-opening");
+    }
+    if (ms >= pushOff + airTime + 110) done();
+    else raf = requestAnimationFrame(frame);
   }
   if (reduced) draw(0);
   else raf = requestAnimationFrame(frame);
@@ -183,7 +307,7 @@
 
   function enter() {
     if (leaving) return;
-    rollStart = idleAngle;
+    enteredAt = performance.now();
     leaving = true;
     try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
     intro.classList.add("is-leaving");
@@ -195,44 +319,13 @@
       return;
     }
 
-    // Roll the right way up, crouch, then leap at you: a quick spring up,
-    // then it drops toward you, speeding up and growing until it fills
-    // the screen, as the page opens into the site.
-    const ROLL = 1400;
-    const CROUCH = 260;
-    const LEAP = 720;
-    const end = (Math.round(rollStart / (2 * Math.PI)) + 1) * 2 * Math.PI;
-    const t0 = performance.now();
-    function move(now) {
-      const ms = now - t0;
-      const p = Math.min(1, ms / ROLL);
-      spin = (end - rollStart) * (0.5 - Math.cos(Math.PI * p) / 2);
-      if (ms > ROLL) {
-        const c = Math.min(1, (ms - ROLL) / CROUCH);
-        squash = -Math.sin(c * Math.PI * 0.5); // sinks into a crouch
-      }
-      if (ms > ROLL + CROUCH) squash = 1; // stretched out in the air
-      if (ms < ROLL + CROUCH + LEAP) requestAnimationFrame(move);
-    }
-    requestAnimationFrame(move);
-
-    setTimeout(() => {
-      canvas.style.animation = "none"; // stop the resting bob
-      canvas.animate(
-        [
-          { transform: "translateY(0) scale(1)", easing: "cubic-bezier(0.2, 0.75, 0.4, 1)" },
-          { transform: "translateY(-12vh) scale(1.45)", offset: 0.3, easing: "cubic-bezier(0.55, 0, 0.9, 0.55)" },
-          { transform: "translateY(26vh) scale(7)", opacity: 1, offset: 0.88 },
-          { transform: "translateY(32vh) scale(8)", opacity: 0 },
-        ],
-        { duration: LEAP, fill: "forwards" }
-      );
-    }, ROLL + CROUCH);
-    setTimeout(() => {
-      root.classList.remove("intro-active"); // unlocks scrolling, plays the hero reveal
-      intro.classList.add("is-opening");
-    }, ROLL + CROUCH + LEAP * 0.45);
-    setTimeout(done, ROLL + CROUCH + LEAP + 300);
+    canvas.style.animation = "none";
+    const box = canvas.getBoundingClientRect();
+    dropDistance = innerHeight - (box.top + box.height / 2) + box.height * .65;
+    // Keep the face and toe pads crisp in the close-up.
+    resolution = Math.max(scale, 3);
+    canvas.width = canvas.height = SIZE * resolution;
+    draw((enteredAt - start) / 1000);
   }
 
   button.addEventListener("click", (e) => {
