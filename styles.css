@@ -1406,7 +1406,12 @@ button.btn--ghost {
   aspect-ratio: 220 / 180;
   left: 2%;
   top: 80%;
-  transform-origin: 50% 85%;
+  /* The canvas bitmap has 20px of spare room on every side (cat.js PAD) so
+     the tail is never clipped; scaling by 260/220 and 220/180 from the
+     centre shows that extra room around the same-sized cat, while the
+     layout box (which cat.js positions) stays the old 220x180 shape. */
+  scale: 1.181818 1.222222;
+  transform-origin: 50% 50%;
   pointer-events: auto;
   cursor: default;
   filter: brightness(var(--world-brightness, 1)) drop-shadow(0 8px 10px rgba(5, 7, 13, 0.5));
