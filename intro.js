@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // The landing screen: the site's cat resting on its back over the
-// night sky, with the name, the tagline and an Enter button. Entering wakes
+// night sky, with a playful line and an Enter button. Entering wakes
 // the cat, which turns, crouches and springs toward the viewer before
 // dropping out of view to reveal the portfolio.
 //

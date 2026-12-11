@@ -5,10 +5,12 @@
 **Live: [nishitakr.com](https://www.nishitakr.com)**
 
 A personal portfolio site built as a static page, no build step, no framework.
-It's themed as a night sky with a small cat mascot that hops between grassy
-ledges fixed to the screen edges while the actual content (About, Education,
-Projects, Work, Experience, Stack, Contact) scrolls through the middle. An AI
-chatbot in the corner answers visitors' questions about Nishita's work.
+It's themed as a night sky. Visitors are met by a landing screen with the cat
+resting on its back; entering sends it leaping toward you into the site. Inside,
+the same cat lives on grassy ledges fixed to the screen edges while the actual
+content (About, Education, Projects, Work, Experience, Stack, Contact) scrolls
+through the middle. An AI chatbot in the corner answers visitors' questions
+about Nishita's work.
 
 ![Hero: the name over a night sky, with the cat asleep on a ledge](docs/screenshots/hero.jpg)
 
@@ -24,6 +26,16 @@ chatbot in the corner answers visitors' questions about Nishita's work.
 
 ## What's on the page
 
+- **Landing screen** (`intro.js`): the cat resting on its back over the night
+  sky, rocking, breathing and slowly rolling, its tail rippling. The line
+  "Psst, this cat guards the door." sits above an Enter button. Entering
+  (click, Enter, Space or Esc) makes the cat spring toward you as the screen
+  opens into the site, and only then does the hero's own reveal play. It is
+  shown once per browser session, never for links straight to a section
+  (`/#projects`), and reduced motion gets a plain fade.
+- **Hero**: name, tagline, and buttons to explore the work, open the resume,
+  or **Copy profile for AI**, which copies `llms.txt` (the whole profile as
+  plain text) to paste into ChatGPT, Claude or any AI agent.
 - **Projects** appear in a looping gallery you can swipe, drag or browse with arrows and a numbered scrubber. Hovering lifts the card toward the pointer. Opening a card reveals a full-page overview with screenshots, contribution notes and links. The color transition reverses on close and respects reduced motion.
 - **Currently Working On**: FunDora, a book chapter and ongoing DSA practice. FunDora also leads the project list in the “Copy profile for AI” text.
 - **Experience & Activities**: a timeline; entries can carry a photo and link
@@ -34,34 +46,49 @@ chatbot in the corner answers visitors' questions about Nishita's work.
 
 ## Structure
 
-- `index.html`: page markup and section layout
+- `index.html`: page markup and section layout, plus a tiny inline script in
+  `<head>` that decides before first paint whether the landing screen shows
 - `styles.css`: all styling: the night-sky background, ledges, shooting stars, and animations
 - `data.js`: portfolio content (education, tech stack, projects, experience, contact links) as one editable data object
 - `script.js`: scroll/reveal behavior, nav, and rendering `data.js` into the page
-- `cat.js`: the cat mascot: movement, ledge-hopping, and its animations
+- `cat.js`: the cat mascot: movement, ledge-hopping, and its animations. It
+  also shares its head drawing and colours (`window.portfolioCatArt`) so the
+  landing cat is the same cat
+- `intro.js`: the landing screen: the resting cat, its idle motion, and the
+  leap into the site
+- `llms.txt`: the full profile as plain text for AI agents (also what "Copy
+  profile for AI" copies)
 - `chat.js`: floating chatbot widget (button + panel), talks to `/api/chat`
 - `api/chat.js`: Vercel serverless function: LangChain.js + NVIDIA NIM, answers from `data.js`
 - `assets/`: project screenshots referenced from `data.js` (`image` field on each project/currently-working entry)
 - `resume.pdf`: the file every "Resume" link/button on the site points to
 - `docs/screenshots/`: the README screenshots
-- `desksprite/`: local reference repo (ignored, not part of the site)
 - `vercel.json`: gives `api/chat.js` up to 60 s to answer
 - `test/`: Node tests: local links and anchors, and `/api/chat` against a fake model and fake GitHub API
 - `.github/workflows/ci.yml`: runs the syntax check and tests on every push to `main` and every pull request
 
 ## The cat
 
-`cat.js` draws and animates the mascot living on the ledges. A few things
-it actually does:
+`cat.js` draws and animates the mascot living on the ledges. What it does:
 
-- **Wanders on its own**: idles, sits, sleeps, stretches, and grooms on a
-  randomized timer, then walks to a ledge edge and jumps to another one,
-  entirely decoupled from scrolling.
-- **Watches your cursor**: its eyes and head track the pointer continuously
-  on devices with a real mouse; occasionally, while idle or sitting, it'll
-  walk toward it.
-- **Click to pet**: click the cat and it closes its eyes and gives a happy
-  little tail curl and wag.
+- **Lives its own life**: every few seconds it picks something to do: sit,
+  look slowly around, doze off, stretch, wash its face (paw up, tongue out,
+  a wipe over the cheek), stroll along its ledge, or leap to another ledge.
+- **Jumps when you scroll**, and a scroll cuts a stroll, wash or stretch
+  short. Each leap is a real one: hind legs push off, front legs reach, and
+  the body tilts along its own flight path (nose up to a higher ledge, nose
+  down to a lower one).
+- **Follows you**: its eyes and head track the pointer on devices with a
+  mouse. Rest the pointer on another ledge and it jumps over to it; rest it
+  on the cat's own ledge and it walks over beside you.
+- **Pet it**: click (or tap) the cat, even while it's walking, and it stops,
+  closes its eyes, wags its tail and a heart pops up. Stroking back and forth
+  over it pets it too, and moving around a sleeping cat wakes it. A small
+  hint, "Click the cat to pet it", shows until the first pet.
+- **Moves like a cat**: it turns smoothly between facing you and walking side
+  on, walks with a diagonal gait, and its tail has momentum: it trails when
+  the cat sets off, swings when it stops and whips through a jump.
+- **Stays visible**: it never stands on a ledge hidden behind the nav bar.
 - **Reacts to landing**: the ledge it lands on gives a small settle bounce
   and its hanging vines sway.
 - **Respects `prefers-reduced-motion`**: the idle loop and cursor-tracking
@@ -88,8 +115,8 @@ surfaces rather than directly on the sky:
 
 ## Cache-busting
 
-`index.html` loads `styles.css`, `data.js`, `script.js`, `cat.js`, and every
-`resume.pdf` link with a manual `?v=YYYYMMDDx` query string. Bump the version
+`index.html` loads `styles.css`, `data.js`, `script.js`, `cat.js`, `intro.js`,
+`chat.js` and every `resume.pdf` link with a manual `?v=...` query string. Bump the version
 on whichever file you change, otherwise browsers (including your own local
 preview) will keep serving the previously cached copy instead of your edit.
 This bit us for real once already with a stale `data.js`, so it's worth
@@ -104,7 +131,9 @@ python -m http.server 8000
 ```
 
 then open `http://localhost:8000`. The chatbot won't answer there (no `/api`);
-it shows a fallback message instead.
+it shows a fallback message instead. The landing screen shows once per browser
+session; open a new tab (or run `sessionStorage.clear()` in the console and
+reload) to see it again.
 
 ## Tests and CI
 
