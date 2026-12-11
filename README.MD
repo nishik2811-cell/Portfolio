@@ -175,6 +175,9 @@ How it answers:
 
 - **Profile**: the system prompt carries `data.js` (education, projects,
   skills, experience, contact), so most questions need no tool call.
+- **The site itself**: a short `SITE` note in `api/chat.js` describes the cat
+  mascot and the landing screen, so "tell me about the cat" gets a real answer.
+  Keep it in step with `cat.js` and `intro.js` when the cat changes.
 - **GitHub tools**: three, so the bot can explore Nishita's GitHub on its own:
   - `get_github_repos` lists every public repo (up to 20), newest push first:
     a one- or two-sentence description (from the `data.js` text if the repo

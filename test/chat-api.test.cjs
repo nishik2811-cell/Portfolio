@@ -140,6 +140,20 @@ test("typo'd recent-work questions and their follow-ups still check GitHub", asy
   assert.equal(await forcedFor("What is Nishita's CGPA?"), "guessed", "profile questions skip the lookup");
 });
 
+test("questions about the site's cat are answered from the site notes", async () => {
+  script = ({ forced, convo }) => {
+    assert.ok(!forced, "no GitHub lookup needed for the mascot");
+    const system = convo[0][1];
+    assert.match(system, /About this website/);
+    assert.match(system, /mascot is a small cream-coloured cat/);
+    assert.match(system, /guards the door/);
+    return say("It's the site's cat. Click it to pet it.");
+  };
+  const { status, body } = await ask("Tell abt the cat");
+  assert.equal(status, 200);
+  assert.equal(body.reply, "It's the site's cat. Click it to pet it.");
+});
+
 test("answers that mention internals are rewritten once", async () => {
   script = ({ round }) =>
     round === 0 ? say("According to the GitHub tool, Nishita has 3 repos.") : say("Nishita has 3 repos.");
