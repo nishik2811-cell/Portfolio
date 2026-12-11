@@ -37,15 +37,6 @@
   let leaving = false;
   const tau = 2 * Math.PI;
 
-  function stroke(curve, color, width) {
-    ctx.beginPath();
-    ctx.moveTo(curve[0], curve[1]);
-    ctx.bezierCurveTo(...curve.slice(2));
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  }
-
   function draw(t) {
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, SIZE, SIZE);
@@ -151,15 +142,22 @@
     ctx.stroke();
     ctx.restore();
 
-    stroke([-153, 30, -139, 37, -110, 39, -97, 30], COLLAR, 8);
-    ctx.beginPath();
-    ctx.arc(-105, 39, 5, 0, tau);
-    ctx.fillStyle = COLLAR;
-    ctx.fill();
-
     ctx.translate(-128, 7);
     ctx.rotate(-.12);
     ctx.scale(.96, .96);
+    // Collar: a band round the neck, drawn before the head so only the part
+    // below the chin shows, with the bell hanging at the middle, the same
+    // way the sitting cat wears it.
+    ctx.strokeStyle = COLLAR;
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, 14, 28, 0.18 * Math.PI, 0.82 * Math.PI);
+    ctx.stroke();
+    ctx.fillStyle = COLLAR;
+    ctx.beginPath();
+    ctx.arc(0, 46, 5.5, 0, tau);
+    ctx.fill();
     drawHead(ctx, 0, 0, {
       lookX: 1, lookY: 0, pupil: 3.2,
       blink: !leaving && t % 3.7 > 3.53
