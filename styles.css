@@ -3223,17 +3223,11 @@ button.intro__enter.btn--primary {
   animation: introOut 0.9s ease forwards;
 }
 
-.intro.is-opening .intro__cat {
-  animation: introZoom 0.9s cubic-bezier(0.5, 0, 0.75, 0) forwards;
-}
+/* the cat's leap itself is run by intro.js */
 
 @keyframes introOut {
   0%, 30% { opacity: 1; }
   100% { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
-}
-
-@keyframes introZoom {
-  to { transform: scale(5); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

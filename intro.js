@@ -31,6 +31,7 @@
   canvas.height = SIZE * scale;
 
   let spin = 0;
+  let squash = 0; // -1 crouched down, +1 stretched out in the leap
   let idleAngle = 0;
   let rollStart = 0;
   let leaving = false;
@@ -53,10 +54,11 @@
     // arc around it when rolling, as it would when the cat rocks on its back.
     ctx.translate(SIZE / 2, SIZE / 2 - 34);
     if (!leaving) {
-      // Rocks gently on its back, and every 7s rolls slowly all the way
-      // round, easing in and out of the rock rather than snapping into it.
-      const cycle = t % 7;
-      const p = Math.min(1, Math.max(0, (cycle - 4.6) / 2.2));
+      // Rocks gently on its back, and every 9s rolls slowly all the way
+      // round (over 3.5s), easing in and out of the rock rather than
+      // snapping into it.
+      const cycle = t % 9;
+      const p = Math.min(1, Math.max(0, (cycle - 5.5) / 3.5));
       const roll = tau * (0.5 - Math.cos(Math.PI * p) / 2);
       const rock = 0.11 * Math.sin(t * 0.9) + 0.04 * Math.sin(t * 2.1);
       idleAngle = roll + rock * (1 - Math.sin(Math.PI * p));
@@ -64,7 +66,7 @@
     ctx.rotate(leaving ? rollStart + spin : idleAngle);
     // slow breathing: the body swells a touch and settles
     const breath = 1 + 0.016 * Math.sin(t * 1.5);
-    ctx.scale(1 + (breath - 1) * 0.4, breath);
+    ctx.scale(1 + (breath - 1) * 0.4 - squash * 0.08, breath + squash * 0.12);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
@@ -114,17 +116,8 @@
     ctx.bezierCurveTo(-27, 104, -63, 83, -81, 48);
     ctx.quadraticCurveTo(-90, 31, -91, 19);
     ctx.closePath();
-    ctx.fillStyle = FUR;
+    ctx.fillStyle = FUR; // one even colour, the same as the head
     ctx.fill();
-    // only the underside in soft shadow, like the walking cat's belly
-    ctx.save();
-    ctx.clip();
-    ctx.globalAlpha = 0.5;
-    ctx.fillStyle = FUR_SHADE;
-    ctx.beginPath();
-    ctx.ellipse(10, 186, 150, 34, -0.12, 0, tau);
-    ctx.fill();
-    ctx.restore();
 
 
     // Only the folds inside the silhouette need drawing. Leave the
@@ -204,20 +197,44 @@
       return;
     }
 
-    // wake up, roll round once, then zoom through into the site
+    // Roll the right way up, crouch, then leap at you: a quick spring up,
+    // then it drops toward you, speeding up and growing until it fills
+    // the screen, as the page opens into the site.
+    const ROLL = 1400;
+    const CROUCH = 260;
+    const LEAP = 720;
+    const end = (Math.round(rollStart / (2 * Math.PI)) + 1) * 2 * Math.PI;
     const t0 = performance.now();
-    function roll(now) {
-      const p = Math.min(1, (now - t0) / 1300);
-      const e = 0.5 - Math.cos(Math.PI * p) / 2;
-      spin = e * Math.PI * 2;
-      if (p < 1) requestAnimationFrame(roll);
+    function move(now) {
+      const ms = now - t0;
+      const p = Math.min(1, ms / ROLL);
+      spin = (end - rollStart) * (0.5 - Math.cos(Math.PI * p) / 2);
+      if (ms > ROLL) {
+        const c = Math.min(1, (ms - ROLL) / CROUCH);
+        squash = -Math.sin(c * Math.PI * 0.5); // sinks into a crouch
+      }
+      if (ms > ROLL + CROUCH) squash = 1; // stretched out in the air
+      if (ms < ROLL + CROUCH + LEAP) requestAnimationFrame(move);
     }
-    requestAnimationFrame(roll);
+    requestAnimationFrame(move);
+
+    setTimeout(() => {
+      canvas.style.animation = "none"; // stop the resting bob
+      canvas.animate(
+        [
+          { transform: "translateY(0) scale(1)", easing: "cubic-bezier(0.2, 0.75, 0.4, 1)" },
+          { transform: "translateY(-12vh) scale(1.45)", offset: 0.3, easing: "cubic-bezier(0.55, 0, 0.9, 0.55)" },
+          { transform: "translateY(26vh) scale(7)", opacity: 1, offset: 0.88 },
+          { transform: "translateY(32vh) scale(8)", opacity: 0 },
+        ],
+        { duration: LEAP, fill: "forwards" }
+      );
+    }, ROLL + CROUCH);
     setTimeout(() => {
       root.classList.remove("intro-active"); // unlocks scrolling, plays the hero reveal
       intro.classList.add("is-opening");
-    }, 1150);
-    setTimeout(done, 1150 + 900);
+    }, ROLL + CROUCH + LEAP * 0.45);
+    setTimeout(done, ROLL + CROUCH + LEAP + 300);
   }
 
   button.addEventListener("click", (e) => {
