@@ -75,7 +75,7 @@
   // a wave that travels from base to tip and grows toward the tip, so it
   // moves like a real tail rather than swinging as one stiff piece. It
   // tapers, with the lavender tip on the last quarter.
-  function drawTail(ctx, startDeg, turnDeg, n, segLen, wave, time) {
+  function drawTail(ctx, startDeg, turnDeg, n, segLen, wave, time, width = 15) {
     let x = 0;
     let y = 0;
     let a = (startDeg * Math.PI) / 180;
@@ -92,7 +92,7 @@
     for (let i = 1; i <= n; i++) {
       const k = i / n;
       ctx.strokeStyle = k > 0.75 ? ACCENT : FUR;
-      ctx.lineWidth = 15 - 5 * k;
+      ctx.lineWidth = width * (1 - 0.4 * k);
       ctx.beginPath();
       ctx.moveTo(pts[i - 1][0], pts[i - 1][1]);
       ctx.lineTo(pts[i][0], pts[i][1]);
@@ -100,6 +100,22 @@
     }
   }
 
+  // ---- helpers for the smooth silhouette ----
+  function fillPath(ctx, color, build) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    build();
+    ctx.fill();
+  }
+
+  function shade(ctx, alpha, build) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    fillPath(ctx, FUR_SHADE, build);
+    ctx.restore();
+  }
+
+  // Sitting cat, facing you: the original round, big-eyed sitting cat.
   function drawFront(ctx, s) {
     const cx = 110;
 
@@ -276,204 +292,205 @@
 
   // Side-profile cat, used for walk/crouch/jump, where a direction of
   // travel (s.dir, flipped via the outer ctx.scale in draw()) matters.
-  // One leg in side view: a thick stroke from hip/shoulder to the paw, with
-  // a slight knee bend. Far-side legs are a shade darker, for depth.
-  function drawLeg(ctx, hipX, hipY, pawX, pawY, near) {
+  // One leg, as a tapered stroke through its joints, ending in a paw.
+  function drawLimb(ctx, pts, near, w0, w1) {
     const color = near ? FUR : FUR_SHADE;
     ctx.strokeStyle = color;
-    ctx.lineWidth = 13;
     ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(hipX, hipY);
-    ctx.quadraticCurveTo((hipX + pawX) / 2 - 3, (hipY + pawY) / 2, pawX, pawY - 3);
-    ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.ellipse(pawX + 2, pawY, 9, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (near) {
-      ctx.fillStyle = ACCENT;
-      ctx.globalAlpha = 0.5;
+    ctx.lineJoin = "round";
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineWidth = w0 + (w1 - w0) * (i / (pts.length - 1));
       ctx.beginPath();
-      ctx.ellipse(pawX + 2, pawY + 3, 6, 3, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.moveTo(pts[i - 1][0], pts[i - 1][1]);
+      ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
     }
+    const p = pts[pts.length - 1];
+    fillPath(ctx, color, () => ctx.ellipse(p[0] + 2, p[1], 7, 4.5, 0, 0, Math.PI * 2));
   }
 
   // The four legs for this frame. A walk is a diagonal gait: the near back
   // and far front legs move together, then the other pair. A paw lifts while
-  // it swings forward and stays planted while the body passes over it.
+  // it swings forward and stays planted while the body passes over it. Back
+  // legs bend at the knee (forward) and the hock (backward), like a cat's.
   function sideLegs(s) {
     const raise = s.raise || 0;
     const amt = s.walkAmt || 0;
-    const legs = [
-      { x: 72, hipY: 136, groundY: 158, ph: Math.PI, near: false, back: true },
-      { x: 132, hipY: 134, groundY: 160, ph: 0, near: false, back: false },
-      { x: 88, hipY: 138, groundY: 158, ph: 0, near: true, back: true },
-      { x: 148, hipY: 136, groundY: 160, ph: Math.PI, near: true, back: false },
+    const defs = [
+      { x: 70, ph: Math.PI, near: false, back: true },
+      { x: 142, ph: 0, near: false, back: false },
+      { x: 80, ph: 0, near: true, back: true },
+      { x: 152, ph: Math.PI, near: true, back: false },
     ];
-    return legs.map((l) => {
+    return defs.map((l) => {
       const a = (s.walkPhase || 0) + l.ph;
-      const swing = Math.sin(a) * 18 * amt;
-      const lift = Math.max(0, Math.cos(a)) * 8 * amt;
+      const swing = Math.sin(a) * 15 * amt;
+      const lift = Math.max(0, Math.cos(a)) * 7 * amt;
       const staticX = l.back ? 0 : l.near ? s.legFrontB : s.legFrontA;
       const staticY = l.back ? s.legBackY : s.legFrontDip;
-      return {
-        near: l.near,
-        hipX: l.x + swing * 0.25,
-        hipY: l.hipY - raise + (l.back ? s.bodyDipY * 0.5 : s.bodyDipY),
-        pawX: l.x + swing + staticX,
-        pawY: l.groundY + staticY - lift,
-      };
+      const pawX = l.x + swing + staticX * 0.6;
+      const pawY = 160 + staticY - lift;
+      if (l.back) {
+        const hip = [l.x - 2 + swing * 0.15, 124 - raise + s.bodyDipY * 0.5];
+        const knee = [hip[0] + 11, hip[1] + 15];
+        const hock = [pawX - 6, pawY - 13];
+        return { near: l.near, back: true, pts: [hip, knee, hock, [pawX, pawY]] };
+      }
+      const shoulder = [l.x + swing * 0.15, 126 - raise + s.bodyDipY];
+      const elbow = [shoulder[0] - 2, shoulder[1] + 12];
+      const wrist = [pawX - 1, pawY - 8];
+      return { near: l.near, back: false, pts: [shoulder, elbow, wrist, [pawX, pawY]] };
     });
   }
 
+  // Side view, used for walk/crouch/jump (s.dir flips it in draw()): a long,
+  // smooth body with a gently curved back, a small head on a neck, slim legs
+  // and a long tail.
   function drawSide(ctx, s) {
-    const raise = s.raise || 0;
-    const legs = sideLegs(s);
-    // ---- tail: a thick curved stroke behind the body ----
+    // 15% larger, from the ground under its feet, so the slim walking cat
+    // stands about as tall as the round sitting one and doesn't seem to
+    // shrink when it gets up.
     ctx.save();
-    ctx.translate(52, 128 - raise);
+    ctx.translate(110, 160);
+    ctx.scale(1.15, 1.15);
+    ctx.translate(-110, -160);
+    drawSideBody(ctx, s);
+    ctx.restore();
+  }
+
+  function drawSideBody(ctx, s) {
+    const r = s.raise || 0;
+    const dip = s.bodyDipY || 0;
+    const legs = sideLegs(s);
+    const tw = s.earTwitch || 0;
+
+    // tail, from the base of the spine
+    ctx.save();
+    ctx.translate(58, 108 - r);
     ctx.rotate((s.tailAngle * Math.PI) / 180);
-    drawTail(ctx, 205, 100 + s.tailCurl, 9, 10.5, s.tailWave, s.time);
+    drawTail(ctx, 205, 100 + s.tailCurl, 10, 8, s.tailWave, s.time, 10);
     ctx.restore();
 
-    // ---- far-side legs, behind the body ----
-    legs.filter((l) => !l.near).forEach((l) => drawLeg(ctx, l.hipX, l.hipY, l.pawX, l.pawY, false));
+    // far legs, a shade darker, behind the body
+    legs.filter((l) => !l.near).forEach((l) => drawLimb(ctx, l.pts, false, l.back ? 10 : 9, 7));
 
-    // ---- body (rides higher on a walk, so the legs show) ----
-    ctx.fillStyle = FUR;
-    ctx.beginPath();
-    ctx.ellipse(108, 120 + s.bodyDipY - raise, 54, 40, -0.06, 0, Math.PI * 2);
-    ctx.fill();
-    // haunch, so the back leg grows out of a thigh rather than the belly
-    ctx.beginPath();
-    ctx.ellipse(84, 128 + s.bodyDipY - raise, 22, 20, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = FUR_SHADE;
-    ctx.globalAlpha = 0.55;
-    ctx.beginPath();
-    ctx.ellipse(110, 145 + s.bodyDipY - raise, 40, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    // body: rump, a gently curved back rising to the shoulders, the neck,
+    // the chest and a tucked-up belly, as one smooth outline
+    fillPath(ctx, FUR, () => {
+      ctx.moveTo(54, 106 - r);
+      ctx.bezierCurveTo(70, 97 - r, 94, 99 - r + dip * 0.4, 114, 100 - r + dip * 0.6);
+      ctx.bezierCurveTo(132, 101 - r + dip, 146, 97 - r + dip, 156, 92 - r + dip);
+      ctx.bezierCurveTo(162, 89 - r + dip, 168, 88 - r + dip, 172, 90 - r + dip);
+      ctx.lineTo(178, 110 - r + dip);
+      ctx.bezierCurveTo(172, 118 - r + dip, 166, 126 - r + dip, 162, 132 - r + dip);
+      ctx.bezierCurveTo(158, 139 - r + dip, 150, 142 - r + dip, 138, 141 - r + dip);
+      ctx.bezierCurveTo(122, 141 - r + dip * 0.6, 104, 137 - r + dip * 0.4, 92, 138 - r);
+      ctx.bezierCurveTo(80, 139 - r, 68, 142 - r, 60, 138 - r);
+      ctx.bezierCurveTo(44, 132 - r, 42, 114 - r, 54, 106 - r);
+      ctx.closePath();
+    });
+    // thigh and belly shading for shape
+    // soft belly shading, for a rounded body rather than a flat cut-out
+    shade(ctx, 0.35, () => {
+      ctx.moveTo(84, 136 - r);
+      ctx.bezierCurveTo(104, 140 - r + dip * 0.5, 130, 142 - r + dip, 150, 138 - r + dip);
+      ctx.bezierCurveTo(130, 135 - r + dip, 106, 133 - r, 84, 136 - r);
+      ctx.closePath();
+    });
 
-    // ---- near-side legs, in front of the body ----
-    legs.filter((l) => l.near).forEach((l) => drawLeg(ctx, l.hipX, l.hipY, l.pawX, l.pawY, true));
+    // near legs, in front of the body
+    legs.filter((l) => l.near).forEach((l) => drawLimb(ctx, l.pts, true, l.back ? 11 : 10, 7.5));
 
-    // ---- collar ----
+    // collar round the neck
     ctx.strokeStyle = COLLAR;
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.arc(148, 112 - raise, 26, 0.35 * Math.PI, 0.95 * Math.PI);
-    ctx.stroke();
-    ctx.fillStyle = COLLAR;
-    ctx.beginPath();
-    ctx.arc(150, 134 - raise, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // ---- head, in profile, facing the way it's going: skull, a muzzle
-    // that sticks forward, one almond eye looking ahead, the near ear
-    // upright and the far ear just behind it ----
-    const hx = 166;
-    const hy = 84 + s.headBob - raise;
-    const tw = s.earTwitch || 0;
-    const earShift = s.earFlat ? 6 : 0;
-
-    // far ear, a shade darker, behind the head
-    ctx.fillStyle = FUR_SHADE;
-    ctx.beginPath();
-    ctx.moveTo(hx - 24, hy - 14 + earShift);
-    ctx.lineTo(hx - 22 - 5 * tw, hy - 50 + earShift * 0.6 + 6 * tw);
-    ctx.lineTo(hx - 6, hy - 22 + earShift);
-    ctx.closePath();
-    ctx.fill();
-
-    // skull, muzzle and chin
-    ctx.fillStyle = FUR;
-    ctx.beginPath();
-    ctx.ellipse(hx, hy, 34, 30, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(hx + 27, hy + 9, 17, 12.5, 0.12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(hx + 19, hy + 19, 11, 6.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // near ear, set back on the skull
-    ctx.beginPath();
-    ctx.moveTo(hx - 13, hy - 21 + earShift);
-    ctx.lineTo(hx + 1, hy - 60 + earShift * 0.6);
-    ctx.lineTo(hx + 14, hy - 23 + earShift);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = ACCENT;
-    ctx.beginPath();
-    ctx.moveTo(hx - 6, hy - 25 + earShift);
-    ctx.lineTo(hx + 1, hy - 49 + earShift * 0.6);
-    ctx.lineTo(hx + 8, hy - 26 + earShift);
-    ctx.closePath();
-    ctx.fill();
-
-    // cheek shading
-    ctx.fillStyle = FUR_SHADE;
-    ctx.globalAlpha = 0.35;
-    ctx.beginPath();
-    ctx.ellipse(hx + 6, hy + 14, 22, 10, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // eye: almond-shaped, looking straight ahead
-    const ex = hx + 15;
-    const ey = hy - 3;
-    if (s.blink) {
-      ctx.strokeStyle = "#5c5470";
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(ex - 6, ey + 1);
-      ctx.quadraticCurveTo(ex, ey + (s.happy ? -4 : 2), ex + 6, ey);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = EYE;
-      ctx.beginPath();
-      ctx.ellipse(ex, ey, 6, 7.5, 0.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#1f2a3d";
-      ctx.beginPath();
-      ctx.ellipse(ex + 1.5, ey, s.pupil * 0.75, 6, 0.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#eaf8ff";
-      ctx.beginPath();
-      ctx.arc(ex + 3, ey - 3, 1.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // nose at the tip of the muzzle, the mouth line under it
-    ctx.fillStyle = NOSE;
-    ctx.beginPath();
-    ctx.moveTo(hx + 42, hy + 3);
-    ctx.lineTo(hx + 44, hy + 9);
-    ctx.lineTo(hx + 38, hy + 8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#8a7f99";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 5;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(hx + 40, hy + 10);
-    ctx.quadraticCurveTo(hx + 37, hy + 16, hx + 30, hy + 15);
+    ctx.moveTo(160, 92 - r + dip);
+    ctx.quadraticCurveTo(167, 104 - r + dip, 177, 104 - r + dip);
     ctx.stroke();
+    fillPath(ctx, COLLAR, () => ctx.arc(173, 109 - r + dip, 3.4, 0, Math.PI * 2));
 
-    // whiskers, fanning forward from the muzzle
+    // head, in profile: crown, forehead sloping to a short nose, chin, jaw
+    const hx = 8;
+    const hy = 14 + s.headBob - r + dip;
+    const earShift = s.earFlat ? 6 : 0;
+    // far ear, behind
+    fillPath(ctx, FUR_SHADE, () => {
+      ctx.moveTo(hx + 153, hy + 68 + earShift);
+      ctx.lineTo(hx + 150 - 4 * tw, hy + 46 + earShift * 0.6 + 6 * tw);
+      ctx.lineTo(hx + 162, hy + 61 + earShift);
+      ctx.closePath();
+    });
+    fillPath(ctx, FUR, () => {
+      ctx.moveTo(hx + 152, hy + 74);
+      ctx.bezierCurveTo(hx + 154, hy + 61, hx + 169, hy + 56, hx + 180, hy + 61);
+      ctx.bezierCurveTo(hx + 185, hy + 64, hx + 188, hy + 69, hx + 191, hy + 75);
+      ctx.bezierCurveTo(hx + 193, hy + 78, hx + 192, hy + 82, hx + 189, hy + 83);
+      ctx.bezierCurveTo(hx + 188, hy + 87, hx + 184, hy + 90, hx + 178, hy + 90);
+      ctx.bezierCurveTo(hx + 170, hy + 92, hx + 160, hy + 90, hx + 155, hy + 85);
+      ctx.bezierCurveTo(hx + 150, hy + 82, hx + 150, hy + 78, hx + 152, hy + 74);
+      ctx.closePath();
+    });
+    // near ear, upright, set back on the crown
+    fillPath(ctx, FUR, () => {
+      ctx.moveTo(hx + 158, hy + 64 + earShift);
+      ctx.lineTo(hx + 161, hy + 41 + earShift * 0.6);
+      ctx.lineTo(hx + 172, hy + 59 + earShift);
+      ctx.closePath();
+    });
+    fillPath(ctx, ACCENT, () => {
+      ctx.moveTo(hx + 161, hy + 61 + earShift);
+      ctx.lineTo(hx + 162, hy + 47 + earShift * 0.6);
+      ctx.lineTo(hx + 168, hy + 59 + earShift);
+      ctx.closePath();
+    });
+    shade(ctx, 0.3, () => ctx.ellipse(hx + 171, hy + 83, 12, 6, -0.1, 0, Math.PI * 2)); // cheek
+
+    // eye: almond, looking ahead
+    const ex = hx + 179;
+    const ey = hy + 70;
+    if (s.blink) {
+      ctx.strokeStyle = "#5c5470";
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(ex - 4, ey + 1);
+      ctx.quadraticCurveTo(ex, ey + (s.happy ? -3 : 2), ex + 4, ey);
+      ctx.stroke();
+    } else {
+      fillPath(ctx, EYE, () => ctx.ellipse(ex, ey, 4, 4.6, -0.25, 0, Math.PI * 2));
+      fillPath(ctx, "#1f2a3d", () => ctx.ellipse(ex + 1, ey, Math.max(0.8, s.pupil * 0.45), 3.8, -0.25, 0, Math.PI * 2));
+      fillPath(ctx, "#eaf8ff", () => ctx.arc(ex + 1.8, ey - 1.8, 1, 0, Math.PI * 2));
+    }
+
+    // nose, mouth and whiskers
+    fillPath(ctx, NOSE, () => {
+      ctx.moveTo(hx + 190, hy + 75);
+      ctx.lineTo(hx + 193, hy + 78);
+      ctx.lineTo(hx + 189, hy + 79);
+      ctx.closePath();
+    });
+    ctx.strokeStyle = "rgba(92, 84, 112, 0.6)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(hx + 189, hy + 83);
+    ctx.quadraticCurveTo(hx + 186, hy + 86, hx + 181, hy + 85);
+    ctx.stroke();
     ctx.strokeStyle = "rgba(244, 236, 218, 0.85)";
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1;
     for (let i = -1; i <= 1; i++) {
       ctx.beginPath();
-      ctx.moveTo(hx + 33, hy + 10 + i * 3);
-      ctx.quadraticCurveTo(hx + 48, hy + 7 + i * 5, hx + 60, hy + 5 + i * 8);
+      ctx.moveTo(hx + 184, hy + 81 + i * 2);
+      ctx.quadraticCurveTo(hx + 193, hy + 78 + i * 4, hx + 201, hy + 77 + i * 6);
       ctx.stroke();
+    }
+
+    if (s.sleeping) {
+      const bob = Math.sin(performance.now() / 480) * 3;
+      ctx.fillStyle = "rgba(210, 220, 255, 0.8)";
+      ctx.font = "700 15px 'Space Grotesk', sans-serif";
+      ctx.fillText("z", hx + 178, hy + 46 + bob);
     }
   }
 
@@ -642,7 +659,7 @@
         lift: pose === "sleep" ? 6 : pose === "pet" ? Math.sin(t * 3) * 2.2 : 0,
         // Walking: body held up on straight legs, a small rise and fall twice
         // per stride (each pair of paws pushing off).
-        raise: legWalk ? 12 + Math.sin(walkPhase * 2) * 1.2 : 0,
+        raise: legWalk ? 3 + Math.sin(walkPhase * 2) * 1 : 0,
         walkAmt: legWalk ? 1 : 0,
         // How much the tail ripples: lazy at rest, a swish when you're on
         // it or petting it, a steady sway on a walk, barely asleep.
