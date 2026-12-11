@@ -64,7 +64,9 @@
   // tapers, with the lavender tip on the last quarter.
   // tipCurl (degrees) bends only the last third, so the tip can lift and
   // hook over on its own while the rest of the tail lies still.
-  function drawTail(ctx, startDeg, turnDeg, n, segLen, wave, time, width = 15, speed = 2.1, tipCurl = 0) {
+  // lag (degrees) bends the tail more and more toward the tip, so when the
+  // body moves the tip trails behind it like a real tail's weight.
+  function drawTail(ctx, startDeg, turnDeg, n, segLen, wave, time, width = 15, speed = 2.1, tipCurl = 0, lag = 0) {
     let x = 0;
     let y = 0;
     let a = (startDeg * Math.PI) / 180;
@@ -73,6 +75,7 @@
       const k = i / n;
       a += ((turnDeg / n) * Math.PI) / 180 + (Math.sin(time * speed - i * 0.6) * wave * k * Math.PI) / 180;
       if (k > 0.66) a += (tipCurl / (n / 3) * Math.PI) / 180;
+      a += ((lag * 2 * k) / n * Math.PI) / 180;
       x += Math.cos(a) * segLen;
       y += Math.sin(a) * segLen;
       pts.push([x, y]);
@@ -237,8 +240,8 @@
     // tip lifts and curls now and then
     ctx.save();
     ctx.translate(136, 150);
-    ctx.rotate(((s.tailAngle * 0.5) * Math.PI) / 180);
-    drawTail(ctx, 48, -58, 13, 7.5, s.tailWave, s.time, 15, 1.7, s.tipCurl);
+    ctx.rotate(((s.tailAngle * 0.5 + s.tailSwing * 0.15) * Math.PI) / 180);
+    drawTail(ctx, 48, -58, 13, 7.5, s.tailWave, s.tailTime, 15, 1.7, s.tipCurl, -s.tailSwing * 0.5);
     ctx.restore();
 
     // body, haunches + chest/shoulders as two stacked ellipses
@@ -396,9 +399,10 @@
     // tail, carried low behind, rippling, the tip lifting
     ctx.save();
     ctx.translate(45, 116 - r);
-    ctx.rotate((s.tailAngle * Math.PI) / 180);
-    // (side view: a positive tipCurl lifts the tip)
-    drawTail(ctx, 190, 4 + s.tailCurl, 12, 5.4, s.tailWave, s.time, 14, 4, -s.tipCurl);
+    ctx.rotate(((s.tailAngle + s.tailSwing * 0.35) * Math.PI) / 180);
+    // (side view: a positive tipCurl lifts the tip; tailSwing is the tail's
+    // own momentum, see render())
+    drawTail(ctx, 190, 4 + s.tailCurl, 12, 5.4, s.tailWave, s.tailTime, 14, 2.2, -s.tipCurl, s.tailSwing);
     ctx.restore();
 
     // far legs, a shade darker, behind the body
@@ -573,6 +577,18 @@
     const TURN_S = 0.34; // seconds for a full turn between the two views
     let lastRenderTime = performance.now();
     let walkPhase = 0; // radians; advances only while walking
+    // The tail's momentum: a springy swing driven by how the cat actually
+    // moves on screen. It lags when the cat sets off, swings past and
+    // settles when it stops, drags down on the way up a leap and lifts on
+    // the way down. tailTime runs faster the faster the cat moves, so a
+    // walk sends quicker ripples down it.
+    let lastPX = null;
+    let lastPY = null;
+    let velX = 0;
+    let velY = 0;
+    let tailSwing = 0;
+    let tailSwingV = 0;
+    let tailTime = 0;
 
     // Pure: today's desired posture, given the current pose/time. render()
     // (below) is the only thing that reads this, it's what gets eased
@@ -707,6 +723,29 @@
       current.happy = target.happy;
       current.walkPhase = walkPhase;
       current.time = now / 1000;
+      const px = parseFloat(canvas.style.left) || 0;
+      const py = parseFloat(canvas.style.top) || 0;
+      if (lastPX !== null && dt > 0 && !prefersReducedMotion) {
+        const vx = clamp((px - lastPX) / dt, -600, 600);
+        const vy = clamp((py - lastPY) / dt, -900, 900);
+        const k = 1 - Math.exp(-12 * dt);
+        const nvx = velX + (vx - velX) * k;
+        const forwardAccel = clamp(((nvx - velX) / dt) * dir, -1500, 1500);
+        velX = nvx;
+        velY += (vy - velY) * k;
+        // rising: the tail drags down; falling: it lifts; speeding up: it
+        // trails; slowing down: it swings forward
+        const target = clamp(velY * 0.08 - forwardAccel * 0.05, -38, 38);
+        tailSwingV += ((target - tailSwing) * 60 - tailSwingV * 7) * dt;
+        tailSwing += tailSwingV * dt;
+        tailTime += dt * (1 + Math.min(2, Math.abs(velX) / 35));
+      } else {
+        tailTime += dt;
+      }
+      lastPX = px;
+      lastPY = py;
+      current.tailSwing = tailSwing;
+      current.tailTime = tailTime;
       current.sleeping = target.sleeping;
       current.grooming = target.grooming;
       current.groomT = target.groomT;
