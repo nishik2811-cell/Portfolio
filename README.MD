@@ -31,7 +31,8 @@ about Nishita's work.
 - **Landing screen** (`intro.js`): the cat resting on its back over the night
   sky, rocking, breathing and slowly rolling, its tail rippling. The line
   "Psst, this cat guards the door." sits above an Enter button. Entering
-  (click, Enter, Space or Esc) makes the cat spring toward you as the screen
+  (the button or the Enter key; a stray click elsewhere does nothing) makes
+  the cat spring toward you as the screen
   opens into the site, and only then does the hero's own reveal play. It is
   shown once per browser session, never for links straight to a section
   (`/#projects`), and reduced motion gets a plain fade.

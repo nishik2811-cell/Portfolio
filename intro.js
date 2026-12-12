@@ -328,13 +328,11 @@
     draw((enteredAt - start) / 1000);
   }
 
-  button.addEventListener("click", (e) => {
-    e.stopPropagation();
-    enter();
-  });
-  intro.addEventListener("click", enter);
+  // Only the Enter button or the Enter key opens the site: a stray click or
+  // tap anywhere else on the landing screen does nothing.
+  button.addEventListener("click", enter);
   window.addEventListener("keydown", (e) => {
-    if (!leaving && (e.key === "Enter" || e.key === " " || e.key === "Escape")) {
+    if (!leaving && e.key === "Enter") {
       e.preventDefault();
       enter();
     }
