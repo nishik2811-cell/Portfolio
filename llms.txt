@@ -37,7 +37,7 @@ Refer to Nishita by name or as "they". All project code is public on GitHub; tea
 - [Contagion](https://github.com/nishik2811-cell/Contagion): stochastic SIR epidemic simulator on random, small-world and scale-free contact graphs, comparing vaccination, distancing, isolation and contact tracing; React, TypeScript, Vitest. Team project. Live: https://contagion-five.vercel.app
   - Nishita's part: extended Aryan's simulator with BFS contact tracing and CSV/PNG export, added screen-reader labels to the controls and fixed overlapping chart labels, added per-page code-splitting and set up CI.
 - [Git & GitHub Workshop](https://github.com/nishik2811-cell/Git-GitHub-Workshop): browser-based beginner Git course with nine modules, quizzes, guided stories and a 105-command cheat sheet. Live: https://gitgithubworkshop-ten.vercel.app/
-  - Nishita's part: built and taught the course: the Git engine (real SHA-1 ids, branches, merges, conflicts, stash, rebase), terminal push to real GitHub and the visual merge-conflict editor; integrated Aryan's lesson visuals; established automated CI validation against real Git behaviour.
+  - Nishita's part: built and taught the course: the Git engine (real SHA-1 ids, branches, merges, conflicts, stash, rebase), terminal push to real GitHub and the visual merge-conflict editor and the step-by-step lesson visuals (later updated by Aryan); established automated CI validation against real Git behaviour.
 
 ## Other projects
 

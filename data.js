@@ -251,7 +251,7 @@ const PORTFOLIO_DATA = {
       myPart:
         "I built and taught a nine-module Git course for first-year students: the Git simulator and practice lab (real SHA-1 commit ids, branches, merges, conflicts, stash, rebase), a VS Code-style editor, a terminal that pushes to a learner's real GitHub repository, and a merge editor that shows both sides of a conflict.",
       aiDirection:
-        "I integrated Aryan's step-by-step lesson visuals, made the workshop-demo repository for the hands-on task and tested the instructions as a beginner would. I set up automated validation against real Git in CI: the same exercises run in both and the output is compared line by line, which caught a branch-switch message printed in the wrong order.",
+        "I made the step-by-step lesson visuals (Aryan later updated them), made the workshop-demo repository for the hands-on task and tested the instructions as a beginner would. I set up automated validation against real Git in CI: the same exercises run in both and the output is compared line by line, which caught a branch-switch message printed in the wrong order.",
       tech: ["JavaScript", "HTML", "CSS", "Python", "Git", "GitHub API", "GitHub Actions"],
       stats: [["9", "modules"], ["105", "Git commands"], ["5", "guided stories"]],
       github: "https://github.com/nishik2811-cell/Git-GitHub-Workshop",
