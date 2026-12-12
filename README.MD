@@ -87,7 +87,8 @@ about Nishita's work.
 - **Pet it**: click (or tap) the cat, even while it's walking, and it stops,
   closes its eyes, wags its tail and a heart pops up. Stroking back and forth
   over it pets it too, and moving around a sleeping cat wakes it. A small
-  hint, "Click the cat to pet it", shows until the first pet.
+  hint, "Click the cat to pet it" ("Tap" on phones), shows on every visit
+  until the cat is petted, then stays hidden for the rest of that visit.
 - **Moves like a cat**: it turns smoothly between facing you and walking side
   on, walks with a diagonal gait, and its tail has momentum: it trails when
   the cat sets off, swings when it stops and whips through a jump.

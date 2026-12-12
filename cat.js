@@ -500,8 +500,11 @@
     hint.className = "cat-hint";
     hint.textContent = canLook ? "Click the cat to pet it" : "Tap the cat to pet it";
     hint.setAttribute("aria-hidden", "true");
+    // Shown on every visit until the cat is petted, then hidden for the rest
+    // of that visit (sessionStorage, not localStorage: a hint hidden forever
+    // after one pet left returning visitors wondering where it went).
     let hintSeen = false;
-    try { hintSeen = localStorage.getItem("catPetted") === "1"; } catch {}
+    try { hintSeen = sessionStorage.getItem("catPetted") === "1"; } catch {}
     function placeHint() {
       if (hintSeen || !hint.isConnected) return;
       const left = (parseFloat(canvas.style.left) || 0) + canvas.offsetWidth / 2;
@@ -1305,7 +1308,7 @@
         hintSeen = true;
         hint.classList.remove("is-shown");
         setTimeout(() => hint.remove(), 400);
-        try { localStorage.setItem("catPetted", "1"); } catch {}
+        try { sessionStorage.setItem("catPetted", "1"); } catch {}
       }
       render();
       clearTimeout(petTimer);
