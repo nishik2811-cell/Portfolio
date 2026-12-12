@@ -344,7 +344,7 @@ const about = `Nishita studies Mathematics & Computing and enjoys building pract
 // step with cat.js / intro.js (see the README's "The cat").
 const SITE = `About this website (Nishita's portfolio itself):
 - It is themed as a night sky. Its mascot is a small cream-coloured cat with blue eyes, lavender ear tips and a lavender collar with a bell. It lives on grassy ledges at the edges of the screen while the sections scroll through the middle.
-- The cat has a life of its own: it sits, slowly looks around, naps, stretches, washes its face, strolls along its ledge and leaps between ledges. It also jumps to another ledge when the visitor scrolls.
+- The cat has a life of its own on its ledge: it takes turns strolling, napping, stretching and washing its face, and sits and slowly looks around in between. It only jumps to another ledge when the visitor scrolls or rests the pointer near a ledge.
 - It reacts to visitors: its eyes follow the mouse, resting the pointer on another ledge makes it jump there, and clicking or tapping it (even while it is walking) pets it, so it closes its eyes, wags its tail and a heart pops up. Moving around a sleeping cat wakes it up.
 - The landing screen shows the same cat resting on its back with the line "Psst, this cat guards the door." Pressing Enter makes it leap toward the visitor and opens the site.
 - The cat is drawn with code on an HTML canvas, not images. Its basic behaviour loop is adapted from the open-source desksprite project (MIT licence); the drawing and the rest are the site's own.

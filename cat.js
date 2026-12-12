@@ -1132,11 +1132,12 @@
       return target;
     }
 
-    // ---- while the page is still: potter around on the CURRENT platform
-    // only (a short walk, a sit, a doze), never a cross-platform jump.
-    // Jumping is scroll's job (see tryScrollJump below), so the cat is
-    // never fully static, but doesn't wander off on its own between
-    // scrolls either. ----
+    // ---- while the page is still: the cat stays on its CURRENT ledge and
+    // takes turns walking, sleeping, stretching and washing its face, never
+    // the same one twice in a row. It only leaves the ledge when you scroll
+    // (tryScrollJump) or rest the pointer near another ledge (jumpWhenReady).
+    const ACTIVITIES = ["walk", "sleep", "stretch", "groom"];
+    let lastActivity = null;
     function localActivity() {
       // Stays put (no wandering off or jumping away) while the cursor rests on it.
       // The cat may have walked out from under a cursor that hasn't moved
@@ -1150,19 +1151,11 @@
         scheduleLocal();
         return;
       }
-      const r = Math.random();
-      if (r < 0.2) {
-        // jump to another ledge on its own, not just when the page scrolls
-        const others = visiblePlatforms().filter((p) => p !== platformEl);
-        if (others.length) {
-          const curLeft = parseFloat(canvas.style.left) || 0;
-          goTo(pickJumpTarget(others, curLeft));
-          return;
-        }
-        pose = "idle";
-        render();
-        scheduleLocal();
-      } else if (r < 0.45 && platformEl) {
+      const choices = ACTIVITIES.filter((x) => x !== lastActivity);
+      const next = choices[Math.floor(Math.random() * choices.length)];
+      lastActivity = next;
+      if (next === "walk" && platformEl) {
+        // a stroll to somewhere else on its own ledge
         const catW = canvas.offsetWidth;
         const margin = 8;
         const minL = platformEl.offsetLeft + margin;
@@ -1171,49 +1164,41 @@
         localWalking = true;
         walkTo(target, walkDuration(target - (parseFloat(canvas.style.left) || 0)), () => {
           localWalking = false;
-          pose = Math.random() < 0.3 ? "sit" : "idle";
+          pose = "sit";
           render();
           scheduleLocal();
         });
-      } else if (r < 0.55) {
-        pose = "sit";
-        render();
-        scheduleLocal();
-      } else if (r < 0.68) {
+      } else if (next === "sleep") {
+        // a doze, a little longer than the other activities
         pose = "sleep";
         render();
-        scheduleLocal();
-      } else if (r < 0.75) {
-        // a stretch, held briefly, then back to idle
+        scheduleLocal(2500);
+      } else if (next === "stretch") {
         pose = "stretch";
         render();
         activityTimer = setTimeout(() => {
-          pose = "idle";
+          pose = "sit";
           render();
           scheduleLocal();
-        }, 750);
-      } else if (r < 0.93) {
+        }, 1400);
+      } else {
         // a grooming session: lick a paw, wash the face
         pose = "groom";
         groomStart = performance.now() / 1000;
         render();
         activityTimer = setTimeout(() => {
-          pose = "idle";
+          pose = "sit";
           render();
           scheduleLocal();
         }, GROOM_S * 1000);
-      } else {
-        pose = "idle";
-        render();
-        scheduleLocal();
       }
     }
 
-    function scheduleLocal() {
+    function scheduleLocal(extra = 0) {
       clearTimeout(localTimer);
       const min = isCompact ? 3000 : 2000;
       const max = isCompact ? 6000 : 4500;
-      localTimer = setTimeout(localActivity, min + Math.random() * (max - min));
+      localTimer = setTimeout(localActivity, extra + min + Math.random() * (max - min));
     }
 
     // ---- scrolling is the jump trigger: rate-limited (so one continuous

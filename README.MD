@@ -74,11 +74,15 @@ about Nishita's work.
 
 `cat.js` draws and animates the mascot living on the ledges. What it does:
 
-- **Lives its own life**: every few seconds it picks something to do: sit,
-  look slowly around, doze off, stretch, wash its face (paw up, tongue out,
-  a wipe over the cheek), stroll along its ledge, or leap to another ledge.
-- **Jumps when you scroll**, and a scroll cuts a stroll, wash or stretch
-  short. Each leap is a real one: hind legs push off, front legs reach, and
+- **Lives its own life on its ledge**: every few seconds it takes turns
+  strolling along the ledge, dozing off, stretching and washing its face
+  (paw up, tongue out, a wipe over the cheek), never the same one twice in a
+  row, sitting and looking slowly around in between. It never leaves its
+  ledge on its own.
+- **Jumps only when you scroll or point**: scrolling sends it to another
+  ledge (a scroll cuts a stroll, wash or stretch short), and resting the
+  pointer near another ledge sends it there (see below). Each leap is a real
+  one: hind legs push off, front legs reach, and
   the body tilts along its own flight path (nose up to a higher ledge, nose
   down to a lower one).
 - **Follows you**: its eyes and head track the pointer on devices with a
