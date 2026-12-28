@@ -60,4 +60,5 @@ Refer to Nishita by name or as "they". All project code is public on GitHub; tea
 - Data & ML: Pandas, NumPy, scikit-learn, PyTorch, OpenCV, time-series forecasting, gradient boosting, feature engineering
 - LLMs: LangChain, LangGraph, Claude API, NVIDIA NIM, Ollama, tool calling
 - Backend: FastAPI, SQLAlchemy, Node.js, Express, REST APIs, Socket.IO, PostgreSQL, MySQL
+- Frontend & desktop: React, Next.js, Electron
 - Tools: Git, GitHub Actions, Docker, Vercel, Render, Vitest, Playwright, CMake
