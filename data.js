@@ -180,6 +180,26 @@ const PORTFOLIO_DATA = {
       ],
     },
     {
+      name: "Bonk Club",
+      description:
+        "A social study tracker with a cat that lives in a desktop notch. Friends run timed focus rounds together, keep goals and streaks, and can bonk anyone who is slacking off, which plays across that person's whole screen. An AI planner reads lecture files from Google Classroom, Drive or a computer and spreads the topics over the days left, giving free days more and days with classes, tasks or other plans less. Study groups have a weekly ranking that counts finished days as well as hours. The notch runs on Windows, Mac and Linux, shares one live timer with the site, controls the song that is playing and shows a wave that moves with the music.",
+      tech: ["Next.js", "Electron", "React", "TypeScript", "PostgreSQL (Neon)", "Google Classroom API", "NVIDIA NIM", "GitHub Actions"],
+      stats: [["251", "automated tests for the site"], ["3", "desktop systems run the notch"], ["Live", "on Vercel and Neon"]],
+      myPart:
+        "I led Bonk Club from the first idea to the live site and the desktop app, using AI tools to write and test the code. I designed the focus rounds, the streaks, the group points and the rules for who can be bonked. I also designed the notch, which docks to any edge of the screen, opens when the mouse rests on it and brings this portfolio's cat to the desktop with a scene for every season.",
+      aiDirection:
+        "I tested the planner on my own lecture slides, found that it was ignoring what was inside them, and set the rules it follows now. It keeps the lecture order, gives longer and harder lectures more time and shares a missed day over the days left. I set up the Google login, database, email and hosting, and the notch's clicks, sounds and updates are tested automatically on Windows, Mac and Linux before each release.",
+      github: "https://github.com/nishik2811-cell/Bonk-Club",
+      demo: "https://bonk-club.vercel.app",
+      download: { label: "Get the notch", url: "https://bonk-club.vercel.app/notch" },
+      image: "assets/bonk-club-screenshot.webp",
+      gallery: [
+        { image: "assets/project-gallery/bonk-club-notch.webp", caption: "The notch in spring, rain and winter, and moving with music" },
+        { image: "assets/project-gallery/bonk-club-bonk.webp", caption: "Getting bonked by a friend" },
+        { image: "assets/project-gallery/bonk-club-planner.webp", caption: "Changing a study plan in the planner chat" },
+      ],
+    },
+    {
       name: "Rooftop",
       description:
         "File, clipboard and chat sharing between phones and computers on the same local network, with no internet server or accounts; files and chat between browsers are end-to-end encrypted. Devices join from the browser by scanning a QR code, or through Rooftop Direct when there is no router. In one session you can send privately to one person, to several or to everyone, and recipients preview and save files one by one or as a batch.",
