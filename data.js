@@ -187,7 +187,7 @@ const PORTFOLIO_DATA = {
       description:
         "A social study tracker with a cat that lives in a desktop notch. Friends run timed focus rounds together, keep goals and streaks, and can bonk anyone who is slacking off, which plays across that person's whole screen. An AI planner reads lecture files from Google Classroom, Drive or a computer and spreads the topics over the days left, giving free days more and days with classes, tasks or other plans less. Study groups have a weekly ranking that counts finished days as well as hours. The notch runs on Windows, Mac and Linux, shares one live timer with the site, controls the song that is playing and shows a wave that moves with the music.",
       tech: ["Next.js", "Electron", "React", "TypeScript", "PostgreSQL (Neon)", "Google Classroom API", "NVIDIA NIM", "GitHub Actions"],
-      stats: [["251", "automated tests for the site"], ["3", "desktop systems run the notch"], ["Live", "on Vercel and Neon"]],
+      stats: [["256", "automated tests for the site"], ["3", "desktop systems run the notch"], ["Live", "on Vercel and Neon"]],
       myPart:
         "I led Bonk Club from the first idea to the live site and the desktop app, using AI tools to write and test the code. I designed the focus rounds, the streaks, the group points and the rules for who can be bonked. I also designed the notch, which docks to any edge of the screen, opens when the mouse rests on it and brings this portfolio's cat to the desktop with a scene for every season.",
       aiDirection:

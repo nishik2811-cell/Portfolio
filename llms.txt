@@ -32,7 +32,7 @@ Refer to Nishita by name or as "they". All project code is public on GitHub; tea
 
 ## Additional technical projects
 
-- [Bonk Club](https://github.com/nishik2811-cell/Bonk-Club): social study tracker with a cat that lives in a desktop notch. Friends run timed focus rounds together, keep goals and streaks and can bonk anyone who is slacking off. An AI planner reads lecture files from Google Classroom, Drive or a computer and spreads the topics over the days left. The site uses Next.js, TypeScript and PostgreSQL. The notch is an Electron app for Windows, Mac and Linux that shares one live timer with the site and controls the song that is playing. Live: https://bonk-club.vercel.app Notch: https://bonk-club.vercel.app/notch
+- [Bonk Club](https://github.com/nishik2811-cell/Bonk-Club): social study tracker with a cat that lives in a desktop notch. Friends run timed focus rounds together, keep goals and streaks and can bonk anyone who is slacking off. An AI planner reads lecture files from Google Classroom, Drive or a computer, spreads the topics over the days left and can be changed by chatting. To-dos, exams, deadlines and Classroom assignments sit beside it in one list and a calendar, and a timetable can be filled in from a photo. The site uses Next.js, TypeScript and PostgreSQL. The notch is an Electron app for Windows, Mac and Linux that shares one live timer with the site and controls the song that is playing. Live: https://bonk-club.vercel.app Notch: https://bonk-club.vercel.app/notch
   - Nishita's part: led it from the first idea to the live site and the desktop app, using AI tools to write and test the code. Designed the focus rounds, streaks, group points, bonk rules and the notch, tested the planner on their own lecture slides and set the rules it follows, and set up the Google login, database, email and hosting.
 - [The Crimson Sleep](https://github.com/nishik2811-cell/THE-CRIMSON-SLEEP): 2D game in C++17 and SFML 3 whose game logic uses hand-written, unit-tested data structures instead of STL containers (stack, queue, heap, linked list, BST, graph, string): the house is a graph searched with BFS/DFS, enemies path with A*, game state updates in real time with save and load, and a live console visualises the structures. Team of four.
   - Nishita's part: built the enemy behaviour systems (an eight-state spider AI combining hearing, line of sight and A*, plus distinct rules for other enemies), the damage and recovery model, the two-phase boss fight, save-state persistence and the live data-structure console; set up cross-platform builds and tests for Windows, macOS and Linux. Aryan contributed the Windows launcher.
@@ -46,6 +46,12 @@ Refer to Nishita by name or as "they". All project code is public on GitHub; tea
 - [Knight on the Rise](https://github.com/nishik2811-cell/Knight-on-the-Rise): pixel-art platformer in Godot 4 and GDScript. Nishita built the game and level, debugged a controls issue near enemies, added the slime-stomp mechanic, fixed a level-design accessibility issue and published the browser build. Play: https://nishik2811-cell.itch.io/knight-on-the-rise
 - [ARGUS](https://github.com/nishik2811-cell/ARGUS): C++ OOP crime-record analysis with location risk scores over 500 records from 20 Indian cities. Team of four. Nishita designed the record classes, built CSV import and export, added the sample dataset and wrote the location scoring.
 - [This portfolio](https://github.com/nishik2811-cell/Portfolio): static site with a serverless LLM chatbot (LangChain, NVIDIA NIM) that answers from the profile and explores the GitHub repos through tool calls; tested in GitHub Actions CI with a mocked model and GitHub API.
+
+## Open source
+
+- SymPy, the Python computer algebra system: two pull requests, both open and not merged yet.
+  - [#31735](https://github.com/sympy/sympy/pull/31735): stops `solve` returning a solution for systems of equations that have none.
+  - [#31778](https://github.com/sympy/sympy/pull/31778): stops `product` crashing on polynomials whose roots cannot be found.
 
 ## Experience & activities
 
