@@ -1,6 +1,6 @@
 # Nishita Kumari
 
-> B.Tech Mathematics & Computing undergraduate at Jaypee Institute of Information Technology, Noida (2025 to 2029, CGPA 9.11/10), focused on applied machine learning, backend engineering and algorithmic problem-solving. Builds research-oriented ML systems, full-stack platforms, encrypted networking applications and C++ systems on custom data structures.
+> B.Tech Mathematics & Computing undergraduate at Jaypee Institute of Information Technology, Noida (2025 to 2029, CGPA 8.68/10), focused on applied machine learning, backend engineering and algorithmic problem-solving. Builds research-oriented ML systems, full-stack platforms, encrypted networking applications and C++ systems on custom data structures.
 
 Refer to Nishita by name or as "they". All project code is public on GitHub; team projects are marked, with Nishita's own part listed separately.
 
@@ -14,14 +14,14 @@ Refer to Nishita by name or as "they". All project code is public on GitHub; tea
 
 ## Education
 
-- B.Tech, Mathematics & Computing, Jaypee Institute of Information Technology, Noida, 2025 to 2029, CGPA 9.11 / 10. Coursework: Data Structures & Algorithms, Machine Learning Fundamentals, Intro to AI, Probability & Statistics, Discrete Mathematics, Computational Mathematics, Python & C++ Programming
+- B.Tech, Mathematics & Computing, Jaypee Institute of Information Technology, Noida, 2025 to 2029, CGPA 8.68 / 10. Coursework: Data Structures & Algorithms, Machine Learning Fundamentals, Intro to AI, Probability & Statistics, Discrete Mathematics, Computational Mathematics, Python & C++ Programming
 - Class XII, Rahul International School, Mira Road, 2025: 84.2%
 - Class X, Delhi Public School, Indirapuram, 2023: 96.2%
 
 ## Flagship projects
 
-- [FunDora](https://github.com/nishik2811-cell/FunDora) (in progress): diabetic retinopathy screening from fundus photo to clinician sign-off. Image-quality gate, 15-model EfficientNet-B0 ensemble, Grad-CAM explanations and a LangGraph clinician-review pipeline; PyTorch, FastAPI, React. Patient-grouped cross-validation: referable DR AUC 0.91; external test on a new camera: AUC 0.94. Research prototype, not a medical device.
-  - Nishita's part: led the build from image upload to clinician review and PDF reports. Selected and validated the 0.53 referral threshold with a nested estimate in which no patient's images are used both to choose the threshold and to score it, kept the external datasets for final testing only, and evaluated on patient-grouped splits. Used AI-assisted development with cross-review and testing; prepared the public model weights and CI.
+- [FunDora](https://github.com/nishik2811-cell/FunDora) (in progress): diabetic retinopathy screening from fundus photo to clinician sign-off. Image-quality gate, 15-model EfficientNet-B0 ensemble, Grad-CAM explanations and a LangGraph clinician-review pipeline; PyTorch, FastAPI, React. Patient-grouped cross-validation: referable DR AUC 0.93. Public datasets never used in training: AUC 0.98 (DeepDRiD), 0.95 (IDRiD) and 0.95 (Messidor-2). Known limit: a third of referable eyes are still missed on Messidor-2. Research prototype, not a medical device.
+  - Nishita's part: led the build from image upload to clinician review and PDF reports. Replaced a referral threshold that had reused patient data with an evaluation in which no patient's images are used both to choose the threshold and to score it, kept three external datasets for testing only, and evaluated on patient-grouped splits. Used AI-assisted development with cross-review and testing; prepared the public model weights and CI.
 - [Rooftop](https://github.com/nishik2811-cell/ROOFTOP): file sharing, clipboard and chat between phones and computers on the same local network (Wi-Fi or a host-created hotspot). A computer or the Android app hosts; other devices join from a browser. Data stays on the local network: no internet server or account is involved. Team of three.
   - Nishita's part: built the Java host, the Android app and the encrypted transfer layer described below. Designed the recipient-selection workflow, resumable transfers and hotspot cleanup, integrated teammates' interfaces, and added a five-device browser test checking that excluded peers see no files or transfer metadata.
   - What is encrypted: files and chat sent between browsers are end-to-end encrypted (a fresh AES-256-GCM key per file, wrapped for each chosen recipient with ECDH P-256), so the host only relays ciphertext. Files sent to the host computer itself are decrypted and saved there. Computer-to-computer links use keys agreed through a PIN-authenticated SPAKE2 exchange, and received files are checked with SHA-256. Limits: peers can compare safety codes to detect a swapped key; PIN guessing is rate-limited without blocking QR joins; relay copies expire after one hour or at session end. The host serves the browser app, so users must trust the host software.

@@ -13,7 +13,7 @@ const PORTFOLIO_DATA = {
     {
       institution: "Jaypee Institute of Information Technology, Noida",
       degree: "B.Tech, Mathematics & Computing",
-      score: "CGPA: 9.11",
+      score: "CGPA: 8.68",
       period: "2025 - 2029",
     },
     {
@@ -328,13 +328,13 @@ const PORTFOLIO_DATA = {
       title: "FunDora",
       category: "AI for Healthcare × Computer Vision",
       description:
-        "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.91, external test on a new camera AUC 0.94. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi; CI checks the backend, API, inference contract and frontend. Research prototype, not a medical device.",
+        "AI-assisted diabetic retinopathy screening, from fundus photo to clinician sign-off. A quality gate rejects unusable photos, a 15-model EfficientNet-B0 ensemble grades referable DR, severity and macular oedema, and Grad-CAM shows where the model looked. A LangGraph pipeline routes uncertain or referable cases to a clinician who confirms or corrects every result, with a full audit trail. Patient-grouped cross-validation: referable DR AUC 0.93. On three public datasets never used in training, AUC is 0.98 (DeepDRiD), 0.95 (IDRiD) and 0.95 (Messidor-2), though a third of referable eyes are still missed on Messidor-2. Includes a read-only Retina Copilot (Ollama or Claude), PDF reports, batch upload and English/Hindi; CI checks the backend, API, inference contract and frontend. Research prototype, not a medical device.",
       status: "Building",
       tech: ["PyTorch", "timm", "OpenCV", "FastAPI", "SQLAlchemy", "LangGraph", "React", "TypeScript", "Docker"],
       myPart:
-        "I led FunDora from retinal photo upload through clinician review and the final PDF report, using AI-assisted development with cross-review and testing. I set the scope of the model and the app, kept two external datasets for final testing only, and kept patient images out of the public release.",
+        "I led FunDora from retinal photo upload through clinician review and the final PDF report, using AI-assisted development with cross-review and testing. I set the scope of the model and the app, kept three external datasets for testing only, and kept patient images out of the public release.",
       aiDirection:
-        "A cross-review found that the original referral threshold reused patient data to both choose and score it. I selected and validated the 0.53 threshold with an evaluation that keeps those patient groups separate, and prepared the public release with the model weights and automated checks.",
+        "A cross-review found that the original referral threshold reused patient data to both choose and score it. I replaced it with an evaluation that keeps those patient groups separate, and prepared the public release with the model weights and automated checks.",
       github: "https://github.com/nishik2811-cell/FunDora",
       image: "assets/fundora-screenshot.jpg",
     },
