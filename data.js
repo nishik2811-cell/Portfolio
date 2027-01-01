@@ -149,9 +149,9 @@ const PORTFOLIO_DATA = {
     {
       name: "Stale Spreadsheet Results",
       description:
-        "A small study of what an AI agent reports when its spreadsheet tool shows an outdated result. Qwen3 8B edited one input in each of ten worksheets and reported the recalculated total. When the tool showed the old total once, all ten answers were right. In an exploratory follow-up it showed the old total twice, and all ten answers were wrong, yet every saved file was correct. A grader that checked only the file would have given full marks. The delay was deliberate, and only one model and one worksheet layout were tested.",
+        "A small study of what an AI agent reports when its spreadsheet tool shows an outdated result. Qwen3 8B edited one input in each of ten worksheets and reported the recalculated total. When the tool showed the old total once, all ten answers were right. In an exploratory follow-up it showed the old total twice, and all ten answers were wrong, yet every saved file was correct. Adding a warning to the second outdated display helped on two of the ten tasks. The delay was deliberate, and only one model and one worksheet layout were tested.",
       tech: ["Agent Evaluation", "Qwen3 8B", "Ollama", "LibreOffice Calc"],
-      stats: [["10/10", "right when the old total appeared once"], ["0/10", "right when it appeared twice"], ["10/10", "saved files correct"]],
+      stats: [["10/10", "right when the old total appeared once"], ["0/10", "right when it appeared twice"], ["2/10", "right with a warning on the second display"]],
       github: null,
       demo: "https://www.nishitakr.com/spreadsheet-study/",
       demoLabel: "Read the study",
