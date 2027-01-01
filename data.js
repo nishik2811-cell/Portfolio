@@ -147,6 +147,21 @@ const PORTFOLIO_DATA = {
 
   projects: [
     {
+      name: "Stale Spreadsheet Results",
+      description:
+        "A small study of what an AI agent reports when its spreadsheet tool shows an outdated result. Qwen3 8B edited one input in each of ten worksheets and reported the recalculated total. When the tool showed the old total once, all ten answers were right. In an exploratory follow-up it showed the old total twice, and all ten answers were wrong, yet every saved file was correct. A grader that checked only the file would have given full marks. The delay was deliberate, and only one model and one worksheet layout were tested.",
+      tech: ["Agent Evaluation", "Qwen3 8B", "Ollama", "LibreOffice Calc"],
+      stats: [["10/10", "right when the old total appeared once"], ["0/10", "right when it appeared twice"], ["10/10", "saved files correct"]],
+      github: null,
+      demo: "https://www.nishitakr.com/spreadsheet-study/",
+      demoLabel: "Read the study",
+      image: "assets/spreadsheet-study.webp",
+      gallery: [
+        { image: "assets/project-gallery/spreadsheet-runs.webp", caption: "A recorded run: the file says 216, the agent answers 210" },
+        { image: "assets/project-gallery/spreadsheet-results.webp", caption: "Results across the ten tasks" },
+      ],
+    },
+    {
       name: "AQI Prediction",
       description:
         "Forecasts Delhi's official Air Quality Index 1, 2 and 3 days ahead from ten years (2016 to 2026) of hourly PM2.5 and PM10 readings from 37 government monitoring stations, combined with the weather forecast, the CAMS pollution forecast and NASA satellite crop-fire data. The pipeline removes impossible readings, stuck sensors and one-hour spikes, builds a citywide median series and computes the AQI the official CPCB way. An average of three gradient-boosted models forecasts the next day's AQI with MAE 20.0 and R² 0.92, 32% more accurate than assuming tomorrow will be like today (3 days ahead: MAE 25.6, 38% more accurate), with every change chosen by time-series cross-validation. A scheduled GitHub Action refreshes the live forecasts on the dashboard every 3 hours.",
