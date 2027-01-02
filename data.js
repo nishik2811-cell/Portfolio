@@ -35,6 +35,7 @@ const PORTFOLIO_DATA = {
       category: "Programming Languages",
       items: [
         { name: "Python", note: "" },
+        { name: "MATLAB", note: "" },
         { name: "C++", note: "" },
         { name: "C", note: "" },
         { name: "Java", note: "" },

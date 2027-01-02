@@ -63,7 +63,7 @@ Refer to Nishita by name or as "they". All project code is public on GitHub; tea
 
 ## Skills
 
-- Languages: Python, C++, C, Java, JavaScript, TypeScript, GDScript, SQL
+- Languages: Python, MATLAB, C++, C, Java, JavaScript, TypeScript, GDScript, SQL
 - Data & ML: Pandas, NumPy, scikit-learn, PyTorch, OpenCV, time-series forecasting, gradient boosting, feature engineering
 - LLMs: LangChain, LangGraph, Claude API, NVIDIA NIM, Ollama, tool calling
 - Backend: FastAPI, SQLAlchemy, Node.js, Express, REST APIs, Socket.IO, PostgreSQL, MySQL
