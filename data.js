@@ -158,7 +158,8 @@ const PORTFOLIO_DATA = {
       image: "assets/spreadsheet-study.webp",
       gallery: [
         { image: "assets/project-gallery/spreadsheet-runs.webp", caption: "A recorded run: the file says 216, the agent answers 210" },
-        { image: "assets/project-gallery/spreadsheet-results.webp", caption: "Results across the ten tasks" },
+        { image: "assets/project-gallery/spreadsheet-results.webp", caption: "Results across the ten tasks, before the warning test" },
+        { image: "assets/project-gallery/spreadsheet-warning.webp", caption: "With a warning: the agent reads the sheet again and answers 2,825, which is right" },
       ],
     },
     {
